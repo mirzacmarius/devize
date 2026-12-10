@@ -2,7 +2,9 @@
   "version": 2,
   "project": "devize",
   "type": "direct",
-  "owner": { "name": "Devize" },
+  "owner": {
+    "name": "Devize"
+  },
   "repo": {
     "branch": "main",
     "intake": "pull-request",
@@ -13,46 +15,74 @@
     "checks": [
       {
         "id": "lint",
-        "run": ["sh", "-c", "bun install --frozen-lockfile && bun run lint"],
+        "run": ["sh", ".ci/run.sh", "lint", "format:check"],
         "when": "always",
-        "seconds": 30
-      },
-      {
-        "id": "format",
-        "run": [
-          "sh",
-          "-c",
-          "bun install --frozen-lockfile && bun run format:check"
-        ],
-        "when": "always",
-        "seconds": 15
+        "seconds": 45
       },
       {
         "id": "typecheck",
-        "run": [
-          "sh",
-          "-c",
-          "bun install --frozen-lockfile && bun run typecheck"
-        ],
-        "when": "always",
+        "run": ["sh", ".ci/run.sh", "typecheck"],
+        "when": {
+          "changed": [
+            "apps/",
+            "packages/",
+            "tooling/",
+            "package.json",
+            "bun.lock",
+            "bunfig.toml",
+            "turbo.json",
+            "tsconfig.json",
+            ".node-version",
+            ".ci/"
+          ]
+        },
         "seconds": 55
       },
       {
         "id": "test",
-        "run": ["sh", "-c", "bun install --frozen-lockfile && bun run test"],
-        "when": "always",
+        "run": ["sh", ".ci/run.sh", "test"],
+        "when": {
+          "changed": [
+            "apps/",
+            "packages/",
+            "tooling/",
+            "package.json",
+            "bun.lock",
+            "bunfig.toml",
+            "tsconfig.json",
+            ".node-version",
+            ".ci/"
+          ]
+        },
         "seconds": 50
       },
       {
         "id": "build",
         "run": [
           "sh",
-          "-c",
-          "bun install --frozen-lockfile && bun run build --filter=@devize/app --filter=@devize/web"
+          ".ci/run.sh",
+          "build",
+          "--filter=@devize/app",
+          "--filter=@devize/web"
         ],
-        "when": "always",
+        "when": {
+          "changed": [
+            "apps/",
+            "packages/",
+            "tooling/",
+            "package.json",
+            "bun.lock",
+            "bunfig.toml",
+            "turbo.json",
+            "tsconfig.json",
+            ".node-version",
+            ".ci/"
+          ]
+        },
         "seconds": 60,
-        "env": { "VITE_CONVEX_URL": "http://127.0.0.1:3210" }
+        "env": {
+          "VITE_CONVEX_URL": "http://127.0.0.1:3210"
+        }
       },
       {
         "id": "e2e",
@@ -61,10 +91,25 @@
           "-c",
           "bun install --frozen-lockfile && cd apps/app && bun x playwright install chromium --only-shell && bun run e2e"
         ],
-        "when": "always",
+        "when": {
+          "changed": [
+            "apps/",
+            "packages/",
+            "tooling/",
+            "package.json",
+            "bun.lock",
+            "bunfig.toml",
+            "turbo.json",
+            "tsconfig.json",
+            ".node-version",
+            ".ci/"
+          ]
+        },
         "seconds": 90
       }
     ]
   },
-  "release": { "driver": "none" }
+  "release": {
+    "driver": "none"
+  }
 }

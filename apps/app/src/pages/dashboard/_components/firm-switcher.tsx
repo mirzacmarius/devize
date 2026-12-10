@@ -1,20 +1,15 @@
 import { api } from "@devize/backend/convex/_generated/api";
-import {
-  DropdownMenu,
-  DropdownMenuContent,
-  DropdownMenuItem,
-  DropdownMenuLabel,
-  DropdownMenuSeparator,
-  DropdownMenuTrigger,
-} from "@devize/ui/dropdown-menu";
-import { Icons } from "@devize/ui/icons";
-import { useMutation, useQuery } from "convex/react";
-import { Check, ChevronsUpDown, Plus } from "lucide-react";
+import { DropdownMenu, DropdownMenuTrigger } from "@devize/ui/dropdown-menu";
+import { useQuery } from "convex/react";
+import { ChevronsUpDown } from "lucide-react";
 import { useState } from "react";
 import { useFirm } from "@/components/firm-provider";
-import { Link } from "@/components/link";
-import { intentProps, OnceShown, onIntent } from "@/components/on-intent";
-import { useRun } from "@/components/use-run";
+import {
+  intentProps,
+  OnceShown,
+  onIntent,
+  useIdlePreload,
+} from "@/components/on-intent";
 import { initials } from "@/lib/initials";
 import { useRouter } from "@/lib/navigation";
 import { useScopedI18n } from "@/locales/client";
@@ -23,37 +18,36 @@ import { useScopedI18n } from "@/locales/client";
 const { Component: NewFirmDialog, preload: preloadNewFirm } = onIntent(() =>
   import("./new-firm-dialog").then((module) => module.NewFirmDialog),
 );
+const newFirmIntent = intentProps(preloadNewFirm);
+
+// The menu itself loads when the browser is idle, or as the switcher is
+// about to open (byte budgets, ADR 0063).
+const Menu = onIntent(() =>
+  import("./firm-menu").then((module) => module.FirmMenu),
+);
+const menuIntent = intentProps(Menu.preload);
 
 /**
  * The Firmă the user works in, raised on the shell, with the others, the
- * invitations from other firms and "Firmă nouă" in its menu.
+ * invitations from other firms and "Firmă nouă" in its menu (firm-menu.tsx).
  */
 export function FirmSwitcher({ onNavigate }: { onNavigate?: () => void }) {
   const t = useScopedI18n("firm");
   const tInvite = useScopedI18n("invite");
-  const { firm, firms } = useFirm();
+  const { firm } = useFirm();
   const invitations = useQuery(api.accounts.invitations.listMine) ?? [];
-  const setActive = useMutation(api.accounts.organizations.setActive);
-  const run = useRun();
   const router = useRouter();
+  const [menuOpen, setMenuOpen] = useState(false);
   const [creating, setCreating] = useState(false);
-
-  const open = async (organizationId: typeof firm._id) => {
-    if (organizationId === firm._id) {
-      return;
-    }
-    const result = await run(() => setActive({ organizationId }));
-    if (result.ok) {
-      // A page of one firm's Deviz makes no sense in another firm.
-      router.push("/estimates");
-      onNavigate?.();
-    }
-  };
+  useIdlePreload(Menu.preload);
 
   return (
     <>
-      <DropdownMenu modal={false}>
-        <DropdownMenuTrigger className="grid w-full grid-cols-[28px_minmax(0,1fr)_auto] items-center gap-2.5 rounded-md px-2 py-1.5 text-left transition-colors hover:bg-nav-active/60 data-[state=open]:bg-nav-active/60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">
+      <DropdownMenu modal={false} open={menuOpen} onOpenChange={setMenuOpen}>
+        <DropdownMenuTrigger
+          {...menuIntent}
+          className="grid w-full grid-cols-[28px_minmax(0,1fr)_auto] items-center gap-2.5 rounded-md px-2 py-1.5 text-left transition-colors hover:bg-nav-active/60 data-[state=open]:bg-nav-active/60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+        >
           <span
             aria-hidden
             className="relative grid size-7 place-items-center rounded-sm bg-panel text-[11px] font-semibold tracking-[0.02em] text-ink-2 shadow-raised"
@@ -79,48 +73,14 @@ export function FirmSwitcher({ onNavigate }: { onNavigate?: () => void }) {
               ` · ${tInvite("menuLabel")}: ${invitations.length}`}
           </span>
         </DropdownMenuTrigger>
-        <DropdownMenuContent align="start" sideOffset={6} className="w-60">
-          <DropdownMenuLabel className="text-caption text-ink-3">
-            {t("yourFirms")}
-          </DropdownMenuLabel>
-          {firms.map((item) => (
-            <DropdownMenuItem key={item._id} onSelect={() => open(item._id)}>
-              <span className="min-w-0 flex-1 truncate">{item.name}</span>
-              {item._id === firm._id && (
-                <Check className="size-4" aria-label={t("current")} />
-              )}
-            </DropdownMenuItem>
-          ))}
-          {invitations.length > 0 && (
-            <>
-              <DropdownMenuSeparator />
-              <DropdownMenuLabel className="text-caption text-ink-3">
-                {tInvite("menuLabel")}
-              </DropdownMenuLabel>
-              {invitations.map((invitation) => (
-                <DropdownMenuItem key={invitation._id} asChild>
-                  <Link
-                    href={`/invite/${invitation.token}`}
-                    onClick={onNavigate}
-                  >
-                    <Icons.Assign className="size-4" aria-hidden />
-                    <span className="min-w-0 flex-1 truncate">
-                      {invitation.organizationName}
-                    </span>
-                  </Link>
-                </DropdownMenuItem>
-              ))}
-            </>
-          )}
-          <DropdownMenuSeparator />
-          <DropdownMenuItem
-            {...intentProps(preloadNewFirm)}
-            onSelect={() => setCreating(true)}
-          >
-            <Plus className="size-4" aria-hidden />
-            {t("newFirm")}
-          </DropdownMenuItem>
-        </DropdownMenuContent>
+        <OnceShown when={menuOpen}>
+          <Menu.Component
+            invitations={invitations}
+            onNavigate={onNavigate}
+            onNewFirm={() => setCreating(true)}
+            newFirmIntent={newFirmIntent}
+          />
+        </OnceShown>
       </DropdownMenu>
       <OnceShown when={creating}>
         <NewFirmDialog

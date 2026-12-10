@@ -9,7 +9,7 @@ import {
 } from "@devize/ui/select";
 import { Field } from "./field";
 
-// Radix Select keeps "" for "nothing chosen", so "a new firm" needs a value.
+// The Select keeps "" for "nothing chosen", so "a new firm" needs a value.
 export const NEW_FIRM = "new";
 
 export type FirmChoice = Id<"organizations"> | typeof NEW_FIRM;

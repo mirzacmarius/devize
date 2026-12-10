@@ -1,6 +1,6 @@
 import { toast } from "@devize/ui/sonner";
 import { useCallback } from "react";
-import { useErrorMessage } from "./use-error-message";
+import { loadErrorMessages, useErrorMessage } from "./use-error-message";
 
 export type RunResult<T> = { ok: true; value: T } | { ok: false };
 
@@ -22,6 +22,8 @@ export function useRun() {
         }
         return { ok: true, value };
       } catch (error) {
+        // Its own sentence rather than the general one, if it can load.
+        await loadErrorMessages().catch(() => {});
         toast.error(errorMessage(error));
         return { ok: false };
       }

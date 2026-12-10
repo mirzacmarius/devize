@@ -19,7 +19,8 @@
     "lint:repo": "sherif --fail-on-warnings",
     "lint:repo:fix": "sherif --fix --fail-on-warnings",
     "typecheck": "turbo typecheck",
-    "test": "bun test"
+    "test": "bun test",
+    "prepare": "sh .githooks/install.sh"
   },
   "devDependencies": {
     "@biomejs/biome": "2.5.15",

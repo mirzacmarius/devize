@@ -27,7 +27,7 @@ import type { Estimate, Panel } from "./types";
 
 type SectionPanel = Extract<Panel, { kind: "section" | "newSection" }>;
 
-// Radix Select keeps "" for "nothing chosen", so "no object" needs a value.
+// The Select keeps "" for "nothing chosen", so "no object" needs a value.
 const TOP = "top";
 
 /** Adds an Obiect or a Capitol, or renames one. */

@@ -16,7 +16,7 @@ import {
 import { cn } from "@devize/ui/utils";
 import { useMutation, useQuery } from "convex/react";
 import { Loader2, Plus } from "lucide-react";
-import { useDeferredValue, useState } from "react";
+import { lazy, Suspense, useDeferredValue, useState } from "react";
 import { Link } from "@/components/link";
 import { ListToolbar } from "@/components/list-toolbar";
 import { Nil } from "@/components/nil";
@@ -33,6 +33,13 @@ import {
   Textarea,
   useRun,
 } from "../_components/ui";
+
+// The agent's panel isn't part of the list's first view (ADR 0058).
+const AgentPanel = lazy(() =>
+  import("./_components/agent-panel").then((panel) => ({
+    default: panel.AgentPanel,
+  })),
+);
 
 const statuses = [
   "new",
@@ -106,6 +113,9 @@ export default function ManufacturersPage() {
 
   return (
     <>
+      <Suspense fallback={null}>
+        <AgentPanel />
+      </Suspense>
       {adding && <AddManufacturers />}
 
       <section className="grid min-w-0 gap-3 [--card-pad:16px] md:[--band-hang:12px] md:[--card-pad:32px]">

@@ -197,6 +197,7 @@ const errorCodes = [
   "no_articles",
   "suppressed",
   "already_claimed",
+  "not_undoable",
   "unknown",
 ] as const;
 

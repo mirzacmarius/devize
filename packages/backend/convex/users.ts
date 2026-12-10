@@ -50,12 +50,11 @@ export const updateUsername = mutation({
     if (!userId) {
       return;
     }
-    const validatedUsername = username.safeParse(args.username);
-
-    if (!validatedUsername.success) {
-      throw new Error(validatedUsername.error.message);
+    const validatedUsername = username(args.username);
+    if (validatedUsername === undefined) {
+      throw invalid("username");
     }
-    await ctx.db.patch("users", userId, { username: validatedUsername.data });
+    await ctx.db.patch("users", userId, { username: validatedUsername });
   },
 });
 

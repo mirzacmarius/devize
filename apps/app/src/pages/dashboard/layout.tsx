@@ -7,7 +7,7 @@ import { FirmProvider } from "@/components/firm-provider";
 import { CommandMenuProvider } from "./_components/command-menu";
 import { MobileNav } from "./_components/mobile-nav";
 import { SidebarContent } from "./_components/sidebar-content";
-import { TermsNotice } from "./_components/terms-notice";
+import { TermsGate } from "./_components/terms-gate";
 
 /** The app's frame before its user and firms arrive. */
 export function EmptyFrame() {
@@ -56,7 +56,7 @@ export function DashboardLayout({ children }: { children: ReactNode }) {
           </AppSidebar>
           <AppMain>
             <MobileNav isSuperAdmin={isSuperAdmin} />
-            <TermsNotice />
+            <TermsGate />
             {children}
           </AppMain>
         </AppShell>

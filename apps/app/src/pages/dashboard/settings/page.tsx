@@ -1,7 +1,7 @@
 import { useAuthActions } from "@convex-dev/auth/react";
 import { api } from "@devize/backend/convex/_generated/api";
 import type { Id } from "@devize/backend/convex/_generated/dataModel";
-import * as validators from "@devize/backend/convex/utils/validators";
+import { username as validUsername } from "@devize/backend/convex/utils/validators";
 import { Avatar, AvatarFallback, AvatarImage } from "@devize/ui/avatar";
 import { Button } from "@devize/ui/button";
 import {
@@ -15,7 +15,6 @@ import {
 import { Input } from "@devize/ui/input";
 import { type UploadedFile, UploadInput } from "@devize/ui/upload-input";
 import { cn, useDoubleCheck } from "@devize/ui/utils";
-import { useForm } from "@tanstack/react-form";
 import { useMutation, useQuery } from "convex/react";
 import { Upload } from "lucide-react";
 import { useState } from "react";
@@ -209,18 +208,17 @@ function UsernameForm({ username }: { username: string }) {
   const t = useScopedI18n("settings");
   const tUsername = useScopedI18n("username");
   const updateUsername = useMutation(api.users.updateUsername);
-  const form = useForm({
-    defaultValues: { username },
-    validators: {
-      onSubmit: ({ value }) =>
-        validators.username.safeParse(value.username).success
-          ? undefined
-          : { fields: { username: tUsername("invalid") } },
-    },
-    onSubmit: async ({ value }) => {
-      await updateUsername({ username: value.username });
-    },
-  });
+  const run = useRun();
+  const [value, setValue] = useState(username);
+  const [error, setError] = useState<string>();
+
+  async function submit() {
+    if (validUsername(value) === undefined) {
+      setError(tUsername("invalid"));
+      return;
+    }
+    await run(() => updateUsername({ username: value }));
+  }
 
   return (
     <Card>
@@ -228,7 +226,7 @@ function UsernameForm({ username }: { username: string }) {
         onSubmit={(e) => {
           e.preventDefault();
           e.stopPropagation();
-          form.handleSubmit();
+          void submit();
         }}
       >
         <CardHeader className="grid justify-stretch gap-1">
@@ -236,35 +234,39 @@ function UsernameForm({ username }: { username: string }) {
           <CardDescription>{t("username.description")}</CardDescription>
         </CardHeader>
         <CardContent>
-          <form.Field name="username">
-            {(field) => (
-              <div className="grid gap-2">
-                <label htmlFor={field.name} className="sr-only">
-                  {tUsername("label")}
-                </label>
-                <Input
-                  id={field.name}
-                  placeholder={tUsername("placeholder")}
-                  autoComplete="off"
-                  required
-                  value={field.state.value}
-                  onBlur={field.handleBlur}
-                  onChange={(e) => field.handleChange(e.target.value)}
-                  aria-invalid={field.state.meta.errors.length > 0}
-                  className={cn(
-                    "max-w-80",
-                    field.state.meta.errors.length > 0 &&
-                      "border-danger focus-visible:ring-danger",
-                  )}
-                />
-                {field.state.meta.errors.length > 0 && (
-                  <p className="m-0 text-meta text-danger">
-                    {field.state.meta.errors.join(" ")}
-                  </p>
-                )}
-              </div>
+          <div className="grid gap-2">
+            <label htmlFor="username" className="sr-only">
+              {tUsername("label")}
+            </label>
+            <Input
+              id="username"
+              name="username"
+              placeholder={tUsername("placeholder")}
+              autoComplete="off"
+              required
+              value={value}
+              onChange={(e) => {
+                setValue(e.target.value);
+                setError(undefined);
+              }}
+              aria-invalid={error !== undefined}
+              aria-describedby={error ? "username-error" : undefined}
+              className={cn(
+                "max-w-80",
+                error && "border-danger focus-visible:ring-danger",
+              )}
+            />
+            {error && (
+              // Announced when it shows, and read with the field after.
+              <p
+                id="username-error"
+                role="alert"
+                className="m-0 text-meta text-danger"
+              >
+                {error}
+              </p>
             )}
-          </form.Field>
+          </div>
         </CardContent>
         <CardFooter className={footer}>
           <p className="m-0 text-meta text-ink-3">{tUsername("rules")}</p>
