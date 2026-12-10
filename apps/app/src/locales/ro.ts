@@ -2816,6 +2816,21 @@ export default {
           followup_2: "A doua revenire",
           none: "Niciun email trimis încă.",
         },
+        week: {
+          title: "Săptămâna în cifre",
+          what: "Ce",
+          current: "Ultimele 7 zile",
+          previous: "Cele 7 dinainte",
+          difference: "Diferență",
+          same: "la fel",
+          rows: {
+            found: "Producători noi",
+            researched: "Cercetați",
+            sent: "Emailuri trimise",
+            replied: "Răspunsuri",
+            spentUsd: "Cost AI (USD)",
+          },
+        },
         limits: {
           monthlyBudgetUsd: "Buget lunar (USD)",
           discoveriesPerWeek: "Căutări pe săptămână",

@@ -32,6 +32,12 @@ Every Admin page already weighs more than the 150 kB a new page may load (ADR 00
 
 The panel's funnel counts the Producători found, researched, contacted (a first email sent), answered, claimed and with published norms, and how many firms answered each email: the first, by variant, and each follow-up. A firm's answer counts for the last email it got before it answered, so a reply rate per email doesn't count the same answer twice.
 
+Below the funnel, the week in figures compares the last 7 days with the 7 before them: Producători added, researched, emails sent, answers and what the agent's AI work cost. That table is the weekly report; it needs no email of its own while a super admin looks at the panel anyway.
+
+## Demand from the app
+
+The catalog page and the Deviz sheet that adds norms tell the agent about a search once its words stay unchanged for a second and a half and the results show no Producător's norm (`apps/app/src/lib/search-demand.ts`). Each set of words counts once per page, and a failed count changes nothing the person sees. The server keeps only the monthly count described above, never the words.
+
 ## Consequences
 
 - With the defaults, the agent spends at most 30 US dollars a month on Claude; a research job costs about one dollar.

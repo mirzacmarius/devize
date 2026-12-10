@@ -50,6 +50,7 @@ import {
   parseDecimal,
 } from "@/lib/format";
 import { resourceKinds } from "@/lib/resource-values";
+import { useSearchDemand } from "@/lib/search-demand";
 import { useCurrentLocale, useScopedI18n } from "@/locales/client";
 import { panelIntent } from "./panels";
 import { SectionSelect } from "./section-select";
@@ -157,6 +158,7 @@ function AddNorm({
         }
       : "skip",
   );
+  useSearchDemand(estimate.organizationId, search, found);
   const inCategory = useQuery(
     api.catalog.norms.listBaseCategory,
     !search && category ? { category: category.key } : "skip",
