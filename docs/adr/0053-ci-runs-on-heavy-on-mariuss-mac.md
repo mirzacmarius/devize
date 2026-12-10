@@ -1,5 +1,7 @@
 # CI runs on heavy, on Marius's Mac
 
+Changed in part by ADR 0058: the checks run through `.ci/run.sh` with one shared Turbo cache, `format` is part of `lint`, and `typecheck`, `test` and `build` run only for changes they can break.
+
 Until now every push ran `.github/workflows/check.yml` on GitHub Actions: install, lint, formatting, typecheck, the unit tests and a production build of both apps. That is free only while the repository is public. A private repository on GitHub Free gets 2,000 minutes a month, and at the agents' pace in October (about 47 runs a day of almost 4 minutes each) they would last under two weeks. Vercel CI was considered in November and dropped as too expensive. Marius decided (10 December 2026) to run CI with [heavy](https://github.com/pnkfluffy/heavy), on his own Mac.
 
 ## How heavy checks a PR

@@ -13,44 +13,70 @@
     "checks": [
       {
         "id": "lint",
-        "run": ["sh", "-c", "bun install --frozen-lockfile && bun run lint"],
+        "run": ["sh", ".ci/run.sh", "lint", "format:check"],
         "when": "always",
-        "seconds": 40
-      },
-      {
-        "id": "format",
-        "run": [
-          "sh",
-          "-c",
-          "bun install --frozen-lockfile && bun run format:check"
-        ],
-        "when": "always",
-        "seconds": 20
+        "seconds": 50
       },
       {
         "id": "typecheck",
-        "run": [
-          "sh",
-          "-c",
-          "bun install --frozen-lockfile && bun run typecheck"
-        ],
-        "when": "always",
+        "run": ["sh", ".ci/run.sh", "typecheck"],
+        "when": {
+          "changed": [
+            "apps/",
+            "packages/",
+            "tooling/",
+            "package.json",
+            "bun.lock",
+            "bunfig.toml",
+            "turbo.json",
+            "tsconfig.json",
+            ".node-version",
+            ".ci/"
+          ]
+        },
         "seconds": 70
       },
       {
         "id": "test",
-        "run": ["sh", "-c", "bun install --frozen-lockfile && bun run test"],
-        "when": "always",
+        "run": ["sh", ".ci/run.sh", "test"],
+        "when": {
+          "changed": [
+            "apps/",
+            "packages/",
+            "tooling/",
+            "package.json",
+            "bun.lock",
+            "bunfig.toml",
+            "tsconfig.json",
+            ".node-version",
+            ".ci/"
+          ]
+        },
         "seconds": 70
       },
       {
         "id": "build",
         "run": [
           "sh",
-          "-c",
-          "bun install --frozen-lockfile && bun run build --filter=@devize/app --filter=@devize/web"
+          ".ci/run.sh",
+          "build",
+          "--filter=@devize/app",
+          "--filter=@devize/web"
         ],
-        "when": "always",
+        "when": {
+          "changed": [
+            "apps/",
+            "packages/",
+            "tooling/",
+            "package.json",
+            "bun.lock",
+            "bunfig.toml",
+            "turbo.json",
+            "tsconfig.json",
+            ".node-version",
+            ".ci/"
+          ]
+        },
         "seconds": 100,
         "env": { "VITE_CONVEX_URL": "http://127.0.0.1:3210" }
       }
