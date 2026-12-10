@@ -5,11 +5,14 @@ import viteReact, { reactCompilerPreset } from "@vitejs/plugin-react";
 import { defineConfig, loadEnv } from "vite";
 import { cloudflareHeaders } from "./scripts/cloudflare-headers.ts";
 import { works } from "./src/content/works.ts";
+import { appPaths } from "./src/lib/app-paths.ts";
 import { notFoundPageHeader } from "./src/lib/not-found-page.ts";
 
 // TanStack Redact renders the site in place of React DOM, with the same React
 // imports. RENDERER=react-dom builds with React DOM, to compare the two.
 const redactRenderer = process.env.RENDERER !== "react-dom";
+
+const appPages = new Set<string>(Object.values(appPaths));
 
 /** Stops the build on a VITE_ address that isn't one (src/env.ts). */
 function checkAddresses(env: Record<string, string>) {
@@ -44,11 +47,16 @@ export default defineConfig(({ mode }) => {
           crawlLinks: true,
           failOnError: true,
           // A link to a section is its page, already written; /lucrari/ is
-          // /lucrari.
+          // /lucrari. The app's pages, at the same address (ADR 0057), are
+          // the app's to answer.
           filter: ({ path }) =>
-            !path.includes("#") && (path === "/" || !path.endsWith("/")),
+            !path.includes("#") &&
+            (path === "/" || !path.endsWith("/")) &&
+            !appPages.has(path),
         },
         pages: [
+          // The home page for someone signed in, whose "/" is the app.
+          { path: "/home" },
           ...works.map((work) => ({ path: `/lucrari/${work.slug}` })),
           // Cloudflare answers an address with no file with 404.html.
           {

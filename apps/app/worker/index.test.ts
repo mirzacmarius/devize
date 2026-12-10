@@ -4,12 +4,19 @@ import worker from "./index";
 const CONVEX = "https://happy-animal-123.convex.cloud";
 const page = `<!doctype html><html lang="ro"><head><title>Devize</title><meta name="description" content="Devize"><meta name="devize:convex-url" content="${CONVEX}"></head><body><div id="root"></div></body></html>`;
 
-// Cloudflare's files: index.html for any page, as not_found_handling does.
+const site = `<!doctype html><html lang="ro"><head><title>Devize: devize de construcții</title></head><body><main>Site</main></body></html>`;
+
+// Cloudflare's files: the app at /app-shell (scripts/with-site.ts), the
+// website's home page at /.
 const assets = {
-  fetch: mock(
-    async () =>
-      new Response(page, { headers: { "Content-Type": "text/html" } }),
-  ),
+  fetch: mock(async (request: Request) => {
+    const { pathname } = new URL(request.url);
+    const body =
+      pathname === "/app-shell" ? page : pathname === "/" ? site : null;
+    return body
+      ? new Response(body, { headers: { "Content-Type": "text/html" } })
+      : new Response("Not found", { status: 404 });
+  }),
 };
 const env = { ASSETS: assets };
 const realFetch = globalThis.fetch;
@@ -33,7 +40,59 @@ const open = (path: string, headers: Record<string, string> = {}) =>
     env,
   );
 
+describe("the address /", () => {
+  const navigate = { "Sec-Fetch-Mode": "navigate", Accept: "text/html" };
+
+  test("shows the website to someone not signed in, as search engines see it", async () => {
+    const response = await open("/", navigate);
+    expect(await response.text()).toContain("<main>Site</main>");
+    // The website's pages carry their own robots tag; the app's noindex
+    // would keep the home page out of search on the site's own domain.
+    expect(response.headers.get("X-Robots-Tag")).toBeNull();
+    expect(response.headers.get("X-Frame-Options")).toBe("SAMEORIGIN");
+  });
+
+  test("opens the app for someone signed in in this browser", async () => {
+    const response = await open("/", {
+      ...navigate,
+      Cookie: "theme=dark; devize-session=1",
+    });
+    expect(await response.text()).toContain('<div id="root">');
+    expect(response.headers.get("X-Robots-Tag")).toBe("noindex, nofollow");
+  });
+
+  // Google sends people back to "/?code=…" before the app has set its
+  // cookie: the website there would never sign them in.
+  test("opens the app for the code Google sends back", async () => {
+    const response = await open("/?code=12345678", navigate);
+    expect(await response.text()).toContain('<div id="root">');
+  });
+
+  test("is never kept by a cache for the other kind of visitor", async () => {
+    for (const headers of [
+      navigate,
+      { ...navigate, Cookie: "devize-session=1" },
+    ]) {
+      const response = await open("/", headers);
+      expect(response.headers.get("Cache-Control")).toBe("no-cache");
+      expect(response.headers.get("Vary")).toContain("Cookie");
+    }
+  });
+});
+
 describe("an Ofertă's link", () => {
+  test("opens the app at once in a browser, without asking Convex", async () => {
+    globalThis.fetch = mock(async () => {
+      throw new Error("Convex must not be asked for a browser's page");
+    }) as unknown as typeof fetch;
+    const response = await open("/o/tok123", {
+      "Sec-Fetch-Mode": "navigate",
+      Accept: "text/html",
+    });
+    expect(await response.text()).toContain('<div id="root">');
+    expect(response.headers.get("Referrer-Policy")).toBe("no-referrer");
+  });
+
   test("names the firm for a chat's preview", async () => {
     convexAnswers(({ args }) => ({
       status: "success",
@@ -98,4 +157,10 @@ describe("an address that matches no file", () => {
     expect(await response.text()).toContain('<div id="root">');
     expect(response.headers.get("X-Robots-Tag")).toBe("noindex, nofollow");
   });
+});
+
+// workerd refuses to start a Worker whose main module exports anything but
+// its handlers ("Incorrect type for map entry").
+test("exports only the Worker's handler", async () => {
+  expect(Object.keys(await import("./index"))).toEqual(["default"]);
 });

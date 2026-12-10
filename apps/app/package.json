@@ -5,7 +5,7 @@
   "type": "module",
   "scripts": {
     "dev": "vite dev",
-    "build": "vite build && bun scripts/budgets.ts",
+    "build": "vite build && bun scripts/budgets.ts && bun scripts/with-site.ts",
     "start": "vite preview",
     "clean": "git clean -xdf dist .turbo node_modules",
     "lint": "biome lint",
@@ -32,6 +32,7 @@
   },
   "devDependencies": {
     "@babel/core": "7.29.17",
+    "@devize/web": "workspace:*",
     "@rolldown/plugin-babel": "0.3.2",
     "@tanstack/router-plugin": "1.170.1",
     "@types/bun": "^1.4.3",
