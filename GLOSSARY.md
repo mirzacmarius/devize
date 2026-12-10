@@ -236,6 +236,14 @@ _Avoid_: Analytics, reports, insights
 How someone who works for a Producător takes its Profil over for a Firmă: with the link in the thank-you a super admin sends to the address that sent the norms, at once with a verified address on one of the Producător's domains, or by a request a super admin checks, with the CUI looked up at ANAF. A Profil belongs to one Firmă. A link lasts 30 days and goes a month after it expires; when the person deletes their account, a decided claim keeps only what was decided, how and when. In code: `manufacturerClaims`, `claimLinks` and `manufacturerDomains`. See `docs/adr/0018` and `docs/adr/0047`.
 _Avoid_: Verification, ownership request
 
+**Agentul de producători** (producer agent):
+The part of the admin panel that works on its own, once a super admin turns it on: every hour it looks for Producători Devize doesn't know yet, ranks them by what contractors need, researches the best ones and prepares their Dosar, within daily allowances and a monthly budget. It never sends email; every email stays a draft a super admin approves. Each thing it does is written in its journal and can be undone. In code: `producerAgent/`. See `docs/adr/0058`.
+_Avoid_: Bot, crawler, outreach robot
+
+**Dosarul producătorului** (producer dossier):
+What the Agentul de producători prepares before a Producător is written to: how many firms use its products in their devize or searched for them, and a Normă-exemplu written by Claude from one of its public data sheets, marked as a draft for the Producător to confirm. A Normă-exemplu is never published. In code: `agentDossiers`. See `docs/adr/0058`.
+_Avoid_: File, case, lead
+
 **Furnizor** (supplier):
 A company that sells construction products and publishes price lists or answers requests for quotation.
 _Avoid_: Distributor (unless it only distributes), vendor

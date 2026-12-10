@@ -2620,6 +2620,8 @@ export default {
       offer_question: "Question on an offer",
       omission_check: "Omissions check",
       norm_draft: "Norm from a description",
+      producer_discovery: "Producer discovery",
+      producer_sample_norm: "Sample norm for the dossier",
     },
     confidenceLevel: {
       high: "High",
