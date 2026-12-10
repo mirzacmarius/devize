@@ -165,8 +165,16 @@ The invoice that cancels an issued one, with its lines negated and a reference t
 _Avoid_: Credit note (the EN 16931 name; Romanian invoices use a negative invoice), deletion
 
 **e-Factura**:
-ANAF's system every invoice between Romanian firms, and to consumers, must reach within five working days of issue (OUG 89/2025), as UBL 2.1 XML in the CIUS-RO 1.0.1 format. Devize writes the XML, checks it against the rules ANAF checks and against ANAF's public validator, and keeps the deadline in sight; sending from Devize through SPV (Spațiul Privat Virtual) needs the firm's connection to ANAF. In code: `invoices/ubl.ts`, `invoices/rules.ts`, `invoices/anaf.ts`.
+ANAF's system every invoice between Romanian firms, and to consumers, must reach within five working days of issue (OUG 89/2025), as UBL 2.1 XML in the CIUS-RO 1.0.1 format. Devize writes the XML, checks it against the rules ANAF checks and against ANAF's public validator, and keeps the deadline in sight. A firm connected to SPV (Spațiul Privat Virtual) sends it from Devize, which follows ANAF's answer and keeps ANAF's .zip; otherwise the firm uploads the XML in SPV by hand. In code: `invoices/ubl.ts`, `invoices/rules.ts`, `invoices/anaf.ts`, `efactura/`. See `docs/adr/0037`, `docs/adr/0062`.
 _Avoid_: E-invoice (generic), SPV (the portal, not the format)
+
+**Conexiune SPV** (SPV connection):
+A Firmă's authorization for Devize to send its invoices to ANAF: made once by an owner or admin with the qualified certificate of a person with SPV rights for the firm's CUI, to ANAF, ANAF's test system or the simulator. Devize keeps only ANAF's tokens, sealed, and renews them; after a year ANAF asks for the certificate again. In code: `efactura/connection.ts`, `efacturaConnections`. See `docs/adr/0062`.
+_Avoid_: SPV account, ANAF login
+
+**Trimitere** (sending):
+One upload of an invoice to ANAF and what followed it: its upload index, ANAF's checks, the answer (accepted or rejected, with errors) and ANAF's .zip, which for an accepted invoice holds the XML with ANAF's signature, the invoice in law. The invoice shows its latest; one found in SPV, uploaded by hand, is a sending too. In code: `efactura/send.ts`, `efacturaUploads`.
+_Avoid_: Upload (ANAF's step only), transmission
 
 **Încasare** (payment received):
 Money the client paid on an invoice, with its date and how it came: transfer, cash, card. An invoice is paid once its încasări reach its total. In code: `invoices.payments`.
@@ -243,6 +251,14 @@ _Avoid_: Bot, crawler, outreach robot
 **Dosarul producătorului** (producer dossier):
 What the Agentul de producători prepares before a Producător is written to: how many firms use its products in their devize or searched for them, and a Normă-exemplu written by Claude from one of its public data sheets, marked as a draft for the Producător to confirm. A Normă-exemplu is never published. In code: `agentDossiers`. See `docs/adr/0058`.
 _Avoid_: File, case, lead
+
+**Revenire** (follow-up):
+One of the two emails the Agentul de producători drafts when a Producător doesn't answer the first: 7 and 21 days after it, in the same thread, after which nobody writes again. A super admin approves and sends it like the first email. In code: steps `followup_1` and `followup_2` of `outreachMessages`, `producerAgent/followups.ts`. See `docs/adr/0062`.
+_Avoid_: Reminder, nudge, chaser
+
+**Răspunsul producătorului** (producer reply):
+What a Producător wrote back, pasted by a super admin and sorted by Claude: its kind, a summary without names or addresses, and a draft answer for a super admin to approve. The text itself is not kept. In code: `producerReplies`, the step `reply` of `outreachMessages`. See `docs/adr/0062`.
+_Avoid_: Lead, response ticket
 
 **Furnizor** (supplier):
 A company that sells construction products and publishes price lists or answers requests for quotation.

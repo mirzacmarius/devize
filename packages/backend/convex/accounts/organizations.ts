@@ -4,6 +4,7 @@ import { v } from "convex/values";
 import type { Doc, Id } from "../_generated/dataModel";
 import type { MutationCtx, QueryCtx } from "../_generated/server";
 import { mutation, query } from "../_generated/server";
+import { forgetConnection } from "../efactura/connection";
 import { markups } from "../estimates/validators";
 import { getMembership, requireMember, requireUserId } from "../lib/access";
 import { appError, invalid, notFound } from "../lib/errors";
@@ -502,6 +503,8 @@ export const removeMember = mutation({
       throw appError("in_use", "last_owner");
     }
     await ctx.db.delete("memberships", membership._id);
+    // The firm's SPV tokens act with the member's certificate: they go too.
+    await forgetConnection(ctx, args.organizationId, args.userId);
     return null;
   },
 });

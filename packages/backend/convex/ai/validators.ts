@@ -13,6 +13,7 @@ export const aiJobKind = v.union(
   v.literal("norm_draft"),
   v.literal("producer_discovery"),
   v.literal("producer_sample_norm"),
+  v.literal("producer_reply"),
 );
 
 // needs_review is for jobs whose result waits in `result` for a person to
