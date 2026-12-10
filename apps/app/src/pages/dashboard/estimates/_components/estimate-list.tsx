@@ -26,9 +26,12 @@ import { SearchInput } from "@/components/search-input";
 import { SegmentedControl } from "@/components/segmented-control";
 import { estimateCode, formatDay, formatMoney } from "@/lib/format";
 import { useCurrentLocale, useScopedI18n } from "@/locales/client";
-import { NewEstimateDialog } from "./new-estimate-dialog";
+import {
+  NewEstimateDialog,
+  newEstimateIntent,
+} from "./lazy-new-estimate-dialog";
+import { TemplatesSheet, templatesIntent } from "./lazy-templates-sheet";
 import type { StartFrom } from "./start-from";
-import { TemplatesSheet } from "./templates-sheet";
 
 type Filter = "all" | EstimateStatus;
 const filters = ["all", "draft", "sent", "accepted", "rejected"] as const;
@@ -99,6 +102,7 @@ export function EstimateList() {
               <Button
                 variant="outline"
                 className="max-sm:hidden"
+                {...templatesIntent}
                 onClick={() => setBrowsing(true)}
               >
                 <LayoutTemplate aria-hidden />
@@ -106,7 +110,7 @@ export function EstimateList() {
               </Button>
             )}
             <FootAction>
-              <Button onClick={startBlank}>
+              <Button {...newEstimateIntent} onClick={startBlank}>
                 <Plus aria-hidden />
                 {t("new")}
               </Button>
@@ -120,7 +124,11 @@ export function EstimateList() {
           title={t("emptyTitle")}
           description={t("emptyDescription")}
           action={
-            <Button variant="outline" onClick={startBlank}>
+            <Button
+              variant="outline"
+              {...newEstimateIntent}
+              onClick={startBlank}
+            >
               {t("emptyAction")}
             </Button>
           }
@@ -142,6 +150,7 @@ export function EstimateList() {
               <Button
                 variant="outline"
                 className="h-11 shrink-0 sm:hidden"
+                {...templatesIntent}
                 onClick={() => setBrowsing(true)}
               >
                 {tt("open")}
