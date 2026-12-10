@@ -63,6 +63,8 @@ export const messageStep = v.union(
   v.literal("followup_1"),
   v.literal("followup_2"),
   v.literal("thanks"),
+  // The answer to a firm's reply, drafted by Claude (ADR 0062).
+  v.literal("reply"),
 );
 
 export const messageStatus = v.union(
@@ -112,6 +114,21 @@ export const templateVars = v.object({
   address: v.optional(v.string()),
   addressSourceUrl: v.optional(v.string()),
   thanks: v.optional(thanksVars),
+  // The dossier's counts and sample, for the first email and its follow-ups.
+  dossier: v.optional(
+    v.object({
+      firms: v.optional(v.number()),
+      searchers: v.optional(v.number()),
+      sample: v.optional(v.string()),
+    }),
+  ),
+  // The first email that a follow-up or an answer comes back to.
+  followup: v.optional(
+    v.object({ firstSentAt: v.number(), subject: v.string() }),
+  ),
+  // The answer Claude drafted to a firm's reply, without greeting or
+  // signature.
+  answer: v.optional(v.string()),
 });
 
 // Problems found in a draft or an extracted norm. The interface translates

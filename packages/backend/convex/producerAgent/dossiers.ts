@@ -7,6 +7,7 @@ import { createJob, failJob, finishJob, startJob, withUsage } from "../ai/jobs";
 import { aiModel } from "../ai/models";
 import { aiUsage } from "../ai/validators";
 import { requireSuperAdmin } from "../lib/roles";
+import { refreshDossierDrafts } from "../manufacturers/drafts";
 import { logEvent } from "./journal";
 import { pickDatasheet } from "./lib/datasheets";
 import { demandFor } from "./priority";
@@ -187,6 +188,8 @@ export const save = internalMutation({
       updatedAt: Date.now(),
     });
     await finishJob(ctx, job._id, { status: "succeeded", usage: args.usage });
+    // The first email waiting for approval can now offer the sample norm.
+    await refreshDossierDrafts(ctx, dossier.manufacturerId);
     return null;
   },
 });

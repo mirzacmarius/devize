@@ -9,9 +9,9 @@ import { aiUsage } from "../ai/validators";
 import { requireSuperAdmin } from "../lib/roles";
 import { deleteManufacturer } from "../manufacturers/admin";
 import { nameKey } from "../manufacturers/lib/text";
+import { logEvent } from "./journal";
 import { discoveryCategories, discoveryCategory } from "./lib/categories";
 import { siteDomain } from "./lib/discovery";
-import { logEvent } from "./journal";
 import { discoveredFirm } from "./validators";
 
 // The names a discovery is told Devize already has, so it looks further.

@@ -5,14 +5,16 @@ import {
   demand,
   dossierStatus,
   firmKind,
+  replyKind,
   sampleNorm,
   scorePart,
   sizeBand,
 } from "./validators";
 
-// The Agentul de producători (docs/adr/0058): it finds Producători, ranks
-// them by how much contractors need their norms and prepares what the first
-// email shows them. People still approve every email.
+// The Agentul de producători (docs/adr/0058, 0062): it finds Producători,
+// ranks them by how much contractors need their norms, prepares what the
+// first email shows them, drafts the follow-ups and sorts their replies.
+// People still approve every email.
 export const producerAgentTables = {
   // How far the agent may go on its own, one row. Off until a super admin
   // turns it on; whoever saved it last is who its work is done for.
@@ -149,4 +151,21 @@ export const producerAgentTables = {
   })
     .index("by_nameKey", ["nameKey"])
     .index("by_domain", ["domain"]),
+
+  // A firm's reply to our emails as Claude sorted it (ADR 0062). The reply's
+  // text and who wrote it are not kept: only its kind, a summary without
+  // names or addresses, and the answer drafted, which is an email like any
+  // other and goes by the same retention.
+  producerReplies: defineTable({
+    manufacturerId: v.id("manufacturers"),
+    kind: replyKind,
+    summary: v.string(),
+    // For "later": the day they asked us to come back, as a timestamp.
+    comeBackAt: v.optional(v.number()),
+    // Money, contracts or legal terms came up: Marius answers himself.
+    needsOwner: v.boolean(),
+    answerId: v.optional(v.id("outreachMessages")),
+    aiJobId: v.id("aiJobs"),
+    loggedBy: v.id("users"),
+  }).index("by_manufacturerId", ["manufacturerId"]),
 };

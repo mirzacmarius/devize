@@ -2622,6 +2622,7 @@ export default {
       norm_draft: "Norm from a description",
       producer_discovery: "Producer discovery",
       producer_sample_norm: "Sample norm for the dossier",
+      producer_reply: "Producer reply",
     },
     confidenceLevel: {
       high: "High",
@@ -2712,6 +2713,8 @@ export default {
         "The privacy page doesn't say yet who answers for the data. Fill in the controller in Settings.",
       recipient_erased:
         "The recipient's address was erased, as the privacy page promises. Choose another contact.",
+      ai_written:
+        "Claude wrote this text: read it carefully before approving it.",
     },
     erasures: {
       title: "Erased data",
@@ -2996,6 +2999,80 @@ export default {
         claimed: "The profile is already claimed, so no link goes out.",
         excluded: "The manufacturer asked not to be contacted.",
       },
+      relationship: {
+        title: "Relationship with the firm",
+        description:
+          "Where the firm stands, what comes next and what has happened so far. The agent drafts the follow-ups 7 and 21 days after the first email; paste the firm's replies here, and Claude sorts them and drafts an answer, which you approve like any email.",
+        stage: {
+          found: "Found",
+          researched: "Researched",
+          drafted: "Email drafted",
+          contacted: "Contacted",
+          talking: "In conversation",
+          claimed: "Profile claimed",
+          norms: "Norms received",
+          stopped: "Stopped",
+        },
+        next: {
+          research: "Researching the firm comes next.",
+          find_contact:
+            "Research found no contact address: add one under “Contacts”.",
+          approve_email: "Approve the email that is waiting.",
+          send_email: "Send the approved email, then mark it sent.",
+          approve_answer: "Read and approve the answer Claude wrote.",
+          owner_answers:
+            "Answer yourself: the firm asks about money, contracts or terms.",
+          wait_last: "Waiting for an answer; no more follow-ups.",
+          come_back_open: "The firm asked us to come back later.",
+          import_norms:
+            "The firm sent its norms: upload them under “Norms received”.",
+          send_thanks: "Prepare the thank-you with the claim link.",
+          none: "Nothing to do now.",
+        },
+        waitReply:
+          "Waiting for an answer; the agent drafts the follow-up on {date}.",
+        comeBack: "The firm asked us to come back on {date}.",
+        step: {
+          initial: "First email",
+          followup_1: "First follow-up",
+          followup_2: "Second follow-up",
+          thanks: "Thank-you",
+          reply: "Answer written by Claude",
+        },
+        pasteToggle: "Paste the firm's reply",
+        history: "History",
+      },
+      replies: {
+        form: {
+          text: "The reply's text",
+          from: "Address that wrote (optional)",
+          fromHint:
+            "Claude's answer goes to this address; without it, to the first email's address.",
+          submit: "Sort with Claude",
+          privacy:
+            "The text and the address are not kept: only the kind of reply and a summary without personal data stay.",
+          done: "Reply sorted: {kind}.",
+        },
+        replyKind: {
+          interested: "Interested",
+          question: "Question",
+          later: "Later",
+          declined: "Declined",
+          stop: "Asked us to stop",
+          norms_sent: "Sent their norms",
+          wrong_person: "Someone else",
+          auto_reply: "Automatic reply",
+          other: "Other",
+        },
+        needsOwner: "For you to answer",
+        comeBackOn: "Come back on {date}",
+        timeline: {
+          email: "Email sent",
+          found: "Found",
+          researched: "Researched",
+          norms: "Norms received: {file}",
+        },
+      },
       imports: {
         title: "Norms received",
         description:
@@ -3091,6 +3168,9 @@ export default {
       open: "Open",
       problems: "Problems: {count}",
       thanks: "Thank-you",
+      followup_1: "Follow-up 1",
+      followup_2: "Follow-up 2",
+      reply: "Answer",
       mailbox: {
         title: "To delete from the mailbox too",
         description:

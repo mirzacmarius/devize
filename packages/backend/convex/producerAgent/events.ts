@@ -13,6 +13,7 @@ const undoable = new Set<AgentEventKind>([
   "manufacturer_found",
   "research_started",
   "dossier_started",
+  "followup_drafted",
 ]);
 
 /** The agent's journal, newest first: all of it, or one Producător's. */
@@ -68,11 +69,16 @@ export const journal = query({
   },
 });
 
-/** Rejects the first email research drafted after `since`, if still a draft. */
+/**
+ * Rejects the email of `step` drafted after `since`, if nobody sent it yet:
+ * the first email research drafted, or a follow-up. A rejected follow-up is
+ * never drafted again.
+ */
 async function rejectDraftSince(
   ctx: MutationCtx,
   manufacturer: Doc<"manufacturers">,
   since: number,
+  step: Doc<"outreachMessages">["step"] = "initial",
 ) {
   const messages = await ctx.db
     .query("outreachMessages")
@@ -83,8 +89,9 @@ async function rejectDraftSince(
     .take(20);
   for (const message of messages) {
     if (
-      message.step === "initial" &&
-      message.status === "draft" &&
+      message.step === step &&
+      (message.status === "draft" ||
+        (step !== "initial" && message.status === "approved")) &&
       message._creationTime >= since
     ) {
       await ctx.db.patch("outreachMessages", message._id, {
@@ -134,6 +141,18 @@ export const undo = mutation({
         }
         if (manufacturer) {
           await rejectDraftSince(ctx, manufacturer, event._creationTime);
+        }
+        break;
+      case "followup_drafted":
+        if (manufacturer) {
+          // A firm gets one follow-up of each step, drafted just before
+          // this line was written.
+          await rejectDraftSince(
+            ctx,
+            manufacturer,
+            0,
+            event.detail === "followup_2" ? "followup_2" : "followup_1",
+          );
         }
         break;
       case "dossier_started": {
