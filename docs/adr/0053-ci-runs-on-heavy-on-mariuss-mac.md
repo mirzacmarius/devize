@@ -12,14 +12,16 @@ Heavy runs jobs over SSH on machines you own. Its PR gate (`gh-tools/pr_gate.py`
 
 A check runs in a copy of the tree under `~/compute-router.noindex`, with the Node of `.node-version` (24, as on Vercel), which heavy downloads, and the exact Bun of `package.json`'s `packageManager`, which heavy takes only from `~/compute-router.noindex/bun/v<version>`. Heavy keeps notes in a `.heavy` folder of each copy, so `.gitignore` names it and the formatter skips it.
 
-`.ci/setup-mac.sh` sets a Mac up, and can run again: Homebrew's rsync, Git and gh; an SSH key that only the Mac itself may use to sign in (heavy reaches its own Mac over SSH); heavy at a pinned commit; the Bun of `package.json`; the repository's enrollment; and the launchd agent. Remote Login has to be on first.
+`.ci/setup-mac.sh` sets a Mac up, and can run again: Homebrew's rsync, Git and gh; an SSH key that only the Mac itself may use to sign in (heavy reaches its own Mac over SSH); heavy at a pinned commit; the Bun of `package.json`, there and on heavy's other machines; the repository's enrollment; and the launchd agent. Remote Login has to be on first.
+
+Heavy can also send checks to other machines, which `heavy host add` gives it on the Mac. Since 10 December 2026 it has one, Marius's iMac. Each check goes to the machine with the most idle cores, so either can run it, and the Mac runs them all when the iMac doesn't answer. Such a machine needs SSH from the Mac without a password, Git, rsync 3.1 or later, `/usr/bin/python3` and the Bun of `package.json`. The script puts only the Bun there.
 
 ## Consequences
 
 - CI costs nothing, whether the repository is public or private.
-- CI runs only while the Mac is awake. A PR that an agent opens while it sleeps stays `pending` until it wakes, and nobody merges it on CI's word meanwhile. The Mac should not sleep on power.
+- CI runs only while the Mac is awake, even when the iMac is on, because the gate runs on the Mac. A PR that an agent opens while it sleeps stays `pending` until it wakes, and nobody merges it on CI's word meanwhile. The Mac should not sleep on power.
 - Agents read `ci-cd/gate`, a commit status (`gh api repos/mirzacmarius/devize/commits/<sha>/status`), not a check run.
-- The Mac runs the code of every PR that Marius's login pushes, with his account's rights. Agents push as that login, so what they push runs there. Heavy runs nothing that anyone else pushed.
-- Moving `packageManager` to another Bun fails every check ("job requests Bun …, but it is not installed") until `.ci/setup-mac.sh` runs again on the Mac.
+- The Mac and the iMac run the code of every PR that Marius's login pushes, with his account's rights. Agents push as that login, so what they push runs there. Heavy runs nothing that anyone else pushed.
+- Moving `packageManager` to another Bun fails the checks on every machine that lacks it ("job requests Bun …, but it is not installed") until `.ci/setup-mac.sh` runs again on the Mac. When a machine doesn't answer, the script does the rest, then ends with an error that names it.
 - Heavy is v0, published in December 2026, and its author promises no support. The script pins a commit; moving it is a PR of its own.
 - `check.yml` ran beside the gate until the gate had passed on the Mac, and was then removed: the repository uses no Actions minutes.
