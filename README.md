@@ -40,7 +40,7 @@ It started from the [Convex v1 template](https://github.com/get-convex/v1); see 
 
 ## Getting started
 
-You need [Bun](https://bun.sh/docs/installation) 1.4.2, a [Convex](https://dashboard.convex.dev) account and a [Resend](https://resend.com) account, which sends the sign-in codes. Google sign-in is optional.
+You need [Bun](https://bun.sh/docs/installation) 1.4.5, a [Convex](https://dashboard.convex.dev) account and a [Resend](https://resend.com) account, which sends the sign-in codes. Google sign-in is optional.
 
 1. Install dependencies:
 
