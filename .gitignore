@@ -44,3 +44,6 @@ yarn-error.log*
 
 # local Convex backend state (convex dev --local)
 .convex
+
+# heavy's notes in its CI copies of the repository (.ci/factory.json)
+.heavy

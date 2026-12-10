@@ -99,7 +99,7 @@ You need [Bun](https://bun.sh/docs/installation) 1.4.2, a [Convex](https://dashb
 
 ## Checks
 
-CI runs these on every push; run them before you push:
+CI runs these on every pull request into `main`; run them before you push:
 
 ```bash
 bun run lint
@@ -108,6 +108,8 @@ bun run typecheck
 bun run test
 bun run build
 ```
+
+CI is [heavy](https://github.com/pnkfluffy/heavy), on Marius's Mac (`docs/adr/0053`). It runs the checks of `.ci/factory.json` on each open pull request and posts the `ci-cd/gate` status. To make a Mac the CI machine, turn on Remote Login (System Settings → General → Sharing), then run `sh .ci/setup-mac.sh` from a checkout. Run it again after `package.json` moves to another Bun.
 
 ## Deployment
 
