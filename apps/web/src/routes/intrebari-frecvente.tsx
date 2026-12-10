@@ -1,25 +1,24 @@
-import type { Metadata } from "next";
+import { createFileRoute } from "@tanstack/react-router";
 import { CtaBand } from "@/components/cta";
 import { FaqList, faqJsonLd } from "@/components/faq-list";
 import { JsonLd } from "@/components/json-ld";
 import { PageHero } from "@/components/page-hero";
 import { Section } from "@/components/section";
 import { faqGroups } from "@/content/faq";
+import { pageHead } from "@/lib/head";
 
 const title = "Întrebări frecvente";
 const description =
   "Răspunsuri despre Devize: de unde vin normele și prețurile, cum merg licitațiile și ofertele pe link, ce face Devize AI, cum publică producătorii norme și cum sunt păstrate datele.";
 
-export const metadata: Metadata = {
-  title,
-  description,
-  alternates: { canonical: "/intrebari-frecvente" },
-  openGraph: { title, description, url: "/intrebari-frecvente" },
-};
+export const Route = createFileRoute("/intrebari-frecvente")({
+  head: () => pageHead({ title, description, path: "/intrebari-frecvente" }),
+  component: Page,
+});
 
 const allItems = faqGroups.flatMap((group) => group.items);
 
-export default function Page() {
+function Page() {
   return (
     <>
       <JsonLd data={faqJsonLd(allItems)} />

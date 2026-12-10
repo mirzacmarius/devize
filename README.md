@@ -11,7 +11,8 @@ Devize is a web app, installable as a PWA, for construction estimates (devize) i
 ## Stack
 
 - [Convex](https://convex.dev): database, server functions, file storage, scheduled jobs and sign-in with [Convex Auth](https://labs.convex.dev/auth)
-- [Next.js 16](https://nextjs.org) with React 19, for the app and the marketing site
+- [Next.js 16](https://nextjs.org) with React 19, for the app
+- [TanStack Start](https://tanstack.com/start) with [TanStack Redact](https://github.com/TanStack/redact) and the React Compiler, for the marketing site, which is written to static HTML and served by [Cloudflare](https://developers.cloudflare.com/workers/static-assets/)
 - [Tailwind CSS](https://tailwindcss.com) and [shadcn/ui](https://ui.shadcn.com) components
 - [next-international](https://next-international.vercel.app) for Romanian (default) and English
 - The [Claude API](https://docs.claude.com) for the admin panel's manufacturer research and norm imports
@@ -26,7 +27,7 @@ It started from the [Convex v1 template](https://github.com/get-convex/v1); see 
 .
 ├── apps
 │   ├── app              # The product (Next.js), on port 3000
-│   └── web              # Marketing site (Next.js), on port 3001
+│   └── web              # Marketing site (TanStack Start), on port 3001
 ├── packages
 │   ├── backend          # Convex schema, functions and auth
 │   └── ui               # Shared UI components and Tailwind config
@@ -113,9 +114,17 @@ CI is [heavy](https://github.com/pnkfluffy/heavy), on Marius's Mac (`docs/adr/00
 
 ## Deployment
 
-Each app is its own Vercel project, with `apps/app` or `apps/web` as the root directory. The app's `vercel.json` deploys the Convex functions first (it needs a `CONVEX_DEPLOY_KEY`) and builds against the deployed URL. Set `SITE_URL`, the Convex Auth keys, `AUTH_RESEND_KEY` (and `AUTH_EMAIL_FROM`), `AUTH_GOOGLE_ID`, `AUTH_GOOGLE_SECRET` and `ANTHROPIC_API_KEY` on the production Convex deployment, and `NEXT_PUBLIC_APP_URL` on the marketing site (plus `NEXT_PUBLIC_SITE_URL` once it has its own domain; until then its canonical links and sitemap use the Vercel production domain). For error reports, set `NEXT_PUBLIC_SENTRY_DSN`, `SENTRY_AUTH_TOKEN`, `SENTRY_ORG` and `SENTRY_PROJECT` on the app. Sign-in codes go out only after a Vercel BotID check (`docs/adr/0052`), which needs nothing set: it relies on the app project's OIDC Federation, which Vercel turns on for new projects (Settings → Security). On a Pro plan, BotID Deep Analysis can be turned on under the project's Firewall → Configure. In `packages/backend`, `bunx @convex-dev/auth --prod --web-server-url <app URL>` sets `SITE_URL` and the keys, and `bunx convex env set --prod AUTH_RESEND_KEY` the Resend key.
+The app is the `devize` Vercel project, with `apps/app` as the root directory. Its `vercel.json` deploys the Convex functions first (it needs a `CONVEX_DEPLOY_KEY`) and builds against the deployed URL. Set `SITE_URL`, the Convex Auth keys, `AUTH_RESEND_KEY` (and `AUTH_EMAIL_FROM`), `AUTH_GOOGLE_ID`, `AUTH_GOOGLE_SECRET` and `ANTHROPIC_API_KEY` on the production Convex deployment,. For error reports, set `NEXT_PUBLIC_SENTRY_DSN`, `SENTRY_AUTH_TOKEN`, `SENTRY_ORG` and `SENTRY_PROJECT` on the app. Sign-in codes go out only after a Vercel BotID check (`docs/adr/0052`), which needs nothing set: it relies on the app project's OIDC Federation, which Vercel turns on for new projects (Settings → Security). On a Pro plan, BotID Deep Analysis can be turned on under the project's Firewall → Configure. In `packages/backend`, `bunx @convex-dev/auth --prod --web-server-url <app URL>` sets `SITE_URL` and the keys, and `bunx convex env set --prod AUTH_RESEND_KEY` the Resend key.
 
-### Preview deployments
+### Marketing site
+
+The marketing site is static files on Cloudflare, the Worker `devize-web` (`apps/web/wrangler.jsonc`, `docs/adr/0054`). Workers Builds builds and deploys it from GitHub: in the Worker's Settings → Build, connect the repository with `apps/web` as the root directory, `bun run build` as the build command, `npx wrangler@4.172.1 deploy` as the deploy command and `npx wrangler@4.172.1 preview` as the Preview command, and watch the paths `apps/web/*`, `packages/ui/*`, `tooling/*`, `package.json` and `bun.lock`. Its build variables, set for production and for previews separately:
+
+- `VITE_APP_URL`: the app's address, for the sign-in buttons.
+- `VITE_SITE_URL`: the site's own address, for canonical links, the sitemap and the picture a shared link shows. A build without it, or with a `localhost` or `workers.dev` address, asks search engines to keep out, so the site can be checked before it has its domain.
+
+`RENDERER=react-dom bun run build` builds it with React DOM instead of TanStack Redact, and `bun run build` fails when a page passes its byte budget.
+
 
 With a preview deploy key as `CONVEX_DEPLOY_KEY` for Vercel's Preview environment, each branch gets its own Convex backend, with its own address. Google needs one fixed address to send people back to, so previews offer only the emailed code and the sign-in page hides Google there.
 

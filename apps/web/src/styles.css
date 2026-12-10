@@ -1,0 +1,23 @@
+@import "@devize/ui/globals.css";
+@import "@fontsource-variable/geist/wght.css";
+@import "@fontsource-variable/geist-mono/wght.css";
+
+/*
+ * Arial stretched to Geist's measurements, so the text doesn't move when the
+ * font arrives (the numbers next/font computed for Geist).
+ */
+@font-face {
+  font-family: "Geist Fallback";
+  src: local("Arial");
+  ascent-override: 94.56%;
+  descent-override: 27.76%;
+  line-gap-override: 0%;
+  size-adjust: 106.28%;
+}
+
+:root {
+  --font-geist-sans: "Geist Variable", "Geist Fallback";
+  --font-geist-mono: "Geist Mono Variable", ui-monospace, SFMono-Regular,
+    "Roboto Mono", Menlo, Monaco, "Liberation Mono", "DejaVu Sans Mono",
+    "Courier New", monospace;
+}

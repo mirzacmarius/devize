@@ -152,7 +152,13 @@
     }
   ],
   "files": {
-    "includes": ["**", "!**/_generated", "!**/.convex", "!**/.next"]
+    "includes": [
+      "**",
+      "!**/_generated",
+      "!**/.convex",
+      "!**/.next",
+      "!**/routeTree.gen.ts"
+    ]
   },
   "vcs": {
     "enabled": true,

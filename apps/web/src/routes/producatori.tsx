@@ -1,4 +1,4 @@
-import type { Metadata } from "next";
+import { createFileRoute } from "@tanstack/react-router";
 import { Actions, CtaBand } from "@/components/cta";
 import { FaqList, faqJsonLd } from "@/components/faq-list";
 import { FeatureGrid } from "@/components/feature-grid";
@@ -13,6 +13,7 @@ import {
   statSample,
   steps,
 } from "@/content/producatori";
+import { pageHead } from "@/lib/head";
 import { appLinks } from "@/lib/links";
 
 const title =
@@ -20,14 +21,12 @@ const title =
 const description =
   "Producătorii de materiale publică gratuit în Devize norme de deviz din fișele tehnice ale produselor lor, verificate înainte de publicare, și văd lunar cum sunt folosite în devize.";
 
-export const metadata: Metadata = {
-  title,
-  description,
-  alternates: { canonical: "/producatori" },
-  openGraph: { title, description, url: "/producatori" },
-};
+export const Route = createFileRoute("/producatori")({
+  head: () => pageHead({ title, description, path: "/producatori" }),
+  component: Page,
+});
 
-export default function Page() {
+function Page() {
   return (
     <>
       <JsonLd data={faqJsonLd(producerFaq)} />

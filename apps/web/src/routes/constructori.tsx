@@ -1,24 +1,23 @@
-import type { Metadata } from "next";
+import { createFileRoute } from "@tanstack/react-router";
 import { Actions, CtaBand } from "@/components/cta";
 import { FormsStrip } from "@/components/forms-strip";
 import { PageHero } from "@/components/page-hero";
 import { Roadmap } from "@/components/roadmap";
 import { Section, SectionHeader } from "@/components/section";
 import { workflow } from "@/content/constructori";
+import { pageHead } from "@/lib/head";
 import { appLinks } from "@/lib/links";
 
 const title = "Pentru constructori: devize cu prețuri la zi";
 const description =
   "Cum face un constructor devizul în Devize: din descriere, poze sau lista licitației, cu norme de producător, prețuri din magazine, verificări, ofertă pe link și formularele oficiale.";
 
-export const metadata: Metadata = {
-  title,
-  description,
-  alternates: { canonical: "/constructori" },
-  openGraph: { title, description, url: "/constructori" },
-};
+export const Route = createFileRoute("/constructori")({
+  head: () => pageHead({ title, description, path: "/constructori" }),
+  component: Page,
+});
 
-export default function Page() {
+function Page() {
   return (
     <>
       <PageHero

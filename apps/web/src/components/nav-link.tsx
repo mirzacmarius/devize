@@ -1,10 +1,10 @@
-"use client";
-
 import { cn } from "@devize/ui/utils";
-import Link from "next/link";
-import { usePathname } from "next/navigation";
+import { SiteLink } from "./site-link";
 
-/** A header link that knows when its page, or a page under it, is open. */
+/**
+ * A header link. The router marks it aria-current="page" when its page, or a
+ * page under it, is open.
+ */
 export function NavLink({
   href,
   children,
@@ -14,18 +14,15 @@ export function NavLink({
   children: React.ReactNode;
   className?: string;
 }) {
-  const pathname = usePathname();
-  const current = pathname === href || pathname.startsWith(`${href}/`);
   return (
-    <Link
+    <SiteLink
       href={href}
-      aria-current={current ? "page" : undefined}
       className={cn(
         "rounded-md px-3 py-2 text-body text-ink-2 transition-colors hover:bg-tile hover:text-ink aria-[current=page]:text-ink",
         className,
       )}
     >
       {children}
-    </Link>
+    </SiteLink>
   );
 }

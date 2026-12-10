@@ -1,10 +1,10 @@
 import { buttonVariants } from "@devize/ui/button";
 import { cn } from "@devize/ui/utils";
-import Link from "next/link";
 import { nav } from "@/content/site";
 import { appLinks } from "@/lib/links";
 import { MobileNav } from "./mobile-nav";
 import { NavLink } from "./nav-link";
+import { SiteLink } from "./site-link";
 import { ThemeToggle } from "./theme-toggle";
 import { Wordmark } from "./wordmark";
 
@@ -12,13 +12,13 @@ export function SiteHeader() {
   return (
     <header className="sticky top-0 z-40 border-b border-border bg-panel/90 backdrop-blur">
       <div className="relative mx-auto flex h-16 w-full max-w-6xl items-center justify-between gap-4 px-4 sm:px-6">
-        <Link
+        <SiteLink
           href="/"
           aria-label="Devize, pagina de început"
           className="shrink-0"
         >
           <Wordmark />
-        </Link>
+        </SiteLink>
         <nav
           aria-label="Navigație principală"
           className="hidden items-center gap-1 md:flex"

@@ -1,41 +1,34 @@
+import { createFileRoute, notFound } from "@tanstack/react-router";
 import { ArrowRight, Check, TriangleAlert } from "lucide-react";
-import type { Metadata } from "next";
-import Link from "next/link";
-import { notFound } from "next/navigation";
 import { CtaBand } from "@/components/cta";
 import { FaqList, faqJsonLd } from "@/components/faq-list";
 import { JsonLd } from "@/components/json-ld";
 import { PageHero } from "@/components/page-hero";
 import { Section, SectionHeader } from "@/components/section";
+import { SiteLink } from "@/components/site-link";
 import { Steps } from "@/components/steps";
-import { workBySlug, works } from "@/content/works";
+import { workBySlug } from "@/content/works";
+import { pageHead } from "@/lib/head";
 import { absolute } from "@/lib/site-url";
 
-/** Every work's page is built once. */
-export function generateStaticParams() {
-  return works.map((work) => ({ slug: work.slug }));
-}
-
-type Params = Promise<{ slug: string }>;
-
-export async function generateMetadata({
-  params,
-}: {
-  params: Params;
-}): Promise<Metadata> {
-  const work = workBySlug((await params).slug);
-  if (!work) return {};
-  return {
-    title: work.metaTitle,
-    description: work.description,
-    alternates: { canonical: `/lucrari/${work.slug}` },
-    openGraph: {
-      title: work.metaTitle,
-      description: work.description,
-      url: `/lucrari/${work.slug}`,
-    },
-  };
-}
+// Every work's page is written at build time (vite.config.ts lists them); an
+// unknown slug gets the not-found page.
+export const Route = createFileRoute("/lucrari/$slug")({
+  beforeLoad: ({ params }) => {
+    if (!workBySlug(params.slug)) throw notFound();
+  },
+  head: ({ params }) => {
+    const work = workBySlug(params.slug);
+    return work
+      ? pageHead({
+          title: work.metaTitle,
+          description: work.description,
+          path: `/lucrari/${work.slug}`,
+        })
+      : {};
+  },
+  component: Page,
+});
 
 const howTo = [
   {
@@ -60,12 +53,13 @@ const howTo = [
   },
 ] as const;
 
-export default async function Page({ params }: { params: Params }) {
-  const work = workBySlug((await params).slug);
-  if (!work) notFound();
+function Page() {
+  const { slug } = Route.useParams();
+  const work = workBySlug(slug);
+  if (!work) throw notFound();
 
   const related = work.related
-    .map((slug) => workBySlug(slug))
+    .map((relatedSlug) => workBySlug(relatedSlug))
     .filter((item) => item !== undefined);
 
   const breadcrumbs = {
@@ -97,15 +91,15 @@ export default async function Page({ params }: { params: Params }) {
         <nav aria-label="Ești aici" className="text-meta text-ink-3">
           <ol className="m-0 flex list-none flex-wrap items-center gap-2 p-0">
             <li>
-              <Link href="/" className="hover:text-ink">
+              <SiteLink href="/" className="hover:text-ink">
                 Devize
-              </Link>
+              </SiteLink>
             </li>
             <li aria-hidden>/</li>
             <li>
-              <Link href="/lucrari" className="hover:text-ink">
+              <SiteLink href="/lucrari" className="hover:text-ink">
                 Lucrări
-              </Link>
+              </SiteLink>
             </li>
             <li aria-hidden>/</li>
             <li aria-current="page" className="text-ink-2">
@@ -234,7 +228,7 @@ export default async function Page({ params }: { params: Params }) {
           <ul className="m-0 mt-4 grid gap-3 p-0 sm:grid-cols-3">
             {related.map((item) => (
               <li key={item.slug} className="list-none">
-                <Link
+                <SiteLink
                   href={`/lucrari/${item.slug}`}
                   className="group flex items-center justify-between gap-3 rounded-lg border border-card-border bg-card px-5 py-4 text-body font-medium text-ink shadow-card transition-colors hover:bg-tile"
                 >
@@ -243,7 +237,7 @@ export default async function Page({ params }: { params: Params }) {
                     aria-hidden
                     className="size-4 text-ink-3 transition-transform group-hover:translate-x-0.5"
                   />
-                </Link>
+                </SiteLink>
               </li>
             ))}
           </ul>
