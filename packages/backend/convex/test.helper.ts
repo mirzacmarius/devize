@@ -1,3 +1,4 @@
+import { onTestFinished } from "bun:test";
 import { Glob } from "bun";
 import { convexTest } from "convex-test";
 import { api } from "./_generated/api";
@@ -27,9 +28,18 @@ type TransactionLimits =
       >
     >;
 
-/** A fresh in-memory deployment, by default with no transaction limits. */
+/**
+ * A fresh in-memory deployment, by default with no transaction limits. What
+ * the test scheduled on it runs before the next test starts: otherwise an
+ * email or a write it left behind lands in the next test, which then sees one
+ * email too many (offers and prices tests did, in a random order).
+ */
 export function setup(options: { transactionLimits?: TransactionLimits } = {}) {
-  return convexTest({ schema, modules, ...options });
+  const t = convexTest({ schema, modules, ...options });
+  onTestFinished(async () => {
+    await t.finishAllScheduledFunctions(() => {});
+  });
+  return t;
 }
 
 export type TestConvex = ReturnType<typeof setup>;
@@ -165,6 +175,17 @@ export async function publishBaseCatalog(
     }
   }
   throw new Error("publishing the base catalog did not finish");
+}
+
+/** Every version of the norm with this code, oldest first. */
+export async function normWithCode(t: TestConvex, code: string) {
+  return await t.run(
+    async (ctx) =>
+      await ctx.db
+        .query("norms")
+        .withIndex("by_code", (q) => q.eq("code", code))
+        .collect(),
+  );
 }
 
 /** A firm owned by a new user. */

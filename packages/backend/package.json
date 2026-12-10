@@ -7,7 +7,6 @@
     "dev": "convex dev --tail-logs",
     "setup": "convex dev --once && bun scripts/link-app-env.ts",
     "auth:keys": "bun scripts/auth-keys.ts",
-    "typecheck": "tsc --noEmit -p convex",
     "lint": "biome lint"
   },
   "type": "module",
@@ -22,6 +21,6 @@
   "devDependencies": {
     "@types/bun": "^1.4.3",
     "convex-test": "^0.0.63",
-    "typescript": "^5.9.3"
+    "typescript": "7.0.2"
   }
 }

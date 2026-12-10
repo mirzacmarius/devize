@@ -9,8 +9,7 @@
     "start": "vite preview",
     "clean": "git clean -xdf dist .tanstack .turbo node_modules",
     "lint": "biome lint",
-    "format": "biome format --write .",
-    "typecheck": "tsc --noEmit"
+    "format": "biome format --write ."
   },
   "dependencies": {
     "@devize/ui": "workspace:*",
@@ -32,7 +31,7 @@
     "@types/react-dom": "19.3.0",
     "@vitejs/plugin-react": "6.3.1",
     "babel-plugin-react-compiler": "1.0.0",
-    "typescript": "^5.9.3",
+    "typescript": "7.0.2",
     "vite": "8.4.2"
   }
 }

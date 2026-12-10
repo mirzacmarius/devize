@@ -18,16 +18,17 @@
     "lint": "turbo lint && bun lint:repo",
     "lint:repo": "sherif --fail-on-warnings",
     "lint:repo:fix": "sherif --fix --fail-on-warnings",
-    "typecheck": "turbo typecheck",
-    "test": "bun test",
+    "check": "bun check --no-script -b -p tsconfig.check.json",
+    "typecheck": "bun run check",
+    "test": "bun test --parallel",
     "prepare": "sh .githooks/install.sh"
   },
   "devDependencies": {
     "@biomejs/biome": "2.5.15",
     "sherif": "1.13.0",
     "turbo": "2.11.7",
-    "typescript": "^5.9.3"
+    "typescript": "7.0.2"
   },
-  "packageManager": "bun@1.4.2",
+  "packageManager": "bun@1.4.5",
   "version": "0.0.1"
 }

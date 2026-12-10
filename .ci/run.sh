@@ -9,7 +9,7 @@
 #
 # Heavy gives every check a fresh copy of the tree, so Turbo would start with
 # an empty cache each time. TURBO_CACHE_DIR points every check at one cache
-# outside the copies, so typecheck, lint and build replay what an unchanged
+# outside the copies, so lint and build replay what an unchanged
 # package already passed. Turbo keys an entry on the package's files, its
 # dependencies and the env of turbo.json, so a hit is the result those inputs
 # gave. Entries unused for a week are deleted first; the cache keeps no

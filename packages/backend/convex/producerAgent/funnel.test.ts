@@ -46,7 +46,7 @@ describe("the funnel", () => {
     const t = setup();
     const someone = await signIn(t, { name: "Ion" });
     await expect(
-      someone.as.query(api.producerAgent.funnel.summary, {}),
+      someone.as.query(api.producerAgent.funnel.summary, { now: Date.now() }),
     ).rejects.toThrow();
   });
 
@@ -125,7 +125,9 @@ describe("the funnel", () => {
       });
     });
 
-    const funnel = await boss.as.query(api.producerAgent.funnel.summary, {});
+    const funnel = await boss.as.query(api.producerAgent.funnel.summary, {
+      now: Date.now(),
+    });
     expect(funnel).toMatchObject({
       found: 4,
       byAgent: 1,
@@ -141,5 +143,56 @@ describe("the funnel", () => {
       { step: "initial", variant: "B", sent: 2, replied: 1 },
       { step: "followup_1", sent: 2, replied: 1 },
     ]);
+  });
+
+  test("compares the last 7 days with the 7 before them", async () => {
+    const t = setup();
+    const boss = await signIn(t, { name: "Admin", superadmin: true });
+    const now = Date.now();
+    const firm = (name: string, fields: Partial<Doc<"manufacturers">> = {}) =>
+      insertManufacturer(t, boss.userId, {
+        name,
+        nameKey: name.toLowerCase(),
+        status: "contacted",
+        normsStatus: "unknown",
+        ...fields,
+      });
+
+    // Both added today; one researched this week, one the week before, and
+    // the second answered this week.
+    const alfa = await firm("Alfa", { researchedAt: now - 2 * DAY });
+    const beta = await firm("Beta", {
+      researchedAt: now - 10 * DAY,
+      answeredAt: now - DAY,
+    });
+    await sent(t, boss.userId, alfa, now - 3 * DAY, "initial", "A");
+    await sent(t, boss.userId, beta, now - 9 * DAY, "initial", "B");
+    // Too old for either week.
+    await sent(t, boss.userId, beta, now - 20 * DAY, "followup_1");
+    await t.run(async (ctx) => {
+      await ctx.db.insert("aiJobs", {
+        kind: "manufacturer_research",
+        status: "succeeded",
+        model: "claude-opus-5-5",
+        createdBy: boss.userId,
+        costUsd: 0.25,
+      });
+      // Not the agent's work.
+      await ctx.db.insert("aiJobs", {
+        kind: "estimate_proposal",
+        status: "succeeded",
+        model: "claude-opus-5-5",
+        createdBy: boss.userId,
+        costUsd: 3,
+      });
+    });
+
+    const funnel = await boss.as.query(api.producerAgent.funnel.summary, {
+      now: Date.now(),
+    });
+    expect(funnel.weeks).toEqual({
+      current: { found: 2, researched: 1, sent: 1, replied: 1, spentUsd: 0.25 },
+      previous: { found: 0, researched: 1, sent: 1, replied: 0, spentUsd: 0 },
+    });
   });
 });

@@ -46,7 +46,7 @@ export function AgentPanel() {
   const locale = useCurrentLocale();
   const [now] = useState(() => Date.now());
   const state = useQuery(api.producerAgent.settings.get, { now });
-  const funnel = useQuery(api.producerAgent.funnel.summary);
+  const funnel = useQuery(api.producerAgent.funnel.summary, { now });
   const update = useMutation(api.producerAgent.settings.update);
   const { run, error, pending } = useRun();
   const [open, setOpen] = useState<Section | null>(null);
@@ -109,6 +109,7 @@ export function AgentPanel() {
       </div>
 
       {funnel && <Funnel funnel={funnel} />}
+      {funnel && <Weeks weeks={funnel.weeks} />}
 
       <div className="flex flex-wrap gap-2">
         {sections.map((section) => (
@@ -242,6 +243,78 @@ function Funnel({ funnel }: { funnel: FunnelData }) {
         </table>
       )}
     </div>
+  );
+}
+
+type WeeksData = FunnelData["weeks"];
+
+const weekRows = [
+  "found",
+  "researched",
+  "sent",
+  "replied",
+  "spentUsd",
+] as const satisfies readonly (keyof WeeksData["current"])[];
+
+/** The weekly report: the last 7 days against the 7 before them. */
+function Weeks({ weeks }: { weeks: WeeksData }) {
+  const t = useScopedI18n("admin.manufacturers.agent.week");
+  const format = useFormat();
+  const show = (key: (typeof weekRows)[number], value: number) =>
+    key === "spentUsd" ? format.usd(value) : String(value);
+
+  return (
+    <table className="w-full max-w-xl border-collapse text-body">
+      <caption className="pb-1 text-left font-medium text-ink">
+        {t("title")}
+      </caption>
+      <thead>
+        <tr className="text-left text-meta text-ink-3">
+          <th className="py-1 pr-3 font-normal">
+            <span className="sr-only">{t("what")}</span>
+          </th>
+          <th className="py-1 pr-3 text-right font-normal">{t("current")}</th>
+          <th className="py-1 pr-3 text-right font-normal">{t("previous")}</th>
+          <th className="py-1 text-right font-normal">{t("difference")}</th>
+        </tr>
+      </thead>
+      <tbody>
+        {weekRows.map((key) => {
+          const current = weeks.current[key];
+          const previous = weeks.previous[key];
+          const difference = current - previous;
+          return (
+            <tr key={key} className="border-card-border border-t">
+              <th
+                scope="row"
+                className="py-1.5 pr-3 text-left font-normal text-ink-2"
+              >
+                {key === "found"
+                  ? t("rows.found")
+                  : key === "researched"
+                    ? t("rows.researched")
+                    : key === "sent"
+                      ? t("rows.sent")
+                      : key === "replied"
+                        ? t("rows.replied")
+                        : t("rows.spentUsd")}
+              </th>
+              <td className="py-1.5 pr-3 text-right tabular-nums">
+                {show(key, current)}
+              </td>
+              <td className="py-1.5 pr-3 text-right tabular-nums">
+                {show(key, previous)}
+              </td>
+              <td className="py-1.5 text-right tabular-nums text-ink-3">
+                {difference === 0
+                  ? t("same")
+                  : `${difference > 0 ? "+" : "−"}${show(key, Math.abs(difference))}`}
+              </td>
+            </tr>
+          );
+        })}
+      </tbody>
+    </table>
   );
 }
 

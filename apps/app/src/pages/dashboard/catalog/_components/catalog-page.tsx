@@ -42,6 +42,7 @@ import { SearchInput } from "@/components/search-input";
 import { useScrolledPast } from "@/components/use-scrolled-past";
 import { formatDay, formatMoney, formatUnit, keepUnits } from "@/lib/format";
 import { useSearchParams } from "@/lib/navigation";
+import { useSearchDemand } from "@/lib/search-demand";
 import { useCurrentLocale, useScopedI18n } from "@/locales/client";
 
 export type CatalogView = "catalog" | "own";
@@ -122,6 +123,7 @@ export function CatalogPage() {
         }
       : "skip",
   );
+  useSearchDemand(firm._id, isOwn ? "" : search, found);
   const own = useQuery(
     api.catalog.norms.listForOrganization,
     isOwn ? { organizationId: firm._id } : "skip",
