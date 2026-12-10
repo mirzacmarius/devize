@@ -1,5 +1,7 @@
 # CI runs on heavy, on Marius's Mac
 
+Changed in part by ADR 0067: the checks run through `.ci/run.sh` with one shared Turbo cache, `format` is part of `lint`, and `typecheck`, `test` and `build` run only for changes they can break.
+
 Until now every push ran `.github/workflows/check.yml` on GitHub Actions: install, lint, formatting, typecheck, the unit tests and a production build of both apps. That is free only while the repository is public. A private repository on GitHub Free gets 2,000 minutes a month, and at the agents' pace in October (about 47 runs a day of almost 4 minutes each) they would last under two weeks. Vercel CI was considered in November and dropped as too expensive. Marius decided (10 December 2026) to run CI with [heavy](https://github.com/pnkfluffy/heavy), on his own Mac.
 
 ## How heavy checks a PR
@@ -21,7 +23,7 @@ Heavy can also send checks to other machines, which `heavy host add` gives it on
 - CI costs nothing, whether the repository is public or private.
 - CI runs only while the Mac is awake, even when the iMac is on, because the gate runs on the Mac. A PR that an agent opens while it sleeps stays `pending` until it wakes, and nobody merges it on CI's word meanwhile. The Mac should not sleep on power.
 - Agents read `ci-cd/gate`, a commit status (`gh api repos/mirzacmarius/devize/commits/<sha>/status`), not a check run.
-- The Mac and the iMac run the code of every PR that Marius's login pushes, with his account's rights. Agents push as that login, so what they push runs there. Heavy runs nothing that anyone else pushed.
+- The Mac and the iMac run the code of every PR that Marius's login pushes, with his account's rights. ADR 0064 moves the Mac's checks to their own account, `devize-ci`; the iMac still runs them as Marius until it gets one too. Agents push as that login, so what they push runs there. Heavy runs nothing that anyone else pushed.
 - Moving `packageManager` to another Bun fails the checks on every machine that lacks it ("job requests Bun …, but it is not installed") until `.ci/setup-mac.sh` runs again on the Mac. When a machine doesn't answer, the script does the rest, then ends with an error that names it.
 - Heavy is v0, published in December 2026, and its author promises no support. The script pins a commit; moving it is a PR of its own. ADR 0065 moves the pin to Marius's own copy, `mirzacmarius/heavy`.
 - `check.yml` ran beside the gate until the gate had passed on the Mac, and was then removed: the repository uses no Actions minutes.

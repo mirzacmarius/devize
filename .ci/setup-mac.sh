@@ -16,7 +16,7 @@ set -eu
 # pnkfluffy/heavy (docs/adr/0065), which gh's login fetches. Heavy is v0: move
 # this on purpose, in a PR, then run the script again.
 HEAVY_REPO=https://github.com/mirzacmarius/heavy.git
-HEAVY_REF=9491f9833b31f3bb15fbe018b3acf6d08591434c
+HEAVY_REF=cb1569a5b27322a7bab401884ada24730861bfeb
 HEAVY_SRC=${HEAVY_SRC:-$HOME/.local/share/heavy}
 LABEL=heavy.pr-gate
 DASH_LABEL=heavy.dashboard
@@ -108,7 +108,14 @@ mkdir -p "$HOME/.local/bin" "$HOME/.local/share/compute-router"
 ln -sfn "$HEAVY_SRC/router/heavy.py" "$HOME/.local/bin/heavy"
 # Heavy starts this after each job to delete the copies nobody used for hours.
 ln -sfn "$HEAVY_SRC/router/cleanup.py" "$HOME/.local/share/compute-router/cleanup.py"
-heavy host add
+# With devize-ci (.ci/setup-ci-user.sh), the host is that account, set at the end.
+ci_user=devize-ci
+if dscl . -read "/Users/$ci_user" >/dev/null 2>&1; then
+  ci_account=yes
+else
+  ci_account=no
+  heavy host add
+fi
 
 # The exact Bun of package.json, where heavy's runner looks for it: on this Mac
 # and, over SSH, on each other machine that heavy has.
@@ -252,9 +259,14 @@ EOF
 launchctl bootout "gui/$(id -u)/$DASH_LABEL" 2>/dev/null || true
 launchctl bootstrap "gui/$(id -u)" "$dash_plist"
 
+if [ "$ci_account" = yes ]; then
+  sh "$root/.ci/setup-ci-user.sh"
+fi
+
 say ""
 say "The gate runs: open PRs into main get the ci-cd/gate status within a few minutes."
 say "Log: $log"
+[ "$ci_account" = yes ] || say "Checks run as you. To run them as their own account: sh .ci/setup-ci-user.sh (docs/adr/0064)"
 say "Dashboard: http://127.0.0.1:43002/ (Gate: /gate, logs: /logs), always on. Its log: $dash_log"
 if pmset -g 2>/dev/null | grep -Eq '^ +sleep +[1-9]'; then
   say "This Mac sleeps when idle, and PRs wait while it sleeps: turn on Prevent automatic sleeping (System Settings > Energy)."
