@@ -19,4 +19,5 @@ On the same tree, `bun fmt --list-files` covers all 1,056 files that Biome forma
 ## Consequences
 
 - An open pull request written in Biome's style fails `format:check` once this is on `main`: `bun run format` fixes it.
+- `bun fmt` writes trailing commas in JSONC files such as `wrangler.jsonc`. A script that reads one parses it with `Bun.JSONC.parse`, not `JSON.parse`; the end-to-end tests' `serveApp` failed on the CI Mac until it did.
 - Markdown and CSS are now checked too, so a hand-aligned table in an ADR is padded by the formatter.
