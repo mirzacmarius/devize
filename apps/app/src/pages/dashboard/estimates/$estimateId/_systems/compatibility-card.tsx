@@ -6,12 +6,18 @@ import { useMutation, useQuery } from "convex/react";
 import { Check, CircleAlert, Plus, TriangleAlert } from "lucide-react";
 import { useState } from "react";
 import { FoldCard } from "@/components/fold-card";
+import { intentProps, OnceShown, onIntent } from "@/components/on-intent";
 import { useRun } from "@/components/use-run";
 import { formatQuantity, formatUnit } from "@/lib/format";
 import { useCurrentLocale, useScopedI18n } from "@/locales/client";
 import type { Estimate } from "../_components/types";
-import { RestDialog } from "./rest-dialog";
 import type { Finding, RestSuggestion } from "./types";
+
+// The dialog that adds the rest of a system loads as it's about to open.
+const RestDialog = onIntent(() =>
+  import("./rest-dialog").then((module) => module.RestDialog),
+);
+const restIntent = intentProps(RestDialog.preload);
 
 // How many of the Articole that started a system to name.
 const NAMED = 2;
@@ -125,11 +131,13 @@ export function CompatibilityCard({
             : t("showDismissed", { count: hidden })}
         </Button>
       )}
-      <RestDialog
-        estimateId={estimate._id}
-        suggestion={adding}
-        onClose={() => setAdding(null)}
-      />
+      <OnceShown when={adding !== null}>
+        <RestDialog.Component
+          estimateId={estimate._id}
+          suggestion={adding}
+          onClose={() => setAdding(null)}
+        />
+      </OnceShown>
     </FoldCard>
   );
 }
@@ -392,6 +400,7 @@ function RestRow({
               type="button"
               variant="link"
               className="text-meta"
+              {...restIntent}
               onClick={onAdd}
             >
               {t("add")}

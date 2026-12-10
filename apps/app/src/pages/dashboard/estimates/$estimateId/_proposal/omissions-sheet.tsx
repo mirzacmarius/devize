@@ -1,5 +1,4 @@
 import { api } from "@devize/backend/convex/_generated/api";
-import type { Id } from "@devize/backend/convex/_generated/dataModel";
 import { AISuggestion } from "@devize/ui/ai-suggestion";
 import { Button } from "@devize/ui/button";
 import { Icons } from "@devize/ui/icons";
@@ -10,35 +9,14 @@ import {
   SheetHeader,
   SheetTitle,
 } from "@devize/ui/sheet";
-import { toast } from "@devize/ui/sonner";
 import { useMutation, useQuery } from "convex/react";
-import { useState } from "react";
 import { useRun } from "@/components/use-run";
 import { useScopedI18n } from "@/locales/client";
 import type { Estimate } from "../_components/types";
 import { ProposalReview } from "./proposal-review";
 import type { OmissionsCheck } from "./types";
-import { failureReason, useProposalError } from "./use-proposal-error";
-
-/** Starts an omissions check, and says why when it can't. */
-export function useStartOmissions(estimateId: Id<"estimates">) {
-  const start = useMutation(api.proposals.omissions.start);
-  const proposalError = useProposalError();
-  const [starting, setStarting] = useState(false);
-  const run = async () => {
-    setStarting(true);
-    try {
-      await start({ estimateId });
-      return true;
-    } catch (error) {
-      toast.error(proposalError(error));
-      return false;
-    } finally {
-      setStarting(false);
-    }
-  };
-  return { start: run, starting };
-}
+import { failureReason } from "./use-proposal-error";
+import { useStartOmissions } from "./use-start-omissions";
 
 /**
  * The Detector de omisiuni: Devize AI reads the Deviz for the works it

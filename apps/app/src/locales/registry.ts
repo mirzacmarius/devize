@@ -5,7 +5,9 @@ export type ScopeTable = Readonly<Record<string, string>>;
 
 type Nested = { readonly [key: string]: string | Nested };
 
-const tables = new Map<string, ScopeTable>();
+// Each scope's table grows as the modules that read its texts load
+// (registerTexts).
+const tables = new Map<string, Record<string, string>>();
 const loading = new Map<string, Promise<void>>();
 
 const id = (locale: Locale, scope: string) => `${locale}:${scope}`;
@@ -32,8 +34,38 @@ function flatten(
  * (scripts/dictionary-scopes.ts), so a page carries only its own texts.
  */
 export function registerScope(locale: Locale, scope: string, value: Nested) {
-  if (!tables.has(id(locale, scope))) {
-    tables.set(id(locale, scope), flatten(value, scope, {}));
+  addTexts(locale, scope, flatten(value, scope, {}));
+}
+
+/**
+ * Adds some texts of a scope, keyed from it: "estimate" with
+ * { "checks.score": "…" } for "estimate.checks.score". A Romanian build
+ * starts each module by adding the texts it reads (scripts/dictionary-scopes.ts),
+ * so they join their scope's table as the module loads, and a `t` made
+ * earlier finds them too.
+ */
+export function registerTexts(
+  locale: Locale,
+  scope: string,
+  texts: Readonly<Record<string, string>>,
+) {
+  const flat: Record<string, string> = {};
+  for (const [key, text] of Object.entries(texts)) {
+    flat[`${scope}.${key}`] = text;
+  }
+  addTexts(locale, scope, flat);
+}
+
+function addTexts(
+  locale: Locale,
+  scope: string,
+  texts: Record<string, string>,
+) {
+  const table = tables.get(id(locale, scope));
+  if (table) {
+    Object.assign(table, texts);
+  } else {
+    tables.set(id(locale, scope), texts);
   }
 }
 

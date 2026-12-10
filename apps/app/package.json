@@ -10,7 +10,8 @@
     "clean": "git clean -xdf dist .turbo node_modules",
     "lint": "biome lint",
     "format": "biome format --write .",
-    "typecheck": "tsc --noEmit"
+    "typecheck": "tsc --noEmit",
+    "e2e": "bun e2e/run.ts"
   },
   "dependencies": {
     "@convex-dev/auth": "^0.0.96",
@@ -33,14 +34,18 @@
   "devDependencies": {
     "@babel/core": "7.29.17",
     "@devize/web": "workspace:*",
+    "@playwright/test": "1.65.2",
     "@rolldown/plugin-babel": "0.3.2",
     "@tanstack/router-plugin": "1.170.1",
+    "@types/babel__core": "^7.20.5",
     "@types/bun": "^1.4.3",
     "@types/node": "^22",
     "@types/react": "19.3.0",
     "@types/react-dom": "19.3.0",
     "@vitejs/plugin-react": "6.3.1",
     "babel-plugin-react-compiler": "1.0.0",
+    "fflate": "0.8.3",
+    "pdf-lib": "1.17.1",
     "typescript": "^5.9.3",
     "vite": "8.4.2"
   }
