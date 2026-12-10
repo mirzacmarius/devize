@@ -1,11 +1,11 @@
 import { readFile, writeFile } from "node:fs/promises";
 import path from "node:path";
-import { run, start, waitFor } from "./processes";
+import { bunx, run, start, waitFor } from "./processes";
 
 const app = path.resolve(import.meta.dirname, "../..");
 
 // The Wrangler that serves the app as Cloudflare does: the version Workers
-// Builds deploys with (README), fetched by bunx and cached.
+// Builds deploys with (README), fetched by `bun x` and cached.
 const WRANGLER = "wrangler@4.172.1";
 const web = path.resolve(app, "../web");
 
@@ -18,10 +18,10 @@ const web = path.resolve(app, "../web");
 export async function buildApp(output: string, convexUrl: string) {
   const dist = path.join(output, "dist");
   await Promise.all([
-    run(["bunx", "vite", "build", "--logLevel", "warn"], { cwd: web }),
+    run([...bunx, "vite", "build", "--logLevel", "warn"], { cwd: web }),
     run(
       [
-        "bunx",
+        ...bunx,
         "vite",
         "build",
         "--outDir",
@@ -70,7 +70,7 @@ export async function serveApp(output: string, port: number): Promise<string> {
   const wrangler = start(
     "wrangler",
     [
-      "bunx",
+      ...bunx,
       WRANGLER,
       "dev",
       "--config",
