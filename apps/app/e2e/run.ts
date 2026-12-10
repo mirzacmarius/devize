@@ -19,7 +19,7 @@ import { mkdir } from "node:fs/promises";
 import path from "node:path";
 import { buildApp, serveApp } from "./start/app";
 import { startConvex } from "./start/convex";
-import { freePort, stopAll } from "./start/processes";
+import { bunx, freePort, stopAll } from "./start/processes";
 
 const app = path.resolve(import.meta.dirname, "..");
 const output = path.join(import.meta.dirname, ".output");
@@ -63,9 +63,10 @@ async function main(): Promise<number> {
     return await new Promise<number>(() => {});
   }
 
+  const [bun = "bun", ...x] = bunx;
   const playwright = spawn(
-    "bunx",
-    ["playwright", "test", ...process.argv.slice(2)],
+    bun,
+    [...x, "playwright", "test", ...process.argv.slice(2)],
     {
       cwd: app,
       stdio: "inherit",

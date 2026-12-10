@@ -1,7 +1,7 @@
 import { generateKeyPairSync } from "node:crypto";
 import { mkdir, readFile, rm, symlink, writeFile } from "node:fs/promises";
 import path from "node:path";
-import { run, start, waitFor } from "./processes";
+import { bunx, run, start, waitFor } from "./processes";
 
 const repo = path.resolve(import.meta.dirname, "../../../..");
 const functions = path.join(repo, "packages/backend/convex");
@@ -75,7 +75,7 @@ export async function startConvex(options: {
   const convex = start(
     "convex",
     [
-      "bunx",
+      ...bunx,
       "convex",
       "dev",
       "--typecheck",
@@ -123,7 +123,7 @@ export async function startConvex(options: {
   );
   // The deployment `convex dev` wrote to the project's .env.local.
   const { CONVEX_DEPLOYMENT: _, ...settings } = env;
-  await run(["bunx", "convex", "env", "set", "--from-file", variables], {
+  await run([...bunx, "convex", "env", "set", "--from-file", variables], {
     cwd: project,
     env: settings,
   });
