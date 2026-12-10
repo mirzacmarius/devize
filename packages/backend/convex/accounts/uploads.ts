@@ -36,11 +36,12 @@ export const STORAGE_FIELDS = {
   "takeoffs.fileId": "never written",
   "offers.signature.imageId": "never written",
   "invoices.efactura.responseStorageId": "never written",
+  "efacturaUploads.responseStorageId": "kept: by_responseStorageId",
 } as const;
 
 /**
- * Whether a stored file is a firm's file, logo, someone's photo or a norms
- * import; `imports` holds the files of the imports started since it was.
+ * Whether a stored file is a firm's file, logo, someone's photo, ANAF's
+ * answer to a sending or a norms import; `imports` holds the files of the imports started since it was.
  */
 async function isKept(
   ctx: MutationCtx,
@@ -62,7 +63,13 @@ async function isKept(
     .query("organizations")
     .withIndex("by_logoId", (q) => q.eq("logoId", storageId))
     .first();
-  return file !== null || photo !== null || logo !== null;
+  const answer = await ctx.db
+    .query("efacturaUploads")
+    .withIndex("by_responseStorageId", (q) =>
+      q.eq("responseStorageId", storageId),
+    )
+    .first();
+  return file !== null || photo !== null || logo !== null || answer !== null;
 }
 
 /** Every hour: starts deleting the uploads nobody claimed. */

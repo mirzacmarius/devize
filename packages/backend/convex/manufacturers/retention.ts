@@ -207,7 +207,8 @@ function scrubVars(vars: Vars, erased: Set<string>, keepSource: boolean) {
  *   the address replaced by "[adresă ștearsă]";
  * - a draft nobody edited goes to the next contact; an edited one gets
  *   "{adresa}" in place of the address, which blocks it until someone picks a
- *   new recipient; a thank-you draft goes, since its claim link was theirs;
+ *   new recipient; a thank-you draft goes, since its claim link was theirs,
+ *   and so does an answer, written for them;
  * - the address is replaced in the notes and research findings, and any
  *   research report naming it is deleted.
  * One erasure row per rule records how many went, without them.
@@ -291,7 +292,11 @@ async function eraseAddresses(
 
     if (
       involved.length > 0 &&
-      (message.status === "rejected" || message.step === "thanks" || excluded)
+      (message.status === "rejected" ||
+        message.step === "thanks" ||
+        // An answer was for the person who wrote to us.
+        message.step === "reply" ||
+        excluded)
     ) {
       await ctx.db.delete("outreachMessages", message._id);
       continue;

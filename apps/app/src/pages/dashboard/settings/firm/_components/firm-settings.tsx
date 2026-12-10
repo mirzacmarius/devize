@@ -33,7 +33,7 @@ import { useRun } from "@/components/use-run";
 import { counties } from "@/lib/counties";
 import { formatCalendarDate, formatDay } from "@/lib/format";
 import { initials } from "@/lib/initials";
-import { isValidCui } from "@/lib/validation";
+import { cleanCui, isValidCui } from "@/lib/validation";
 import { useCurrentLocale, useScopedI18n } from "@/locales/client";
 
 type FirmDetails = FunctionReturnType<typeof api.accounts.organizations.get>;
@@ -280,22 +280,29 @@ function DetailsForm({
     }
     setSaving(true);
     // An empty field clears what was saved.
-    await run(
-      () =>
-        update({
-          organizationId: firm._id,
-          name: name.trim(),
-          cui: cui.trim(),
-          tradeRegister: tradeRegister.trim(),
-          address: address.trim(),
-          county,
-          email: email.trim(),
-          phone: phone.trim(),
-          vatPayer,
-        }),
+    const saved = {
+      name: name.trim(),
+      cui: cui.trim() && cleanCui(cui),
+      tradeRegister: tradeRegister.trim(),
+      address: address.trim(),
+      email: email.trim(),
+      phone: phone.trim(),
+    };
+    const result = await run(
+      () => update({ organizationId: firm._id, ...saved, county, vatPayer }),
       t("saved"),
     );
     setSaving(false);
+    if (result.ok) {
+      // The fields show what the firm keeps, such as the CUI without "RO",
+      // so nothing is left looking unsaved.
+      setName(saved.name);
+      setCui(saved.cui);
+      setTradeRegister(saved.tradeRegister);
+      setAddress(saved.address);
+      setEmail(saved.email);
+      setPhone(saved.phone);
+    }
   };
 
   return (

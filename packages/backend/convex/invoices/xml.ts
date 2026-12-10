@@ -9,6 +9,7 @@ import { formatLei } from "../offers/notify";
 import {
   codeOf,
   mentionsOf,
+  sellerOf,
   settingsOf,
   textDate,
   textPercent,
@@ -72,7 +73,7 @@ export async function ublFor(
     kind: invoice.kind,
     issueDate: invoice.issueDate,
     dueDate: invoice.dueDate,
-    seller: invoice.seller,
+    seller: await sellerOf(ctx, invoice),
     buyer: invoice.buyer,
     lines: invoice.lines,
     totals: invoice.totals,

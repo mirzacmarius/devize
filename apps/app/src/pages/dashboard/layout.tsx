@@ -29,10 +29,17 @@ export function DashboardLayout({ children }: { children: ReactNode }) {
   const user = useQuery(api.users.getUser);
   const firms = useQuery(api.accounts.organizations.listMine);
   const viewer = useQuery(api.admin.viewer);
-  if (user === undefined || firms === undefined || viewer === undefined) {
+  // Signing out makes the user null before the route guards run again: they
+  // send to the sign-in page, so this mustn't send to onboarding first.
+  if (
+    user === undefined ||
+    user === null ||
+    firms === undefined ||
+    viewer === undefined
+  ) {
     return <EmptyFrame />;
   }
-  if (!user?.username) {
+  if (!user.username) {
     return <Navigate to="/onboarding" replace />;
   }
   // Every Deviz, client and rate belongs to a Firmă, so create one first.

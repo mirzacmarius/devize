@@ -6,6 +6,7 @@ import { mutation, query } from "../_generated/server";
 import { createJob, JOB_TIMEOUT_MS } from "../ai/jobs";
 import { aiModel } from "../ai/models";
 import { requireSuperAdmin } from "../lib/roles";
+import { deleteAgentRows } from "../producerAgent/cleanup";
 import { deleteProducerRows } from "../producers/handover";
 import { inTouch, REPORT_MS } from "./lib/retention";
 import {
@@ -37,7 +38,7 @@ async function activeJobsByManufacturer(ctx: QueryCtx) {
   return jobs;
 }
 
-async function activeResearchJob(
+export async function activeResearchJob(
   ctx: QueryCtx,
   manufacturerId: Id<"manufacturers">,
 ) {
@@ -378,37 +379,51 @@ export const remove = mutation({
     if (!manufacturer) {
       return null;
     }
-    if (await isInUse(ctx, manufacturer)) {
-      throw new ConvexError({ code: "in_use" });
-    }
-    for (const table of [
-      "manufacturerContacts",
-      "outreachMessages",
-      "outreachErasures",
-    ] as const) {
-      const rows = ctx.db
-        .query(table)
-        .withIndex("by_manufacturerId", (q) =>
-          q.eq("manufacturerId", manufacturerId),
-        );
-      for await (const row of rows) {
-        await ctx.db.delete(table, row._id);
-      }
-    }
-    const imports = ctx.db
-      .query("normImports")
-      .withIndex("by_manufacturerId", (q) =>
-        q.eq("manufacturerId", manufacturerId),
-      );
-    for await (const normImport of imports) {
-      await deleteNormImport(ctx, normImport);
-    }
-    await deleteProducerRows(ctx, manufacturerId);
-    await dropReports(ctx, manufacturerId, Number.POSITIVE_INFINITY);
-    await ctx.db.delete("manufacturers", manufacturerId);
+    await deleteManufacturer(ctx, manufacturer);
     return null;
   },
 });
+
+/**
+ * Deletes a manufacturer and everything the outreach and the agent kept
+ * about it, except the agent's journal, which names only the firm. Refused
+ * with `in_use` for one a firm claimed or the catalog uses.
+ */
+export async function deleteManufacturer(
+  ctx: MutationCtx,
+  manufacturer: Doc<"manufacturers">,
+) {
+  const manufacturerId = manufacturer._id;
+  if (await isInUse(ctx, manufacturer)) {
+    throw new ConvexError({ code: "in_use" });
+  }
+  for (const table of [
+    "manufacturerContacts",
+    "outreachMessages",
+    "outreachErasures",
+  ] as const) {
+    const rows = ctx.db
+      .query(table)
+      .withIndex("by_manufacturerId", (q) =>
+        q.eq("manufacturerId", manufacturerId),
+      );
+    for await (const row of rows) {
+      await ctx.db.delete(table, row._id);
+    }
+  }
+  const imports = ctx.db
+    .query("normImports")
+    .withIndex("by_manufacturerId", (q) =>
+      q.eq("manufacturerId", manufacturerId),
+    );
+  for await (const normImport of imports) {
+    await deleteNormImport(ctx, normImport);
+  }
+  await deleteProducerRows(ctx, manufacturerId);
+  await deleteAgentRows(ctx, manufacturerId);
+  await dropReports(ctx, manufacturerId, Number.POSITIVE_INFINITY);
+  await ctx.db.delete("manufacturers", manufacturerId);
+}
 
 /**
  * Deletes a norms document with the norms extracted from it. When some of them
@@ -497,9 +512,13 @@ export const removeContact = mutation({
   },
 });
 
-async function queueResearch(
+/**
+ * Queues research of a manufacturer, `delayMs` from now, for `createdBy`: the
+ * super admin who started it, or the one the agent works for.
+ */
+export async function queueResearch(
   ctx: MutationCtx,
-  admin: Doc<"users">,
+  createdBy: Id<"users">,
   manufacturerId: Id<"manufacturers">,
   delayMs: number,
 ) {
@@ -510,7 +529,7 @@ async function queueResearch(
       kind: "manufacturer_research",
       model: aiModel(),
       manufacturerId,
-      createdBy: admin._id,
+      createdBy,
     },
     JOB_TIMEOUT_MS + delayMs,
   );
@@ -536,7 +555,7 @@ export const startResearch = mutation({
     if (await activeResearchJob(ctx, manufacturer._id)) {
       throw new ConvexError({ code: "already_running" });
     }
-    return await queueResearch(ctx, admin, manufacturer._id, 0);
+    return await queueResearch(ctx, admin._id, manufacturer._id, 0);
   },
 });
 
@@ -558,7 +577,7 @@ export const startResearchMany = mutation({
       }
       await queueResearch(
         ctx,
-        admin,
+        admin._id,
         manufacturerId,
         started * researchSpacingMs,
       );

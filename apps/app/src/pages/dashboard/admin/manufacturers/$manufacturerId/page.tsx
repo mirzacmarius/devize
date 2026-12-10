@@ -4,6 +4,7 @@ import { Button } from "@devize/ui/button";
 import { useDoubleCheck } from "@devize/ui/utils";
 import { useMutation, useQuery } from "convex/react";
 import { ArrowLeft, Loader2 } from "lucide-react";
+import { lazy, Suspense } from "react";
 import { Link } from "@/components/link";
 import { useRouteParam } from "@/components/use-route-param";
 import { useRouter } from "@/lib/navigation";
@@ -25,6 +26,14 @@ import { FindingsPanel } from "./_components/findings-panel";
 import { ImportsPanel } from "./_components/imports-panel";
 import { JobsPanel } from "./_components/jobs-panel";
 import { ThanksPanel } from "./_components/thanks-panel";
+
+// A secondary panel: it loads after the page's first view (byte budgets,
+// ADR 0056).
+const RelationshipPanel = lazy(() =>
+  import("./_components/relationship-panel").then((panel) => ({
+    default: panel.RelationshipPanel,
+  })),
+);
 
 export default function ManufacturerPage() {
   const t = useScopedI18n("admin.manufacturer");
@@ -55,6 +64,12 @@ export default function ManufacturerPage() {
   );
   const thanks = data.messages.filter(
     (candidate) => candidate.step === "thanks",
+  );
+  const relationship = data.messages.filter(
+    (candidate) =>
+      candidate.step === "followup_1" ||
+      candidate.step === "followup_2" ||
+      candidate.step === "reply",
   );
   const sentTo = data.messages.find(
     (candidate) => candidate.step === "initial" && candidate.status === "sent",
@@ -138,6 +153,13 @@ export default function ManufacturerPage() {
             history={history}
             contacts={data.contacts}
           />
+          <Suspense fallback={null}>
+            <RelationshipPanel
+              manufacturerId={manufacturerId}
+              messages={relationship}
+              contacts={data.contacts}
+            />
+          </Suspense>
           <ImportsPanel
             manufacturerId={manufacturerId}
             normImports={data.normImports}

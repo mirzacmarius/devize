@@ -73,10 +73,14 @@ async function archived(
     paidAmount: invoice.paidAmount,
     advancePercent: invoice.advancePercent,
     mentions: invoice.mentions ?? mentionsOf(settings),
-    efactura: {
-      status: invoice.efactura.status,
-      uploadIndex: invoice.efactura.uploadIndex,
-    },
+    // What ANAF's real system has: a test sending is no sending.
+    efactura:
+      (invoice.efactura.environment ?? "prod") === "prod"
+        ? {
+            status: invoice.efactura.status,
+            uploadIndex: invoice.efactura.uploadIndex,
+          }
+        : { status: "not_sent" as const, uploadIndex: undefined },
     estimate: estimate
       ? { code: estimateCode(estimate), title: estimate.title }
       : null,

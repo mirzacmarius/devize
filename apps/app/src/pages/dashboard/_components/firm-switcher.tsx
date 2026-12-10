@@ -1,12 +1,5 @@
 import { api } from "@devize/backend/convex/_generated/api";
 import {
-  Dialog,
-  DialogContent,
-  DialogDescription,
-  DialogHeader,
-  DialogTitle,
-} from "@devize/ui/dialog";
-import {
   DropdownMenu,
   DropdownMenuContent,
   DropdownMenuItem,
@@ -18,13 +11,18 @@ import { Icons } from "@devize/ui/icons";
 import { useMutation, useQuery } from "convex/react";
 import { Check, ChevronsUpDown, Plus } from "lucide-react";
 import { useState } from "react";
-import { FirmForm } from "@/components/firm-form";
 import { useFirm } from "@/components/firm-provider";
 import { Link } from "@/components/link";
+import { intentProps, OnceShown, onIntent } from "@/components/on-intent";
 import { useRun } from "@/components/use-run";
 import { initials } from "@/lib/initials";
 import { useRouter } from "@/lib/navigation";
 import { useScopedI18n } from "@/locales/client";
+
+// The form for a new Firmă loads as "Firmă nouă" is about to be chosen.
+const { Component: NewFirmDialog, preload: preloadNewFirm } = onIntent(() =>
+  import("./new-firm-dialog").then((module) => module.NewFirmDialog),
+);
 
 /**
  * The Firmă the user works in, raised on the shell, with the others, the
@@ -115,27 +113,26 @@ export function FirmSwitcher({ onNavigate }: { onNavigate?: () => void }) {
             </>
           )}
           <DropdownMenuSeparator />
-          <DropdownMenuItem onSelect={() => setCreating(true)}>
+          <DropdownMenuItem
+            {...intentProps(preloadNewFirm)}
+            onSelect={() => setCreating(true)}
+          >
             <Plus className="size-4" aria-hidden />
             {t("newFirm")}
           </DropdownMenuItem>
         </DropdownMenuContent>
       </DropdownMenu>
-      <Dialog open={creating} onOpenChange={setCreating}>
-        <DialogContent closeLabel={t("close")} className="max-w-xl">
-          <DialogHeader>
-            <DialogTitle>{t("newFirm")}</DialogTitle>
-            <DialogDescription>{t("newFirmDescription")}</DialogDescription>
-          </DialogHeader>
-          <FirmForm
-            onCreated={() => {
-              setCreating(false);
-              router.push("/estimates");
-              onNavigate?.();
-            }}
-          />
-        </DialogContent>
-      </Dialog>
+      <OnceShown when={creating}>
+        <NewFirmDialog
+          open={creating}
+          onOpenChange={setCreating}
+          onCreated={() => {
+            setCreating(false);
+            router.push("/estimates");
+            onNavigate?.();
+          }}
+        />
+      </OnceShown>
     </>
   );
 }

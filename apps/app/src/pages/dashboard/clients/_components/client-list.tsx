@@ -25,7 +25,7 @@ import { Nil } from "@/components/nil";
 import { SearchInput } from "@/components/search-input";
 import { estimateCode, formatMoney } from "@/lib/format";
 import { useCurrentLocale, useScopedI18n } from "@/locales/client";
-import { ClientSheet } from "./client-sheet";
+import { ClientSheet, clientSheetIntent } from "./lazy-client-sheet";
 
 export function ClientList() {
   const t = useScopedI18n("clients");
@@ -69,7 +69,7 @@ export function ClientList() {
         }
         actions={
           <FootAction>
-            <Button onClick={() => edit(null)}>
+            <Button {...clientSheetIntent} onClick={() => edit(null)}>
               <Plus aria-hidden />
               {t("new")}
             </Button>
@@ -82,7 +82,11 @@ export function ClientList() {
           title={t("emptyTitle")}
           description={t("emptyDescription")}
           action={
-            <Button variant="outline" onClick={() => edit(null)}>
+            <Button
+              variant="outline"
+              {...clientSheetIntent}
+              onClick={() => edit(null)}
+            >
               {t("emptyAction")}
             </Button>
           }
@@ -141,6 +145,7 @@ export function ClientList() {
                       <div className="grid gap-0.5">
                         <button
                           type="button"
+                          {...clientSheetIntent}
                           onClick={() => edit(row)}
                           className="justify-self-start rounded-xs text-left text-body font-medium text-ink hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                         >

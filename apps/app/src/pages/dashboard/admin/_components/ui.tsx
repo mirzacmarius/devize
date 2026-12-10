@@ -332,6 +332,8 @@ const issueCodes = [
   "claim_link_mismatch",
   "already_claimed",
   "missing_controller",
+  "recipient_erased",
+  "ai_written",
   "no_resources",
   "quantity_invalid",
   "unit_unknown",

@@ -22,7 +22,6 @@ export default function Page() {
   const vendors = [
     { name: "Convex", role: t("vendors.convex") },
     { name: "Cloudflare", role: t("vendors.cloudflare") },
-    { name: "Vercel", role: t("vendors.vercel") },
     { name: "Anthropic", role: t("vendors.anthropic") },
     { name: "Resend", role: t("vendors.resend") },
     { name: "Sentry", role: t("vendors.sentry") },

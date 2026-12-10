@@ -2494,11 +2494,11 @@ export default {
       readOnly: "Only owners and admins change the invoicing details.",
       efacturaTitle: "e-Factura (SPV)",
       efacturaDescription:
-        "Every issued invoice must reach ANAF within 5 working days (GEO 89/2025). Devize builds the XML in the CIUS-RO 1.0.1 format, checks it locally and with ANAF's validator, and tracks the deadline.",
+        "Every issued invoice must reach ANAF within 5 working days (GEO 89/2025). Connected to SPV, the firm sends its invoices from Devize, and Devize follows ANAF's answer and keeps the signed invoice.",
       efacturaManual:
         "Until the firm is connected to SPV, download the XML from the invoice's page and upload it in the Virtual Private Space.",
       efacturaNext:
-        "Sending straight from Devize needs a qualified certificate registered in SPV and an ANAF OAuth application; once the Devize administrator sets them up, a “Connect to SPV” button appears here.",
+        "Sending straight from Devize starts once Devize registers its application with ANAF. Until then, use the XML.",
     },
     members: {
       title: "Firm members",
@@ -2620,6 +2620,9 @@ export default {
       offer_question: "Question on an offer",
       omission_check: "Omissions check",
       norm_draft: "Norm from a description",
+      producer_discovery: "Producer discovery",
+      producer_sample_norm: "Sample norm for the dossier",
+      producer_reply: "Producer reply",
     },
     confidenceLevel: {
       high: "High",
@@ -2710,6 +2713,8 @@ export default {
         "The privacy page doesn't say yet who answers for the data. Fill in the controller in Settings.",
       recipient_erased:
         "The recipient's address was erased, as the privacy page promises. Choose another contact.",
+      ai_written:
+        "Claude wrote this text: read it carefully before approving it.",
     },
     erasures: {
       title: "Erased data",
@@ -2994,6 +2999,80 @@ export default {
         claimed: "The profile is already claimed, so no link goes out.",
         excluded: "The manufacturer asked not to be contacted.",
       },
+      relationship: {
+        title: "Relationship with the firm",
+        description:
+          "Where the firm stands, what comes next and what has happened so far. The agent drafts the follow-ups 7 and 21 days after the first email; paste the firm's replies here, and Claude sorts them and drafts an answer, which you approve like any email.",
+        stage: {
+          found: "Found",
+          researched: "Researched",
+          drafted: "Email drafted",
+          contacted: "Contacted",
+          talking: "In conversation",
+          claimed: "Profile claimed",
+          norms: "Norms received",
+          stopped: "Stopped",
+        },
+        next: {
+          research: "Researching the firm comes next.",
+          find_contact:
+            "Research found no contact address: add one under “Contacts”.",
+          approve_email: "Approve the email that is waiting.",
+          send_email: "Send the approved email, then mark it sent.",
+          approve_answer: "Read and approve the answer Claude wrote.",
+          owner_answers:
+            "Answer yourself: the firm asks about money, contracts or terms.",
+          wait_last: "Waiting for an answer; no more follow-ups.",
+          come_back_open: "The firm asked us to come back later.",
+          import_norms:
+            "The firm sent its norms: upload them under “Norms received”.",
+          send_thanks: "Prepare the thank-you with the claim link.",
+          none: "Nothing to do now.",
+        },
+        waitReply:
+          "Waiting for an answer; the agent drafts the follow-up on {date}.",
+        comeBack: "The firm asked us to come back on {date}.",
+        step: {
+          initial: "First email",
+          followup_1: "First follow-up",
+          followup_2: "Second follow-up",
+          thanks: "Thank-you",
+          reply: "Answer written by Claude",
+        },
+        pasteToggle: "Paste the firm's reply",
+        history: "History",
+      },
+      replies: {
+        form: {
+          text: "The reply's text",
+          from: "Address that wrote (optional)",
+          fromHint:
+            "Claude's answer goes to this address; without it, to the first email's address.",
+          submit: "Sort with Claude",
+          privacy:
+            "The text and the address are not kept: only the kind of reply and a summary without personal data stay.",
+          done: "Reply sorted: {kind}.",
+        },
+        replyKind: {
+          interested: "Interested",
+          question: "Question",
+          later: "Later",
+          declined: "Declined",
+          stop: "Asked us to stop",
+          norms_sent: "Sent their norms",
+          wrong_person: "Someone else",
+          auto_reply: "Automatic reply",
+          other: "Other",
+        },
+        needsOwner: "For you to answer",
+        comeBackOn: "Come back on {date}",
+        timeline: {
+          email: "Email sent",
+          found: "Found",
+          researched: "Researched",
+          norms: "Norms received: {file}",
+        },
+      },
       imports: {
         title: "Norms received",
         description:
@@ -3089,6 +3168,9 @@ export default {
       open: "Open",
       problems: "Problems: {count}",
       thanks: "Thank-you",
+      followup_1: "Follow-up 1",
+      followup_2: "Follow-up 2",
+      reply: "Answer",
       mailbox: {
         title: "To delete from the mailbox too",
         description:
@@ -3659,7 +3741,7 @@ export default {
     },
     visitors: {
       title: "People who visit the website or the app",
-      data: "your IP address, your browser and device type, the pages you asked for and when. Cloudflare and Vercel, which host the website and the app, and Convex, which the app talks to, receive them. The website asks you for no data and doesn't track you.",
+      data: "your IP address, your browser and device type, the pages you asked for and when. Cloudflare, which hosts the website and the app, and Convex, which the app talks to, receive them. The website asks you for no data and doesn't track you.",
       purpose: "to send you the pages and protect them from abuse and attacks.",
       basis:
         "our legitimate interest in keeping the website and the app working and secure (Art. 6(1)(f) GDPR).",
@@ -3680,8 +3762,6 @@ export default {
       cloudflare:
         "Cloudflare: hosting the website and the app, with the technical logs of visits, and the anti-bot check (Turnstile) on the sign-in page, which tells people from automated programs before we email a code; for it, Cloudflare uses the IP address and some technical details of the browser, as {turnstilePrivacy} describes",
       turnstilePrivacy: "Cloudflare's Turnstile Privacy Addendum",
-      vercel:
-        "Vercel: hosting the app until it has fully moved to Cloudflare, with the technical logs of visits, and the anti-bot check (BotID) on the sign-in page, which tells people from automated programs before we email a code; for it, Vercel uses the IP address and some technical details of the browser",
       anthropic: "Anthropic: Claude, for the AI features",
       resend:
         "Resend: the app's automatic emails, such as sign-in codes, invitations, notifications and the confirmation of an accepted offer",
@@ -3692,13 +3772,13 @@ export default {
         "We send our emails to manufacturers from our own mailbox, not from the app; the mailbox provider receives and keeps them for us. When we delete a person's address, we also delete the emails sent to it from the mailbox.",
       transfers:
         "Some of these providers process data in the United States. For these transfers we rely on the safeguards the GDPR requires: the European Commission's standard contractual clauses or the EU–US Data Privacy Framework.",
-      anaf: "Besides these providers, ANAF, Romania's tax authority, also receives data when firms make their invoices in Devize. If a firm's member presses “Validează XML la ANAF”, we send the invoice's XML file, with the firm's and the client's details on it, to ANAF's public e-Factura validator. When a draft invoice is made for a client that is a firm, or someone presses “Verifică la ANAF”, we send the client's CUI to the public register of VAT payers and take its name, registered office and VAT status from there; we check the CUI of a manufacturer whose profile is taken over the same way. Devize doesn't send invoices to SPV: the firm downloads the XML and uploads it itself.",
+      anaf: "Besides these providers, ANAF, Romania's tax authority, also receives data when firms make their invoices in Devize. If a firm's member presses “Validează XML la ANAF”, we send the invoice's XML file, with the firm's and the client's details on it, to ANAF's public e-Factura validator. When a draft invoice is made for a client that is a firm, or someone presses “Verifică la ANAF”, we send the client's CUI to the public register of VAT payers and take its name, registered office and VAT status from there; we check the CUI of a manufacturer whose profile is taken over the same way. A firm connected to SPV sends from Devize the invoices one of its members sends to ANAF, with the details on them, and Devize keeps ANAF's answer; to connect, ANAF gives the firm an authorization that Devize keeps encrypted. Other firms download the XML and upload it in SPV themselves.",
       authorities:
         "Otherwise, we give data to authorities only when the law requires it.",
     },
     cookies: {
       title: "Cookies",
-      body: "We use only the cookies the app can't work without: one that only says you are signed in in this browser, so the main address opens the app instead of the website, short-lived ones that check a Google sign-in and the one that remembers your language. Also in your browser, the app keeps your session, your light or dark theme and, for an estimate's forms, your last choices, including the names of the beneficiary, the designer and whoever signs the offer, so you don't type them again; these stay on your device. On the sign-in page, an anti-bot check (Cloudflare Turnstile or, on Vercel, Vercel BotID) reads some technical details of the browser, and may keep a technical cookie, to tell people from automated programs. We use no analytics or advertising cookies.",
+      body: "We use only the cookies the app can't work without: one that only says you are signed in in this browser, so the main address opens the app instead of the website, short-lived ones that check a Google sign-in and the one that remembers your language. Also in your browser, the app keeps your session, your light or dark theme and, for an estimate's forms, your last choices, including the names of the beneficiary, the designer and whoever signs the offer, so you don't type them again; these stay on your device. On the sign-in page, an anti-bot check (Cloudflare Turnstile) reads some technical details of the browser, and may keep a technical cookie, to tell people from automated programs. We use no analytics or advertising cookies.",
     },
     rights: {
       title: "Your rights",
@@ -4047,13 +4127,11 @@ export default {
       convex: "the app's database, files and functions",
       cloudflare:
         "hosting the app, including the offer's page, with the technical logs of visits",
-      vercel:
-        "hosting the app until it has fully moved to Cloudflare, with the technical logs of visits",
       anthropic: "Claude, for the Devize AI features and the offer assistant",
       resend:
         "automatic emails, such as the accepted offer's confirmation to the client and the notices to the firm about clients' answers and questions",
       sentry: "error reports, with no data that identifies anyone",
-      anaf: "Separately, at a member's request, we send ANAF an invoice's XML file for validation and a client's CUI to fetch their details from the public register. ANAF does not process the data for us: it is a public authority that receives it as a recipient.",
+      anaf: "Separately, at a member's request, we send ANAF an invoice's XML file for validation or, when the firm is connected to SPV, as its e-Factura invoice, and a client's CUI to fetch their details from the public register. ANAF does not process the data for us: it is a public authority that receives it as a recipient.",
     },
   },
   termsNotice: {
@@ -4216,6 +4294,16 @@ export default {
       "The invoice can't be reversed: it is already reversed, cancelled, or is a storno itself.",
     lockedUnapproved:
       "An invoice is issued only for a work statement the beneficiary confirmed.",
+    invalidEfacturaConnection:
+      "The firm isn't connected to SPV. Connect it in Settings → Invoicing.",
+    lockedEfacturaConnection:
+      "The connection to SPV no longer works. Reconnect the firm in Settings → Invoicing.",
+    invalidEfacturaEnvironment: "The chosen ANAF system isn't available here.",
+    invalidOrigin:
+      "Connecting to ANAF only works from the app's usual address.",
+    rateLimited: "Too many tries. Try again in a few minutes.",
+    rateLimitedEfactura:
+      "Devize asked ANAF a moment ago. Try again in a few minutes.",
     inUseStatement: "The work statement already has an invoice.",
     inUseTemplateName: "A template with this name already exists.",
     inUseTemplateNameTaken:
@@ -4292,6 +4380,14 @@ export default {
     overdue: "Overdue",
     owedPart: "to collect {owed}",
     lateAction: "Send to ANAF",
+    "sendAll#one": "Send the invoice to ANAF",
+    "sendAll#few": "Send {count} invoices to ANAF",
+    "sendAll#other": "Send {count} invoices to ANAF",
+    "sentAll#one": "One invoice is on its way to ANAF.",
+    "sentAll#few": "{count} invoices are on their way to ANAF.",
+    "sentAll#other": "{count} invoices are on their way to ANAF.",
+    spvProblem:
+      "The firm's connection to SPV isn't working: invoices won't leave Devize until you reconnect it.",
     receivable: {
       total: "To collect",
       overdue: "Overdue payments",
@@ -4329,6 +4425,10 @@ export default {
     efacturaLate: "Deadline passed",
     efacturaLateNamed: "ANAF: deadline passed",
     efacturaDue: "By {date}",
+    efacturaEnvironment: {
+      test: "{status} · test",
+      simulator: "{status} · simulator",
+    },
     card: {
       title: "Invoicing",
       invoiced: "Invoiced, without VAT",
@@ -4569,6 +4669,122 @@ export default {
       errors: "Errors reported by ANAF",
       download: "Download XML",
       settings: "Invoicing settings",
+    },
+  },
+  spv: {
+    settings: {
+      intro:
+        "You connect the firm once: ANAF asks for the qualified certificate of a person with SPV rights for VAT ID {cui}. Then you send invoices from Devize, and ANAF's answer (the signed invoice or its errors) shows on the invoice's page.",
+      noCui: "First fill in the firm's VAT ID, in the firm's settings.",
+      adminsOnly: "Only the firm's owners and admins connect it to SPV.",
+      environment: "Send to",
+      environments: {
+        prod: "ANAF",
+        test: "ANAF test",
+        simulator: "Simulator",
+      },
+      environmentHints: {
+        prod: "ANAF's real system: invoices sent from here count in law.",
+        test: "ANAF's test system: invoices sent here don't count in law. Good for a first try with the certificate.",
+        simulator:
+          "Devize's simulator answers like ANAF, with no certificate and no ANAF. For trying things only.",
+      },
+      connect: "Connect to SPV",
+      reconnect: "Reconnect",
+      disconnect: "Disconnect",
+      disconnectTitle: "Disconnect the firm from SPV?",
+      disconnectDescription:
+        "Devize forgets the authorization. Invoices already sent stay at ANAF, and sendings under way stop. You can reconnect at any time, with the certificate.",
+      disconnected: "The firm was disconnected from SPV.",
+      status: {
+        active: "Connected",
+        expired: "Needs reconnecting",
+        no_access: "No rights on the VAT ID",
+      },
+      connectedBy: "Connected by",
+      connectedOn: "{name}, {date}",
+      someone: "a former member",
+      validUntil: "Authorization valid until",
+      checked: "Last checked",
+      synced: "Last search in SPV",
+      never: "Not yet",
+      renewHint:
+        "Devize renews the access by itself. After a year, ANAF asks for the certificate again.",
+      expiredNote:
+        "ANAF no longer accepts the firm's authorization. Reconnect it with the certificate to send from Devize again.",
+      noAccessNote:
+        "The certificate the firm was connected with has no SPV rights for VAT ID {cui}. Ask for the right in SPV or reconnect with another certificate, then check again.",
+      keyNote:
+        "The saved authorization can't be read any more, because the application's key changed. Reconnect the firm.",
+      anafSaid: "ANAF: {message}",
+      recheck: "Check again",
+      rechecking: "Devize is checking the rights on the VAT ID.",
+      sync: "Search SPV",
+      syncHint:
+        "Finds the invoices uploaded to SPV by hand in the last 60 days and links them to the invoices in Devize.",
+      syncStarted:
+        "Devize is searching SPV. Invoices it finds show as accepted within minutes.",
+      returned: {
+        connected: "The firm is connected to SPV.",
+        stale:
+          "The connection request expired or was started by someone else. Try again.",
+        refused: "ANAF refused the authorization: {message}",
+        refusedPlain: "ANAF refused the authorization. Try again.",
+        unavailable: "ANAF isn't answering now. Try again in a few minutes.",
+        denied:
+          "The authorization was refused at ANAF. The firm isn't connected.",
+      },
+    },
+    invoice: {
+      send: "Send to ANAF",
+      sendTo: {
+        prod: "Send to ANAF",
+        test: "Send to ANAF test",
+        simulator: "Send to the simulator",
+      },
+      resend: "Send again",
+      sent: "The invoice is on its way to ANAF.",
+      checkNow: "Check now",
+      checking: "Devize is asking ANAF.",
+      connect: "Connect the firm to SPV",
+      connectHint:
+        "Connected to SPV, the firm sends its invoices straight from Devize.",
+      connectionProblem:
+        "The firm's connection to SPV isn't working, so the invoice can't leave Devize.",
+      steps: {
+        queued: "Sending to ANAF.",
+        uploading: "Sending to ANAF.",
+        processing:
+          "ANAF is checking the invoice. Devize asks by itself until it has the answer.",
+        rejected:
+          "ANAF rejected the invoice. Fix what the errors say and send it again.",
+        failed: "The sending didn't succeed.",
+      },
+      attempt: "Attempt {count}.",
+      reasons: {
+        not_connected: "The firm is no longer connected to SPV.",
+        expired: "The SPV authorization expired: reconnect the firm.",
+        no_access: "The certificate has no SPV rights for the firm's VAT ID.",
+        environment: "The firm has since connected to another ANAF system.",
+        unavailable: "ANAF isn't answering. Devize tries again by itself.",
+        timeout: "ANAF didn't answer within 7 days.",
+        limit:
+          "ANAF reached its daily limit of requests. Devize tries again in a few hours.",
+        cui: "The firm's VAT ID isn't valid for ANAF.",
+      },
+      response: "ANAF's answer (.zip)",
+      responseHint:
+        "The archive holds the invoice with ANAF's signature: that is the invoice in law. Keep it.",
+      history: "Sendings",
+      fromSpv: "found in SPV",
+      by: "by {name}",
+      environments: {
+        prod: "ANAF",
+        test: "ANAF test",
+        simulator: "simulator",
+      },
+      notLegal:
+        "Sent only to {environment}: for ANAF, the invoice is still unsent.",
     },
   },
   estimateStatus: {

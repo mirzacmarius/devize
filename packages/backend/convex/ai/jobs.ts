@@ -93,7 +93,8 @@ export async function startJob(
   return { ...job, status: "running", startedAt };
 }
 
-function withUsage(job: Doc<"aiJobs">, usage: AiUsage | undefined) {
+/** The fields that add `usage` to what a job already cost. */
+export function withUsage(job: Doc<"aiJobs">, usage: AiUsage | undefined) {
   if (!usage) {
     return {};
   }
