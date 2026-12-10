@@ -16,7 +16,7 @@ set -eu
 # pnkfluffy/heavy (docs/adr/0065), which gh's login fetches. Heavy is v0: move
 # this on purpose, in a PR, then run the script again.
 HEAVY_REPO=https://github.com/mirzacmarius/heavy.git
-HEAVY_REF=e5e04d9b42732438453ca123d5d471003ed12c98
+HEAVY_REF=9491f9833b31f3bb15fbe018b3acf6d08591434c
 HEAVY_SRC=${HEAVY_SRC:-$HOME/.local/share/heavy}
 LABEL=heavy.pr-gate
 DASH_LABEL=heavy.dashboard
