@@ -2620,6 +2620,8 @@ export default {
       offer_question: "Întrebare la o ofertă",
       omission_check: "Detector de omisiuni",
       norm_draft: "Normă din descriere",
+      producer_discovery: "Descoperire producători",
+      producer_sample_norm: "Normă-exemplu pentru dosar",
     },
     confidence: {
       high: "Încredere mare",
