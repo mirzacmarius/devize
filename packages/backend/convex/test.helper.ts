@@ -177,6 +177,17 @@ export async function publishBaseCatalog(
   throw new Error("publishing the base catalog did not finish");
 }
 
+/** Every version of the norm with this code, oldest first. */
+export async function normWithCode(t: TestConvex, code: string) {
+  return await t.run(
+    async (ctx) =>
+      await ctx.db
+        .query("norms")
+        .withIndex("by_code", (q) => q.eq("code", code))
+        .collect(),
+  );
+}
+
 /** A firm owned by a new user. */
 export async function firmOwner(t: TestConvex, name: string) {
   const owner = await signIn(t, { name });
