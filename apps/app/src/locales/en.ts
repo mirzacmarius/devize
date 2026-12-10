@@ -2816,6 +2816,21 @@ export default {
           followup_2: "Second follow-up",
           none: "No email sent yet.",
         },
+        week: {
+          title: "The week in figures",
+          what: "What",
+          current: "Last 7 days",
+          previous: "The 7 before",
+          difference: "Difference",
+          same: "same",
+          rows: {
+            found: "New producers",
+            researched: "Researched",
+            sent: "Emails sent",
+            replied: "Replies",
+            spentUsd: "AI cost (USD)",
+          },
+        },
         limits: {
           monthlyBudgetUsd: "Monthly budget (USD)",
           discoveriesPerWeek: "Searches per week",
