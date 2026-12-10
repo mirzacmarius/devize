@@ -1,5 +1,3 @@
-"use client";
-
 import { api } from "@devize/backend/convex/_generated/api";
 import { Button } from "@devize/ui/button";
 import { Icons } from "@devize/ui/icons";

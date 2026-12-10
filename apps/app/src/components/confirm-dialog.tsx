@@ -1,5 +1,3 @@
-"use client";
-
 import { Button } from "@devize/ui/button";
 import {
   Dialog,

@@ -1,5 +1,3 @@
-"use client";
-
 import { useCallback } from "react";
 import { appErrorOf } from "@/lib/errors";
 import { useScopedI18n } from "@/locales/client";

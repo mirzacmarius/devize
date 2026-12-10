@@ -1,10 +1,8 @@
-"use client";
-
 import { Card, CardContent, CardHeader, CardTitle } from "@devize/ui/card";
 import { cn } from "@devize/ui/utils";
 import { ChevronRight } from "lucide-react";
-import Link from "next/link";
 import { type ReactNode, useId, useState } from "react";
+import { Link } from "@/components/link";
 
 // One row of a rail, whatever it does: a name, what it holds, and a chevron when
 // it opens or leads somewhere. The whole row is the target.

@@ -9,17 +9,15 @@
     },
     "build": {
       "env": [
-        "SENTRY_AUTH_TOKEN",
-        "SENTRY_ORG",
-        "SENTRY_PROJECT",
-        "VERCEL_ENV",
-        "VERCEL_PROJECT_PRODUCTION_URL",
         "VITE_*",
-        "RENDERER"
+        "RENDERER",
+        "NEXT_PUBLIC_CONVEX_URL",
+        "WORKERS_CI",
+        "WORKERS_CI_BRANCH"
       ],
       "inputs": ["$TURBO_DEFAULT$", ".env"],
       "dependsOn": ["^build"],
-      "outputs": [".next/**", "!.next/cache/**", "next-env.d.ts", "dist/**"]
+      "outputs": ["dist/**"]
     },
     "start": {
       "cache": false

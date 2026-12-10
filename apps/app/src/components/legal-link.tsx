@@ -1,5 +1,3 @@
-"use client";
-
 import { type LegalDocument, legalPaths } from "@/lib/legal";
 import { useScopedI18n } from "@/locales/client";
 

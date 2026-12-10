@@ -3597,7 +3597,7 @@ export default {
     title: "Privacy policy",
     description:
       "What personal data Devize uses, where it gets it, why, how long it keeps it and what your rights are.",
-    updated: "Updated on 24 October 2026",
+    updated: "Updated on 10 December 2026",
     intro:
       "Devize is a web app where construction firms build their estimates, with norms from manufacturers and prices from stores, and a website that presents it. This page says what personal data we use, where we get it, why, how long we keep it and what your rights are.",
     labels: {
@@ -3657,7 +3657,7 @@ export default {
     },
     visitors: {
       title: "People who visit the website or the app",
-      data: "your IP address, your browser and device type, the pages you asked for and when. Vercel, which hosts the website and the app, and Convex, which the app talks to, receive them. The website asks you for no data and doesn't track you.",
+      data: "your IP address, your browser and device type, the pages you asked for and when. Cloudflare and Vercel, which host the website and the app, and Convex, which the app talks to, receive them. The website asks you for no data and doesn't track you.",
       purpose: "to send you the pages and protect them from abuse and attacks.",
       basis:
         "our legitimate interest in keeping the website and the app working and secure (Art. 6(1)(f) GDPR).",
@@ -3675,8 +3675,10 @@ export default {
       intro:
         "We don't sell personal data or use it for advertising. The providers that help us run Devize get it, each for its own part:",
       convex: "Convex: the app's database and functions",
+      cloudflare:
+        "Cloudflare: hosting the website and the app, with the technical logs of visits, and the anti-bot check (Turnstile) on the sign-in page, which tells people from automated programs before we email a code; for it, Cloudflare uses the IP address and some technical details of the browser",
       vercel:
-        "Vercel: hosting the website and the app, with the technical logs of visits, and the anti-bot check (BotID) on the sign-in page, which tells people from automated programs before we email a code; for it, Vercel uses the IP address and some technical details of the browser",
+        "Vercel: hosting the app until it has fully moved to Cloudflare, with the technical logs of visits, and the anti-bot check (BotID) on the sign-in page, which tells people from automated programs before we email a code; for it, Vercel uses the IP address and some technical details of the browser",
       anthropic: "Anthropic: Claude, for the AI features",
       resend:
         "Resend: the app's automatic emails, such as sign-in codes, invitations, notifications and the confirmation of an accepted offer",
@@ -3693,7 +3695,7 @@ export default {
     },
     cookies: {
       title: "Cookies",
-      body: "We use only the cookies the app can't work without: those that keep you signed in, short-lived ones that check a Google sign-in and the one that remembers your language. Also in your browser, the app keeps your session, your light or dark theme and, for an estimate's forms, your last choices, including the names of the beneficiary, the designer and whoever signs the offer, so you don't type them again; these stay on your device. On the sign-in page, the Vercel BotID anti-bot check reads some technical details of the browser, and may keep a technical cookie, to tell people from automated programs. We use no analytics or advertising cookies.",
+      body: "We use only the cookies the app can't work without: those that keep you signed in, short-lived ones that check a Google sign-in and the one that remembers your language. Also in your browser, the app keeps your session, your light or dark theme and, for an estimate's forms, your last choices, including the names of the beneficiary, the designer and whoever signs the offer, so you don't type them again; these stay on your device. On the sign-in page, an anti-bot check (Cloudflare Turnstile or, on Vercel, Vercel BotID) reads some technical details of the browser, and may keep a technical cookie, to tell people from automated programs. We use no analytics or advertising cookies.",
     },
     rights: {
       title: "Your rights",
@@ -4040,8 +4042,10 @@ export default {
       country: "Country",
       usa: "USA",
       convex: "the app's database, files and functions",
-      vercel:
+      cloudflare:
         "hosting the app, including the offer's page, with the technical logs of visits",
+      vercel:
+        "hosting the app until it has fully moved to Cloudflare, with the technical logs of visits",
       anthropic: "Claude, for the Devize AI features and the offer assistant",
       resend:
         "automatic emails, such as the accepted offer's confirmation to the client and the notices to the firm about clients' answers and questions",
@@ -4061,6 +4065,13 @@ export default {
     ask: "Ask an owner or admin of the company to accept them.",
   },
   errors: {
+    pageNotFoundTitle: "Page not found",
+    pageNotFound:
+      "This address doesn't lead to a page in Devize. It may have moved or been deleted.",
+    backHome: "Back to Devize",
+    appFailedTitle: "Something went wrong",
+    appFailed: "This page couldn't be shown. Reload it to try again.",
+    reload: "Reload page",
     unknown: "Something went wrong. Try again.",
     unauthenticated: "Your session has expired. Sign in again.",
     forbidden: "You're not allowed to do this in this company.",

@@ -1,26 +1,28 @@
-"use client";
-
 import { useAuthActions } from "@convex-dev/auth/react";
 import { Button } from "@devize/ui/button";
 import { Icons } from "@devize/ui/icons";
 import { Input } from "@devize/ui/input";
 import { Label } from "@devize/ui/label";
 import { type FormEvent, useEffect, useState } from "react";
+import { Turnstile } from "@/components/turnstile";
+import { appErrorOf } from "@/lib/errors";
 import { useScopedI18n } from "@/locales/client";
 
 // Matches the backend's emailSignIn.ts.
 const PROVIDER = "email-code";
 const CODE_LENGTH = 8;
 const RESEND_AFTER_SECONDS = 30;
-// Asks Vercel BotID, then Convex, for a code (app/api/sign-in-code).
-const CODE_REQUEST = "/api/sign-in-code";
+// Set where a code goes only to someone Cloudflare Turnstile let through
+// (ADR 0055). Without it, Convex decides alone: a development deployment
+// with BOTID_CHECK=off sends codes to anyone.
+const TURNSTILE_SITE_KEY = import.meta.env.VITE_TURNSTILE_SITE_KEY || undefined;
 
 /**
  * Sign-in with a code sent by email: the address first, then the 8 digits
  * from the email. Nothing redirects, so it works on any address of the app.
- * Once signed in, it opens `next`, a path on this site, or the home page.
+ * Once signed in, the sign-in page's route opens the page that asked for it.
  */
-export function EmailSignIn({ next = "/" }: { next?: string }) {
+export function EmailSignIn() {
   const t = useScopedI18n("login");
   const { signIn } = useAuthActions();
   const [email, setEmail] = useState("");
@@ -29,6 +31,13 @@ export function EmailSignIn({ next = "/" }: { next?: string }) {
   const [error, setError] = useState<string>();
   const [busy, setBusy] = useState(false);
   const [wait, setWait] = useState(0);
+  // Turnstile's token, good for one code, and its challenge, started afresh
+  // after each code asked for.
+  const [check, setCheck] = useState<string | null>(null);
+  const [checkFailed, setCheckFailed] = useState(false);
+  const [round, setRound] = useState(0);
+  const checking = TURNSTILE_SITE_KEY !== undefined && check === null;
+  const shownError = error ?? (checkFailed ? t("checkFailed") : undefined);
 
   // Counts down to when another code can be asked for.
   useEffect(() => {
@@ -40,35 +49,51 @@ export function EmailSignIn({ next = "/" }: { next?: string }) {
   }, [wait]);
 
   const sendCode = async (address: string) => {
+    // Outside the try: the React Compiler skips a component with a condition
+    // inside one.
+    const params: Record<string, string> = check
+      ? { email: address, turnstileToken: check }
+      : { email: address };
     setBusy(true);
     setError(undefined);
     try {
-      const response = await fetch(CODE_REQUEST, {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ email: address }),
-      });
-      if (!response.ok) {
-        const answer: { error?: unknown } = await response
-          .json()
-          .catch(() => ({}));
-        setError(
-          answer.error === "forbidden"
-            ? t("checkFailed")
-            : answer.error === "rate_limited"
-              ? t("tooManyCodes")
-              : t("sendFailed"),
-        );
-        return;
-      }
+      await signIn(PROVIDER, params);
       setSentTo(address);
       setCode("");
       setWait(RESEND_AFTER_SECONDS);
-    } catch {
-      setError(t("sendFailed"));
+    } catch (cause) {
+      setError(sendError(cause));
     } finally {
       setBusy(false);
+      if (TURNSTILE_SITE_KEY) {
+        setCheck(null);
+        setRound((value) => value + 1);
+      }
     }
+  };
+
+  // Each form has its own challenge: moving one would reload its frame.
+  const turnstile = TURNSTILE_SITE_KEY && (
+    <Turnstile
+      key={`${sentTo ? "code" : "email"}-${round}`}
+      siteKey={TURNSTILE_SITE_KEY}
+      onToken={(token) => {
+        setCheck(token);
+        if (token) {
+          setCheckFailed(false);
+        }
+      }}
+      onError={() => setCheckFailed(true)}
+    />
+  );
+
+  const sendError = (cause: unknown) => {
+    const code = appErrorOf(cause)?.code;
+    return code === "forbidden"
+      ? t("checkFailed")
+      : code === "rate_limited"
+        ? t("tooManyCodes")
+        : t("sendFailed");
   };
 
   const submitEmail = (event: FormEvent) => {
@@ -94,9 +119,9 @@ export function EmailSignIn({ next = "/" }: { next?: string }) {
     setBusy(true);
     setError(undefined);
     try {
+      // Once Convex confirms the session, the sign-in page's route moves on
+      // (routes/login.tsx); the button keeps spinning until then.
       await signIn(PROVIDER, { email: sentTo, code: digits });
-      // A full load, so the server sees the new session cookie.
-      window.location.assign(next);
     } catch {
       setError(t("codeWrong"));
       setBusy(false);
@@ -116,24 +141,30 @@ export function EmailSignIn({ next = "/" }: { next?: string }) {
             value={email}
             onChange={(event) => setEmail(event.target.value)}
             placeholder={t("emailPlaceholder")}
-            aria-invalid={error !== undefined}
-            aria-describedby={error ? "sign-in-error" : "sign-in-hint"}
+            aria-invalid={shownError !== undefined}
+            aria-describedby={shownError ? "sign-in-error" : "sign-in-hint"}
             className="h-10"
           />
           <p id="sign-in-hint" className="m-0 text-meta text-ink-3">
             {t("emailHint")}
           </p>
         </div>
-        {error && (
+        {shownError && (
           <p
             id="sign-in-error"
             role="alert"
             className="m-0 text-meta text-danger"
           >
-            {error}
+            {shownError}
           </p>
         )}
-        <Button type="submit" size="lg" disabled={busy} className="w-full">
+        {turnstile}
+        <Button
+          type="submit"
+          size="lg"
+          disabled={busy || checking}
+          className="w-full"
+        >
           {busy && <Icons.Loader className="animate-spin" aria-hidden />}
           {t("sendCode")}
         </Button>
@@ -158,18 +189,18 @@ export function EmailSignIn({ next = "/" }: { next?: string }) {
           onChange={(event) => setCode(event.target.value)}
           placeholder="12345678"
           className="h-10 font-mono tracking-[0.2em]"
-          aria-invalid={error !== undefined}
-          aria-describedby={error ? "sign-in-error" : undefined}
+          aria-invalid={shownError !== undefined}
+          aria-describedby={shownError ? "sign-in-error" : undefined}
           autoFocus
         />
       </div>
-      {error && (
+      {shownError && (
         <p
           id="sign-in-error"
           role="alert"
           className="m-0 text-meta text-danger"
         >
-          {error}
+          {shownError}
         </p>
       )}
       <Button type="submit" size="lg" disabled={busy} className="w-full">
@@ -190,12 +221,13 @@ export function EmailSignIn({ next = "/" }: { next?: string }) {
         <Button
           type="button"
           variant="link"
-          disabled={busy || wait > 0}
+          disabled={busy || wait > 0 || checking}
           onClick={() => void sendCode(sentTo)}
         >
           {wait > 0 ? t("resendIn", { seconds: wait }) : t("resend")}
         </Button>
       </div>
+      {turnstile}
     </form>
   );
 }

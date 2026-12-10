@@ -1,5 +1,3 @@
-"use client";
-
 import type { Id } from "@devize/backend/convex/_generated/dataModel";
 import {
   Select,

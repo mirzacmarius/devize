@@ -1,5 +1,3 @@
-"use client";
-
 import { api } from "@devize/backend/convex/_generated/api";
 import type { Doc } from "@devize/backend/convex/_generated/dataModel";
 import { useQuery } from "convex/react";

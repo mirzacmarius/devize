@@ -1,0 +1,20 @@
+{
+  "name": "Devize",
+  "short_name": "Devize",
+  "description": "Devize de construcții cu norme de la producători și prețuri la zi din magazine.",
+  "lang": "ro",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#f3f2f0",
+  "theme_color": "#f3f2f0",
+  "icons": [
+    { "src": "/icon-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "/icon-512.png", "sizes": "512x512", "type": "image/png" },
+    {
+      "src": "/icon-maskable.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ]
+}

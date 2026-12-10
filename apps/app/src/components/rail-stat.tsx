@@ -1,8 +1,8 @@
 import { Card, CardContent } from "@devize/ui/card";
 import { cn } from "@devize/ui/utils";
 import { ChevronRight } from "lucide-react";
-import Link from "next/link";
 import type { ReactNode } from "react";
+import { Link } from "@/components/link";
 
 /**
  * What a section of the rail comes down to, ahead of its details: what it is,

@@ -1,10 +1,7 @@
-"use client";
-
 import { api } from "@devize/backend/convex/_generated/api";
 import type { Id } from "@devize/backend/convex/_generated/dataModel";
 import { Button } from "@devize/ui/button";
 import { toast } from "@devize/ui/sonner";
-import * as Sentry from "@sentry/nextjs";
 import { useConvex } from "convex/react";
 import type { FunctionReturnType } from "convex/server";
 import { Download } from "lucide-react";
@@ -16,6 +13,7 @@ import {
 import { useErrorMessage } from "@/components/use-error-message";
 import { appErrorOf } from "@/lib/errors";
 import { formatCount, todayInput } from "@/lib/format";
+import { reportError } from "@/lib/report-error";
 import { useCurrentLocale, useScopedI18n } from "@/locales/client";
 
 type ArchivedInvoice = FunctionReturnType<
@@ -120,7 +118,7 @@ export function useInvoiceArchive() {
         if (appErrorOf(error)) {
           toast.error(errorMessage(error));
         } else {
-          Sentry.captureException(error);
+          reportError(error);
           toast.error(t("failed"));
         }
         return false;

@@ -1,5 +1,3 @@
-"use client";
-
 import { addDays } from "@devize/forms/sheet";
 import { Input } from "@devize/ui/input";
 import type { ReactNode } from "react";

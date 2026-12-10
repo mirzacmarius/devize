@@ -1,5 +1,3 @@
-"use client";
-
 import { api } from "@devize/backend/convex/_generated/api";
 import { withdrawalDeadline } from "@devize/backend/convex/offers/consumer";
 import type {
@@ -9,13 +7,13 @@ import type {
   OfferTermsInput,
 } from "@devize/forms";
 import { toast } from "@devize/ui/sonner";
-import * as Sentry from "@sentry/nextjs";
 import { useConvex } from "convex/react";
 import type { FunctionReturnType } from "convex/server";
 import { useCallback } from "react";
 import { useErrorMessage } from "@/components/use-error-message";
 import { appErrorOf } from "@/lib/errors";
 import { estimateCode, todayInput } from "@/lib/format";
+import { reportError } from "@/lib/report-error";
 import { useScopedI18n } from "@/locales/client";
 import { type Estimate, exportData, fileName } from "./export-data";
 
@@ -168,7 +166,7 @@ export function useDownloadDocuments(estimate: Estimate) {
         if (appErrorOf(error)) {
           toast.error(errorMessage(error));
         } else {
-          Sentry.captureException(error);
+          reportError(error);
           toast.error(t(format === "xlsx" ? "failedExcel" : "failed"));
         }
         return false;
