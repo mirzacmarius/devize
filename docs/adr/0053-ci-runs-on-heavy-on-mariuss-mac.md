@@ -23,5 +23,5 @@ Heavy can also send checks to other machines, which `heavy host add` gives it on
 - Agents read `ci-cd/gate`, a commit status (`gh api repos/mirzacmarius/devize/commits/<sha>/status`), not a check run.
 - The Mac and the iMac run the code of every PR that Marius's login pushes, with his account's rights. Agents push as that login, so what they push runs there. Heavy runs nothing that anyone else pushed.
 - Moving `packageManager` to another Bun fails the checks on every machine that lacks it ("job requests Bun …, but it is not installed") until `.ci/setup-mac.sh` runs again on the Mac. When a machine doesn't answer, the script does the rest, then ends with an error that names it.
-- Heavy is v0, published in December 2026, and its author promises no support. The script pins a commit; moving it is a PR of its own.
+- Heavy is v0, published in December 2026, and its author promises no support. The script pins a commit; moving it is a PR of its own. ADR 0065 moves the pin to Marius's own copy, `mirzacmarius/heavy`.
 - `check.yml` ran beside the gate until the gate had passed on the Mac, and was then removed: the repository uses no Actions minutes.
