@@ -3,6 +3,7 @@ import { cn } from "@devize/ui/utils";
 import { ChevronRight } from "lucide-react";
 import { type ReactNode, useId, useState } from "react";
 import { Link } from "@/components/link";
+import { intentProps, OnceShown } from "@/components/on-intent";
 
 // One row of a rail, whatever it does: a name, what it holds, and a chevron when
 // it opens or leads somewhere. The whole row is the target.
@@ -152,12 +153,17 @@ export function FoldCard({
   title,
   lead,
   attention = false,
+  preload,
   children,
 }: {
   id?: string;
   title: string;
   lead?: ReactNode;
   attention?: boolean;
+  // For a body loaded on intent (components/on-intent.tsx): it starts
+  // loading on hover, focus or press of the row, and renders from the first
+  // opening on.
+  preload?: () => Promise<unknown>;
   children: ReactNode;
 }) {
   const { open, toggle, contentId } = useFold(attention);
@@ -169,6 +175,7 @@ export function FoldCard({
             type="button"
             aria-expanded={open}
             aria-controls={contentId}
+            {...(preload && intentProps(preload))}
             onClick={toggle}
             className={ROW}
           >
@@ -177,7 +184,7 @@ export function FoldCard({
         </CardTitle>
       </CardHeader>
       <CardContent id={contentId} className={cn(!open && "hidden")}>
-        {children}
+        {preload ? <OnceShown when={open}>{children}</OnceShown> : children}
       </CardContent>
     </Card>
   );
