@@ -11,10 +11,11 @@ Devize is a web app, installable as a PWA, for construction estimates (devize) i
 ## Stack
 
 - [Convex](https://convex.dev): database, server functions, file storage, scheduled jobs and sign-in with [Convex Auth](https://labs.convex.dev/auth)
-- [Next.js 16](https://nextjs.org) with React 19, for the app
-- [TanStack Start](https://tanstack.com/start) with [TanStack Redact](https://github.com/TanStack/redact) and the React Compiler, for the marketing site, which is written to static HTML and served by [Cloudflare](https://developers.cloudflare.com/workers/static-assets/)
+- React 19 and the React Compiler, built by [Vite](https://vite.dev) and served by [Cloudflare](https://developers.cloudflare.com/workers/static-assets/):
+  - the app, rendered in the browser by React DOM, with [TanStack Router](https://tanstack.com/router)
+  - the marketing site, [TanStack Start](https://tanstack.com/start) written to static HTML and rendered by [TanStack Redact](https://github.com/TanStack/redact)
 - [Tailwind CSS](https://tailwindcss.com) and [shadcn/ui](https://ui.shadcn.com) components
-- [next-international](https://next-international.vercel.app) for Romanian (default) and English
+- Romanian (default) and English, each page shipping only its own texts (`docs/adr/0056`)
 - The [Claude API](https://docs.claude.com) for the admin panel's manufacturer research and norm imports
 - [Sentry](https://sentry.io) for error reports, optional
 - [Turborepo](https://turbo.build), [Bun](https://bun.sh) and [Biome](https://biomejs.dev)
@@ -26,7 +27,7 @@ It started from the [Convex v1 template](https://github.com/get-convex/v1); see 
 ```
 .
 ├── apps
-│   ├── app              # The product (Next.js), on port 3000
+│   ├── app              # The product (Vite + TanStack Router), on port 3000
 │   └── web              # Marketing site (TanStack Start), on port 3001
 ├── packages
 │   ├── backend          # Convex schema, functions and auth
@@ -53,7 +54,7 @@ You need [Bun](https://bun.sh/docs/installation) 1.4.2, a [Convex](https://dashb
    bun run setup
    ```
 
-   This runs `convex dev --once` in `packages/backend`, which asks you to log in and pick a project the first time, then writes `NEXT_PUBLIC_CONVEX_URL` into `apps/app/.env.local`.
+   This runs `convex dev --once` in `packages/backend`, which asks you to log in and pick a project the first time, then writes `VITE_CONVEX_URL` into `apps/app/.env.local`.
 
 3. Set up Convex Auth's keys on the deployment, with `http://localhost:3000` as the site URL:
 
@@ -114,9 +115,15 @@ CI is [heavy](https://github.com/pnkfluffy/heavy), on Marius's Mac (`docs/adr/00
 
 ## Deployment
 
-The app is the `devize` Vercel project, with `apps/app` as the root directory. Its `vercel.json` deploys the Convex functions first (it needs a `CONVEX_DEPLOY_KEY`) and builds against the deployed URL. Set `SITE_URL`, the Convex Auth keys, `AUTH_RESEND_KEY` (and `AUTH_EMAIL_FROM`), `AUTH_GOOGLE_ID`, `AUTH_GOOGLE_SECRET` and `ANTHROPIC_API_KEY` on the production Convex deployment. For error reports, set `NEXT_PUBLIC_SENTRY_DSN`, `SENTRY_AUTH_TOKEN`, `SENTRY_ORG` and `SENTRY_PROJECT` on the app. Sign-in codes go out only after a Vercel BotID check (`docs/adr/0052`), which needs nothing set: it relies on the app project's OIDC Federation, which Vercel turns on for new projects (Settings → Security). On a Pro plan, BotID Deep Analysis can be turned on under the project's Firewall → Configure. In `packages/backend`, `bunx @convex-dev/auth --prod --web-server-url <app URL>` sets `SITE_URL` and the keys, and `bunx convex env set --prod AUTH_RESEND_KEY` the Resend key.
+The app is static files on Cloudflare plus a small Worker for Ofertă links, the Worker `devize-app` (`apps/app/wrangler.jsonc`, `docs/adr/0056`). Workers Builds builds and deploys it from GitHub: in the Worker's Settings → Build, connect the repository with `apps/app` as the root directory, `cd ../../packages/backend && npx convex deploy --cmd 'cd ../../apps/app && bun run build' --cmd-url-env-var-name VITE_CONVEX_URL` as the build command, `npx wrangler@4.172.1 deploy` as the deploy command and `npx wrangler@4.172.1 preview` as the Preview command. Its build variables, set for production and for previews separately:
 
-With a preview deploy key as `CONVEX_DEPLOY_KEY` for Vercel's Preview environment, each branch gets its own Convex backend, with its own address. Google needs one fixed address to send people back to, so previews offer only the emailed code and the sign-in page hides Google there.
+- `CONVEX_DEPLOY_KEY`: production's deploy key for production, a preview deploy key for previews, never production's there. `convex deploy` pushes the Convex functions first, then builds the app against the deployment's address.
+- `VITE_TURNSTILE_SITE_KEY`: the Turnstile widget's site key, so sign-in codes go out (below).
+- `VITE_SENTRY_DSN`: where error reports go; without it, none are sent.
+
+Set `SITE_URL`, the Convex Auth keys, `AUTH_RESEND_KEY` (and `AUTH_EMAIL_FROM`), `AUTH_GOOGLE_ID`, `AUTH_GOOGLE_SECRET` and `ANTHROPIC_API_KEY` on the production Convex deployment. In `packages/backend`, `bunx @convex-dev/auth --prod --web-server-url <app URL>` sets `SITE_URL` and the keys, and `bunx convex env set --prod AUTH_RESEND_KEY` the Resend key.
+
+With a preview deploy key, each branch gets its own Convex backend, with its own address. Google needs one fixed address to send people back to, so previews offer only the emailed code and the sign-in page hides Google there.
 
 A new preview backend starts with the project's default variables for previews. Give them their own Convex Auth keys, never production's: a preview runs whatever a branch pushes, and with production's key it could sign production sessions. Convex Auth also needs a `SITE_URL`, which can be the production address, since codes don't redirect anywhere:
 
@@ -131,7 +138,9 @@ rm preview.env
 
 Defaults only reach preview backends created afterwards. For one that already exists, set the same variables on it in the Convex dashboard.
 
-While the app moves to Cloudflare, Convex serves both copies (`docs/adr/0055`). On Cloudflare, sign-in codes need an invisible Cloudflare Turnstile widget: create one in Cloudflare's dashboard (Turnstile → Add widget, mode Invisible) for the app's workers.dev address, then store its secret key on production with `bunx convex env set --prod TURNSTILE_SECRET_KEY` and on new previews with `bunx convex env default set --type preview TURNSTILE_SECRET_KEY` (both ask for the key). For Google sign-in to send people back to the app on Cloudflare, list its origin: `bunx convex env set --prod AUTH_REDIRECT_ORIGINS https://devize-app.<account>.workers.dev`, several separated by commas.
+Sign-in codes go out only with a token from an invisible Cloudflare Turnstile widget, which Convex checks (`docs/adr/0055`): create one in Cloudflare's dashboard (Turnstile → Add widget, mode Invisible) for the app's workers.dev address and its previews, give the app its site key as `VITE_TURNSTILE_SITE_KEY`, then store its secret key on production with `bunx convex env set --prod TURNSTILE_SECRET_KEY` and on new previews with `bunx convex env default set --type preview TURNSTILE_SECRET_KEY` (both ask for the key).
+
+While the copy on Vercel still runs, Convex serves both (`docs/adr/0055`): `SITE_URL` names the Vercel one, so for Google sign-in to send people back to the app on Cloudflare, list its origin: `bunx convex env set --prod AUTH_REDIRECT_ORIGINS https://devize-app.<account>.workers.dev`, several separated by commas. On Vercel, sign-in codes go out after a Vercel BotID check instead (`docs/adr/0052`).
 
 ### Marketing site
 

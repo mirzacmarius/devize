@@ -1,5 +1,3 @@
-"use client";
-
 import { Toaster } from "@devize/ui/sonner";
 import { useTheme } from "next-themes";
 

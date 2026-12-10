@@ -1,5 +1,5 @@
 import { describe, expect, test } from "bun:test";
-import type { Event } from "@sentry/nextjs";
+import type { Event } from "@sentry/react";
 import {
   scrubBreadcrumb,
   scrubEvent,

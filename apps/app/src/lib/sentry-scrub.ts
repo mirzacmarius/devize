@@ -1,4 +1,4 @@
-import type { Breadcrumb, BrowserOptions, Event } from "@sentry/nextjs";
+import type { Breadcrumb, BrowserOptions, Event } from "@sentry/react";
 
 type Span = Parameters<NonNullable<BrowserOptions["beforeSendSpan"]>>[0];
 

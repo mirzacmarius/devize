@@ -52,7 +52,7 @@
         ],
         "when": "always",
         "seconds": 100,
-        "env": { "NEXT_PUBLIC_CONVEX_URL": "http://127.0.0.1:3210" }
+        "env": { "VITE_CONVEX_URL": "http://127.0.0.1:3210" }
       }
     ]
   },

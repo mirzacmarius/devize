@@ -1,5 +1,3 @@
-"use client";
-
 import type { Doc } from "@devize/backend/convex/_generated/dataModel";
 import { cn } from "@devize/ui/utils";
 import { DecimalInput } from "@/components/decimal-input";

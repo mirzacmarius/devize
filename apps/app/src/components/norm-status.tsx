@@ -1,5 +1,3 @@
-"use client";
-
 import type { Doc } from "@devize/backend/convex/_generated/dataModel";
 import { StatusPill, type StatusPillProps } from "@devize/ui/status-pill";
 import { useScopedI18n } from "@/locales/client";

@@ -1,5 +1,3 @@
-"use client";
-
 import { cn } from "@devize/ui/utils";
 import { useState } from "react";
 import { formatInputNumber, parseDecimal } from "@/lib/format";

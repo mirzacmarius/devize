@@ -3595,7 +3595,7 @@ export default {
     title: "Politica de confidențialitate",
     description:
       "Ce date personale folosește Devize, de unde le are, de ce, cât timp le păstrează și ce drepturi aveți.",
-    updated: "Actualizată pe 24 octombrie 2026",
+    updated: "Actualizată pe 10 decembrie 2026",
     intro:
       "Devize este o aplicație web în care firmele de construcții își fac devizele, cu norme de la producători și prețuri din magazine, și un site de prezentare care o descrie. Aici scrie ce date personale folosim, de unde le avem, de ce, cât timp le păstrăm și ce drepturi aveți.",
     labels: {
@@ -3655,7 +3655,7 @@ export default {
     },
     visitors: {
       title: "Cei care vizitează site-ul sau aplicația",
-      data: "adresa IP, tipul browserului și al dispozitivului, paginile cerute și ora la care le-ați cerut. Le primesc Vercel, care găzduiește site-ul de prezentare și aplicația, și Convex, cu care vorbește aplicația. Pe site nu vă cerem date și nu vă urmărim.",
+      data: "adresa IP, tipul browserului și al dispozitivului, paginile cerute și ora la care le-ați cerut. Le primesc Cloudflare și Vercel, care găzduiesc site-ul de prezentare și aplicația, și Convex, cu care vorbește aplicația. Pe site nu vă cerem date și nu vă urmărim.",
       purpose:
         "ca să vă trimitem paginile și să le apărăm de abuzuri și atacuri.",
       basis:
@@ -3674,8 +3674,10 @@ export default {
       intro:
         "Nu vindem date personale și nu le folosim pentru reclame. Le primesc furnizorii care ne ajută să rulăm Devize, fiecare pentru partea lui:",
       convex: "Convex: baza de date și funcțiile aplicației",
+      cloudflare:
+        "Cloudflare: găzduirea site-ului de prezentare și a aplicației, cu jurnalele tehnice ale vizitelor, și verificarea anti-robot (Turnstile) de pe pagina de intrare, care deosebește oamenii de programele automate înainte să trimitem un cod pe email; pentru ea folosește adresa IP și câteva date tehnice ale browserului",
       vercel:
-        "Vercel: găzduirea site-ului de prezentare și a aplicației, cu jurnalele tehnice ale vizitelor, și verificarea anti-robot (BotID) de pe pagina de intrare, care deosebește oamenii de programele automate înainte să trimitem un cod pe email; pentru ea folosește adresa IP și câteva date tehnice ale browserului",
+        "Vercel: găzduirea aplicației, până o mutăm complet la Cloudflare, cu jurnalele tehnice ale vizitelor, și verificarea anti-robot (BotID) de pe pagina de intrare, care deosebește oamenii de programele automate înainte să trimitem un cod pe email; pentru ea folosește adresa IP și câteva date tehnice ale browserului",
       anthropic:
         "Anthropic: Claude, pentru funcțiile de inteligență artificială",
       resend:
@@ -3692,7 +3694,7 @@ export default {
     },
     cookies: {
       title: "Cookie-uri",
-      body: "Folosim doar cookie-urile fără de care aplicația nu merge: cele care vă țin conectat, cele de câteva minute care verifică intrarea cu Google și cel care ține minte limba aleasă. Tot în browser, aplicația mai păstrează sesiunea, tema luminoasă sau întunecată și, pentru formularele unui deviz, ultimele alegeri, inclusiv numele beneficiarului, al proiectantului și al celui care semnează oferta, ca să nu le scrieți din nou; acestea rămân pe dispozitivul dumneavoastră. Pe pagina de intrare rulează verificarea anti-robot Vercel BotID, care citește câteva date tehnice ale browserului și poate păstra un cookie tehnic, ca să deosebească oamenii de programele automate. Nu folosim cookie-uri de analiză sau de reclamă.",
+      body: "Folosim doar cookie-urile fără de care aplicația nu merge: cele care vă țin conectat, cele de câteva minute care verifică intrarea cu Google și cel care ține minte limba aleasă. Tot în browser, aplicația mai păstrează sesiunea, tema luminoasă sau întunecată și, pentru formularele unui deviz, ultimele alegeri, inclusiv numele beneficiarului, al proiectantului și al celui care semnează oferta, ca să nu le scrieți din nou; acestea rămân pe dispozitivul dumneavoastră. Pe pagina de intrare rulează o verificare anti-robot (Cloudflare Turnstile sau, pe Vercel, Vercel BotID), care citește câteva date tehnice ale browserului și poate păstra un cookie tehnic, ca să deosebească oamenii de programele automate. Nu folosim cookie-uri de analiză sau de reclamă.",
     },
     rights: {
       title: "Drepturile dumneavoastră",
@@ -4039,8 +4041,10 @@ export default {
       country: "Țara",
       usa: "SUA",
       convex: "baza de date, fișierele și funcțiile aplicației",
-      vercel:
+      cloudflare:
         "găzduirea aplicației, inclusiv a paginii ofertei, cu jurnalele tehnice ale vizitelor",
+      vercel:
+        "găzduirea aplicației, până o mutăm complet la Cloudflare, cu jurnalele tehnice ale vizitelor",
       anthropic: "Claude, pentru funcțiile Devize AI și asistentul ofertei",
       resend:
         "emailurile automate, cum sunt confirmarea ofertei acceptate, pentru client, și anunțurile către firmă despre răspunsurile și întrebările clienților",
@@ -4060,6 +4064,13 @@ export default {
     ask: "Roagă un proprietar sau un administrator al firmei să îi accepte.",
   },
   errors: {
+    pageNotFoundTitle: "Pagina nu există",
+    pageNotFound:
+      "Adresa nu duce la nicio pagină din Devize. Poate a fost mutată sau ștearsă.",
+    backHome: "Înapoi la Devize",
+    appFailedTitle: "Ceva n-a mers bine",
+    appFailed: "Pagina nu a putut fi afișată. Reîncarcă pagina.",
+    reload: "Reîncarcă pagina",
     unknown: "Ceva n-a mers. Încearcă din nou.",
     unauthenticated: "Sesiunea a expirat. Intră din nou în cont.",
     forbidden: "Nu ai dreptul să faci asta în această firmă.",

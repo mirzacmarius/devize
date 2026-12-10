@@ -1,5 +1,3 @@
-"use client";
-
 import { roundLei } from "@devize/backend/convex/estimates/recap";
 import { cn } from "@devize/ui/utils";
 import { formatCalendarDate, formatMoney } from "@/lib/format";

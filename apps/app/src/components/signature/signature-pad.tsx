@@ -1,5 +1,3 @@
-"use client";
-
 import { cn } from "@devize/ui/utils";
 import { type PointerEvent, useRef } from "react";
 import {

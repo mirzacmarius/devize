@@ -1,5 +1,3 @@
-"use client";
-
 import {
   type CheckedLine,
   type FormCheck,

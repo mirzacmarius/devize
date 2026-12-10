@@ -1,5 +1,3 @@
-"use client";
-
 import { useAuthActions } from "@convex-dev/auth/react";
 import { Button } from "@devize/ui/button";
 
@@ -27,7 +25,11 @@ function GoogleMark() {
   );
 }
 
-/** Sign-in with Google, which comes back to `next`, a path on this site. */
+/**
+ * Sign-in with Google, which comes back to `next`, a path on this site. The
+ * address is whole, so Convex can tell which copy of the app to return to
+ * (convex/lib/redirects.ts, ADR 0055).
+ */
 export function GoogleSignin({
   label,
   next,
@@ -39,7 +41,9 @@ export function GoogleSignin({
 
   return (
     <Button
-      onClick={() => signIn("google", next ? { redirectTo: next } : undefined)}
+      onClick={() =>
+        signIn("google", { redirectTo: window.location.origin + (next ?? "/") })
+      }
       variant="outline"
       size="lg"
       className="w-full"

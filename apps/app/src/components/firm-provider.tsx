@@ -1,9 +1,5 @@
-"use client";
-
 import type { api } from "@devize/backend/convex/_generated/api";
-import { type Preloaded, usePreloadedQuery } from "convex/react";
 import type { FunctionReturnType } from "convex/server";
-import { useRouter } from "next/navigation";
 import {
   createContext,
   type ReactNode,
@@ -11,6 +7,7 @@ import {
   useEffect,
   useMemo,
 } from "react";
+import { useRouter } from "@/lib/navigation";
 
 export type Firm = FunctionReturnType<
   typeof api.accounts.organizations.listMine
@@ -23,13 +20,12 @@ const FirmContext = createContext<{ firm: Firm; firms: Firm[] } | null>(null);
  * dashboard reads it with `useFirm()` and passes its id to the backend.
  */
 export function FirmProvider({
-  preloadedFirms,
+  firms,
   children,
 }: {
-  preloadedFirms: Preloaded<typeof api.accounts.organizations.listMine>;
+  firms: Firm[];
   children: ReactNode;
 }) {
-  const firms = usePreloadedQuery(preloadedFirms);
   const router = useRouter();
   const firm = firms[0];
   const value = useMemo(() => (firm ? { firm, firms } : null), [firm, firms]);

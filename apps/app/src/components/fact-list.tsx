@@ -1,5 +1,3 @@
-"use client";
-
 import { cn } from "@devize/ui/utils";
 import type { HTMLAttributes, ReactNode } from "react";
 import { useScopedI18n } from "@/locales/client";

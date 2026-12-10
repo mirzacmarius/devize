@@ -1,5 +1,3 @@
-"use client";
-
 import { api } from "@devize/backend/convex/_generated/api";
 import type { Doc, Id } from "@devize/backend/convex/_generated/dataModel";
 import type { WorksData } from "@devize/forms/sheet";
@@ -27,7 +25,6 @@ import {
   SheetTitle,
 } from "@devize/ui/sheet";
 import { toast } from "@devize/ui/sonner";
-import * as Sentry from "@sentry/nextjs";
 import { useConvex, useQuery } from "convex/react";
 import {
   type ChangeEvent,
@@ -43,6 +40,7 @@ import { useErrorMessage } from "@/components/use-error-message";
 import { WarningNote } from "@/components/warning-note";
 import { appErrorOf } from "@/lib/errors";
 import { formatMoney } from "@/lib/format";
+import { reportError } from "@/lib/report-error";
 import { useCurrentLocale, useScopedI18n } from "@/locales/client";
 import { type Estimate, worksOf } from "./export-data";
 import { shortTitle } from "./form-checks";
@@ -207,7 +205,7 @@ function TenderListForm({
       } else if (appErrorOf(error)) {
         message = errorMessage(error);
       } else {
-        Sentry.captureException(error);
+        reportError(error);
         message = t("failed");
       }
       setReading({ status: "failed", name, fileId, message });
@@ -264,7 +262,7 @@ function TenderListForm({
       );
       toast.success(t("downloaded", { name }));
     } catch (error) {
-      Sentry.captureException(error);
+      reportError(error);
       toast.error(t("saveFailed"));
     }
   };

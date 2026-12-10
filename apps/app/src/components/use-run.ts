@@ -1,5 +1,3 @@
-"use client";
-
 import { toast } from "@devize/ui/sonner";
 import { useCallback } from "react";
 import { useErrorMessage } from "./use-error-message";

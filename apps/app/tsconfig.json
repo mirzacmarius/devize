@@ -1,20 +1,17 @@
 {
-  "extends": "@devize/typescript/nextjs.json",
+  "extends": "@devize/typescript/vite.json",
   "compilerOptions": {
-    "baseUrl": ".",
     "paths": {
       "@/*": ["./src/*"]
     },
-    "strict": true
+    "allowImportingTsExtensions": true
   },
   "include": [
-    "next-env.d.ts",
-    "next.config.js",
-    "**/*.ts",
-    "**/*.tsx",
-    ".next/types/**/*.ts",
-    "tailwind.config.ts",
-    "src/env.mjs"
+    "src",
+    "scripts",
+    "worker",
+    "vite.config.ts",
+    "tailwind.config.ts"
   ],
-  "exclude": ["node_modules"]
+  "exclude": ["node_modules", "dist"]
 }

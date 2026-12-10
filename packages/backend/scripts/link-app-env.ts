@@ -15,11 +15,11 @@ if (!url) {
   );
 }
 
-const line = `NEXT_PUBLIC_CONVEX_URL=${url}`;
+const line = `VITE_CONVEX_URL=${url}`;
 const existingAppEnv = existsSync(appEnvPath)
   ? readFileSync(appEnvPath, "utf8")
   : "";
-const pattern = /^NEXT_PUBLIC_CONVEX_URL=.*$/m;
+const pattern = /^VITE_CONVEX_URL=.*$/m;
 const updatedAppEnv = pattern.test(existingAppEnv)
   ? existingAppEnv.replace(pattern, line)
   : `${existingAppEnv}${existingAppEnv && !existingAppEnv.endsWith("\n") ? "\n" : ""}${line}\n`;
