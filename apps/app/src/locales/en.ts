@@ -135,6 +135,8 @@ export default {
     description: "Choose a username to get started.",
     continue: "Continue",
     hint: "You can change it at any time in your settings.",
+    signedInAs: "Signed in as {email}.",
+    signOut: "Sign out",
   },
   home: {
     title: "Home",
