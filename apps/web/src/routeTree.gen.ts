@@ -11,6 +11,7 @@
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as ConstructoriRouteImport } from './routes/constructori'
+import { Route as HomeRouteImport } from './routes/home'
 import { Route as IntrebariFrecventeRouteImport } from './routes/intrebari-frecvente'
 import { Route as PreturiRouteImport } from './routes/preturi'
 import { Route as ProducatoriRouteImport } from './routes/producatori'
@@ -27,6 +28,11 @@ const IndexRoute = IndexRouteImport.update({
 const ConstructoriRoute = ConstructoriRouteImport.update({
   id: '/constructori',
   path: '/constructori',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const HomeRoute = HomeRouteImport.update({
+  id: '/home',
+  path: '/home',
   getParentRoute: () => rootRouteImport,
 } as any)
 const IntrebariFrecventeRoute = IntrebariFrecventeRouteImport.update({
@@ -68,6 +74,7 @@ const LucrariSlugRoute = LucrariSlugRouteImport.update({
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/constructori': typeof ConstructoriRoute
+  '/home': typeof HomeRoute
   '/intrebari-frecvente': typeof IntrebariFrecventeRoute
   '/preturi': typeof PreturiRoute
   '/producatori': typeof ProducatoriRoute
@@ -79,6 +86,7 @@ export interface FileRoutesByFullPath {
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/constructori': typeof ConstructoriRoute
+  '/home': typeof HomeRoute
   '/intrebari-frecvente': typeof IntrebariFrecventeRoute
   '/preturi': typeof PreturiRoute
   '/producatori': typeof ProducatoriRoute
@@ -91,6 +99,7 @@ export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
   '/constructori': typeof ConstructoriRoute
+  '/home': typeof HomeRoute
   '/intrebari-frecvente': typeof IntrebariFrecventeRoute
   '/preturi': typeof PreturiRoute
   '/producatori': typeof ProducatoriRoute
@@ -104,6 +113,7 @@ export interface FileRouteTypes {
   fullPaths:
     | '/'
     | '/constructori'
+    | '/home'
     | '/intrebari-frecvente'
     | '/preturi'
     | '/producatori'
@@ -115,6 +125,7 @@ export interface FileRouteTypes {
   to:
     | '/'
     | '/constructori'
+    | '/home'
     | '/intrebari-frecvente'
     | '/preturi'
     | '/producatori'
@@ -126,6 +137,7 @@ export interface FileRouteTypes {
     | '__root__'
     | '/'
     | '/constructori'
+    | '/home'
     | '/intrebari-frecvente'
     | '/preturi'
     | '/producatori'
@@ -138,6 +150,7 @@ export interface FileRouteTypes {
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   ConstructoriRoute: typeof ConstructoriRoute
+  HomeRoute: typeof HomeRoute
   IntrebariFrecventeRoute: typeof IntrebariFrecventeRoute
   PreturiRoute: typeof PreturiRoute
   ProducatoriRoute: typeof ProducatoriRoute
@@ -161,6 +174,13 @@ declare module '@tanstack/react-router' {
       path: '/constructori'
       fullPath: '/constructori'
       preLoaderRoute: typeof ConstructoriRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/home': {
+      id: '/home'
+      path: '/home'
+      fullPath: '/home'
+      preLoaderRoute: typeof HomeRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/intrebari-frecvente': {
@@ -218,6 +238,7 @@ declare module '@tanstack/react-router' {
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   ConstructoriRoute: ConstructoriRoute,
+  HomeRoute: HomeRoute,
   IntrebariFrecventeRoute: IntrebariFrecventeRoute,
   PreturiRoute: PreturiRoute,
   ProducatoriRoute: ProducatoriRoute,
