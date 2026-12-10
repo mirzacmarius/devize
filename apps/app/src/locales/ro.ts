@@ -3694,7 +3694,7 @@ export default {
         "Emailurile către producători le trimitem din căsuța noastră de email, nu din aplicație; furnizorul căsuței de email le primește și le păstrează pentru noi. Când ștergem adresa unei persoane, ștergem și emailurile trimise ei din căsuță.",
       transfers:
         "Unii dintre acești furnizori prelucrează datele în Statele Unite. Pentru aceste transferuri folosim garanțiile cerute de GDPR: clauzele contractuale standard ale Comisiei Europene sau Cadrul de confidențialitate a datelor UE–SUA.",
-      anaf: "În afară de acești furnizori, primește date și ANAF, când firmele își fac facturile în Devize. Dacă un membru al firmei apasă „Validează XML la ANAF”, trimitem fișierul XML al facturii, cu datele firmei și ale clientului trecute pe ea, la validatorul public e-Factura al ANAF. Când se face o ciornă de factură pentru un client care e firmă sau cineva apasă „Verifică la ANAF”, trimitem CUI-ul clientului la registrul public al plătitorilor de TVA și preluăm de acolo denumirea, sediul și dacă plătește TVA; la fel verificăm CUI-ul unui producător al cărui profil e preluat. Devize nu trimite facturile în SPV: firma descarcă XML-ul și îl încarcă ea.",
+      anaf: "În afară de acești furnizori, primește date și ANAF, când firmele își fac facturile în Devize. Dacă un membru al firmei apasă „Validează XML la ANAF”, trimitem fișierul XML al facturii, cu datele firmei și ale clientului trecute pe ea, la validatorul public e-Factura al ANAF. Când se face o ciornă de factură pentru un client care e firmă sau cineva apasă „Verifică la ANAF”, trimitem CUI-ul clientului la registrul public al plătitorilor de TVA și preluăm de acolo denumirea, sediul și dacă plătește TVA; la fel verificăm CUI-ul unui producător al cărui profil e preluat. O firmă conectată la SPV trimite din Devize facturile pe care un membru al ei le trimite la ANAF, cu datele de pe ele, iar Devize păstrează răspunsul ANAF; pentru conectare, ANAF îi dă firmei o autorizare pe care Devize o păstrează criptat. Celelalte firme descarcă XML-ul și îl încarcă ele în SPV.",
       authorities: "În rest, dăm date autorităților doar când legea ne obligă.",
     },
     cookies: {
@@ -4054,7 +4054,7 @@ export default {
       resend:
         "emailurile automate, cum sunt confirmarea ofertei acceptate, pentru client, și anunțurile către firmă despre răspunsurile și întrebările clienților",
       sentry: "rapoartele de erori, fără date care să identifice pe cineva",
-      anaf: "Separat, la cererea unui membru al firmei, trimitem la ANAF fișierul XML al unei facturi, pentru validare, și CUI-ul unui client, ca să preluăm datele lui din registrul public. ANAF nu prelucrează datele pentru noi: este o autoritate publică, care le primește ca destinatar.",
+      anaf: "Separat, la cererea unui membru al firmei, trimitem la ANAF fișierul XML al unei facturi, pentru validare sau, dacă firma e conectată la SPV, ca factură în e-Factura, și CUI-ul unui client, ca să preluăm datele lui din registrul public. ANAF nu prelucrează datele pentru noi: este o autoritate publică, care le primește ca destinatar.",
     },
   },
   termsNotice: {
@@ -4679,7 +4679,6 @@ export default {
         uploading: "Se trimite la ANAF.",
         processing:
           "ANAF verifică factura. Devize întreabă singur până primește răspunsul.",
-        accepted: "Acceptată de ANAF.",
         rejected:
           "ANAF a respins factura. Corectează ce spun erorile și trimite din nou.",
         failed: "Trimiterea nu a reușit.",

@@ -103,7 +103,7 @@ export default function EfacturaSending({
           {t("response")}
         </Button>
       </div>
-      {latest.status === "accepted" && (
+      {latest.status === "accepted" && latest.environment === "prod" && (
         <span className="text-meta text-ink-3">{t("responseHint")}</span>
       )}
     </div>
@@ -170,8 +170,10 @@ export default function EfacturaSending({
       ((latest.status === "accepted" || latest.status === "rejected") &&
         latest.downloadId !== null &&
         !latest.hasResponse));
+  // Accepted, the pill above says it all.
   const step =
     latest &&
+    latest.status !== "accepted" &&
     [
       t(`steps.${latest.status}`),
       latest.reason && t(`reasons.${latest.reason}`),

@@ -165,8 +165,16 @@ The invoice that cancels an issued one, with its lines negated and a reference t
 _Avoid_: Credit note (the EN 16931 name; Romanian invoices use a negative invoice), deletion
 
 **e-Factura**:
-ANAF's system every invoice between Romanian firms, and to consumers, must reach within five working days of issue (OUG 89/2025), as UBL 2.1 XML in the CIUS-RO 1.0.1 format. Devize writes the XML, checks it against the rules ANAF checks and against ANAF's public validator, and keeps the deadline in sight; sending from Devize through SPV (Spațiul Privat Virtual) needs the firm's connection to ANAF. In code: `invoices/ubl.ts`, `invoices/rules.ts`, `invoices/anaf.ts`.
+ANAF's system every invoice between Romanian firms, and to consumers, must reach within five working days of issue (OUG 89/2025), as UBL 2.1 XML in the CIUS-RO 1.0.1 format. Devize writes the XML, checks it against the rules ANAF checks and against ANAF's public validator, and keeps the deadline in sight. A firm connected to SPV (Spațiul Privat Virtual) sends it from Devize, which follows ANAF's answer and keeps ANAF's .zip; otherwise the firm uploads the XML in SPV by hand. In code: `invoices/ubl.ts`, `invoices/rules.ts`, `invoices/anaf.ts`, `efactura/`. See `docs/adr/0037`, `docs/adr/0060`.
 _Avoid_: E-invoice (generic), SPV (the portal, not the format)
+
+**Conexiune SPV** (SPV connection):
+A Firmă's authorization for Devize to send its invoices to ANAF: made once by an owner or admin with the qualified certificate of a person with SPV rights for the firm's CUI, to ANAF, ANAF's test system or the simulator. Devize keeps only ANAF's tokens, sealed, and renews them; after a year ANAF asks for the certificate again. In code: `efactura/connection.ts`, `efacturaConnections`. See `docs/adr/0060`.
+_Avoid_: SPV account, ANAF login
+
+**Trimitere** (sending):
+One upload of an invoice to ANAF and what followed it: its upload index, ANAF's checks, the answer (accepted or rejected, with errors) and ANAF's .zip, which for an accepted invoice holds the XML with ANAF's signature, the invoice in law. The invoice shows its latest; one found in SPV, uploaded by hand, is a sending too. In code: `efactura/send.ts`, `efacturaUploads`.
+_Avoid_: Upload (ANAF's step only), transmission
 
 **Încasare** (payment received):
 Money the client paid on an invoice, with its date and how it came: transfer, cash, card. An invoice is paid once its încasări reach its total. In code: `invoices.payments`.

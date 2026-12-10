@@ -160,18 +160,20 @@ function Connect({ spv }: { spv: Spv }) {
       <p className="m-0 text-body text-ink-2">
         {ts("intro", { cui: spv.cui ?? "–" })}
       </p>
-      {spv.available.length > 1 && (
+      {(spv.available.length > 1 || environment !== "prod") && (
         <div className="grid gap-1.5">
-          <SegmentedControl
-            label={ts("environment")}
-            className="w-fit"
-            value={environment}
-            onChange={setEnvironment}
-            options={spv.available.map((value) => ({
-              value,
-              label: ts(`environments.${value}`),
-            }))}
-          />
+          {spv.available.length > 1 && (
+            <SegmentedControl
+              label={ts("environment")}
+              className="w-fit"
+              value={environment}
+              onChange={setEnvironment}
+              options={spv.available.map((value) => ({
+                value,
+                label: ts(`environments.${value}`),
+              }))}
+            />
+          )}
           <p className="m-0 text-meta text-ink-3">
             {ts(`environmentHints.${environment}`)}
           </p>

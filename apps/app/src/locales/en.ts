@@ -3694,7 +3694,7 @@ export default {
         "We send our emails to manufacturers from our own mailbox, not from the app; the mailbox provider receives and keeps them for us. When we delete a person's address, we also delete the emails sent to it from the mailbox.",
       transfers:
         "Some of these providers process data in the United States. For these transfers we rely on the safeguards the GDPR requires: the European Commission's standard contractual clauses or the EU–US Data Privacy Framework.",
-      anaf: "Besides these providers, ANAF, Romania's tax authority, also receives data when firms make their invoices in Devize. If a firm's member presses “Validează XML la ANAF”, we send the invoice's XML file, with the firm's and the client's details on it, to ANAF's public e-Factura validator. When a draft invoice is made for a client that is a firm, or someone presses “Verifică la ANAF”, we send the client's CUI to the public register of VAT payers and take its name, registered office and VAT status from there; we check the CUI of a manufacturer whose profile is taken over the same way. Devize doesn't send invoices to SPV: the firm downloads the XML and uploads it itself.",
+      anaf: "Besides these providers, ANAF, Romania's tax authority, also receives data when firms make their invoices in Devize. If a firm's member presses “Validează XML la ANAF”, we send the invoice's XML file, with the firm's and the client's details on it, to ANAF's public e-Factura validator. When a draft invoice is made for a client that is a firm, or someone presses “Verifică la ANAF”, we send the client's CUI to the public register of VAT payers and take its name, registered office and VAT status from there; we check the CUI of a manufacturer whose profile is taken over the same way. A firm connected to SPV sends from Devize the invoices one of its members sends to ANAF, with the details on them, and Devize keeps ANAF's answer; to connect, ANAF gives the firm an authorization that Devize keeps encrypted. Other firms download the XML and upload it in SPV themselves.",
       authorities:
         "Otherwise, we give data to authorities only when the law requires it.",
     },
@@ -4055,7 +4055,7 @@ export default {
       resend:
         "automatic emails, such as the accepted offer's confirmation to the client and the notices to the firm about clients' answers and questions",
       sentry: "error reports, with no data that identifies anyone",
-      anaf: "Separately, at a member's request, we send ANAF an invoice's XML file for validation and a client's CUI to fetch their details from the public register. ANAF does not process the data for us: it is a public authority that receives it as a recipient.",
+      anaf: "Separately, at a member's request, we send ANAF an invoice's XML file for validation or, when the firm is connected to SPV, as its e-Factura invoice, and a client's CUI to fetch their details from the public register. ANAF does not process the data for us: it is a public authority that receives it as a recipient.",
     },
   },
   termsNotice: {
@@ -4680,7 +4680,6 @@ export default {
         uploading: "Sending to ANAF.",
         processing:
           "ANAF is checking the invoice. Devize asks by itself until it has the answer.",
-        accepted: "Accepted by ANAF.",
         rejected:
           "ANAF rejected the invoice. Fix what the errors say and send it again.",
         failed: "The sending didn't succeed.",
