@@ -1,0 +1,60 @@
+{
+  "version": 2,
+  "project": "devize",
+  "type": "direct",
+  "owner": { "name": "Devize" },
+  "repo": {
+    "branch": "main",
+    "intake": "pull-request",
+    "merge": "merge-commit"
+  },
+  "gate": {
+    "budgetSeconds": 300,
+    "checks": [
+      {
+        "id": "lint",
+        "run": ["sh", "-c", "bun install --frozen-lockfile && bun run lint"],
+        "when": "always",
+        "seconds": 40
+      },
+      {
+        "id": "format",
+        "run": [
+          "sh",
+          "-c",
+          "bun install --frozen-lockfile && bun run format:check"
+        ],
+        "when": "always",
+        "seconds": 20
+      },
+      {
+        "id": "typecheck",
+        "run": [
+          "sh",
+          "-c",
+          "bun install --frozen-lockfile && bun run typecheck"
+        ],
+        "when": "always",
+        "seconds": 70
+      },
+      {
+        "id": "test",
+        "run": ["sh", "-c", "bun install --frozen-lockfile && bun run test"],
+        "when": "always",
+        "seconds": 70
+      },
+      {
+        "id": "build",
+        "run": [
+          "sh",
+          "-c",
+          "bun install --frozen-lockfile && bun run build --filter=@devize/app --filter=@devize/web"
+        ],
+        "when": "always",
+        "seconds": 100,
+        "env": { "NEXT_PUBLIC_CONVEX_URL": "http://127.0.0.1:3210" }
+      }
+    ]
+  },
+  "release": { "driver": "none" }
+}
