@@ -21,7 +21,7 @@ export const CODE_MINUTES = 15;
 // A code goes out only for a request that passed a check for scripts: the
 // sign-in page passes on the token its invisible Cloudflare Turnstile widget
 // got, and Cloudflare confirms it with TURNSTILE_SECRET_KEY (docs/adr/0055,
-// docs/adr/0058). TURNSTILE_CHECK=off turns the check off, for a development
+// docs/adr/0061). TURNSTILE_CHECK=off turns the check off, for a development
 // deployment whose sign-in page runs on a laptop.
 const TURNSTILE_VERIFY_URL =
   "https://challenges.cloudflare.com/turnstile/v0/siteverify";

@@ -144,10 +144,10 @@ Sign-in codes go out only with a token from an invisible Cloudflare Turnstile wi
 
 `SITE_URL` on production is the app's address, where Google sign-in sends people back. To have it send them back to a second address too, such as the workers.dev one while the app moves to a domain of its own, list that origin: `bunx convex env set --prod AUTH_REDIRECT_ORIGINS https://devize-app.<account>.workers.dev`, several separated by commas.
 
-The app first ran on Vercel, in the projects `devize` and `devize-web` of the team `orvibo`. They are paused since 10 December 2026 (`docs/adr/0058`), and nothing in this repository deploys to them.
+The app first ran on Vercel, in the projects `devize` and `devize-web` of the team `orvibo`. They are paused since 10 December 2026 (`docs/adr/0061`), and nothing in this repository deploys to them.
 
 ### Website
 
-The website (`apps/web`) is built with the app and served by `devize-app` (above). It was first its own Worker, `devize-web` (`docs/adr/0054`), which is being switched off (no address, no builds) but not deleted (`docs/adr/0058`). On its own, `bun run build` in `apps/web` reads `VITE_APP_URL`, the app's address for the sign-in buttons, when the app is elsewhere; without it, those links stay on the site's own address.
+The website (`apps/web`) is built with the app and served by `devize-app` (above). It was first its own Worker, `devize-web` (`docs/adr/0054`), which is being switched off (no address, no builds) but not deleted (`docs/adr/0061`). On its own, `bun run build` in `apps/web` reads `VITE_APP_URL`, the app's address for the sign-in buttons, when the app is elsewhere; without it, those links stay on the site's own address.
 
 `RENDERER=react-dom bun run build` builds it with React DOM instead of TanStack Redact, and `bun run build` fails when a page passes its byte budget.
