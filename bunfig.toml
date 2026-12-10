@@ -9,3 +9,9 @@ preload = ["./test.preload.ts"]
 # A new order every run flushes out tests that lean on another's leftovers.
 # The summary prints the seed: `bun test --seed=<seed>` runs that order again.
 randomize = true
+
+[fmt]
+# bun fmt formats every file it knows (TypeScript, JSON, CSS, HTML, Markdown…)
+# with Prettier's style and skips what .gitignore lists. These are written by
+# tools, not people.
+ignorePatterns = ["**/_generated/**", "**/routeTree.gen.ts"]

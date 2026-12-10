@@ -76,8 +76,7 @@ function SidebarNavLabel({
   );
 }
 
-export interface SidebarNavItemProps
-  extends React.AnchorHTMLAttributes<HTMLAnchorElement> {
+export interface SidebarNavItemProps extends React.AnchorHTMLAttributes<HTMLAnchorElement> {
   active?: boolean;
   // Render the router's link as the item.
   asChild?: boolean;

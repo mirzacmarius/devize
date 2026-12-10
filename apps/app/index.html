@@ -10,8 +10,16 @@
     />
     <!-- The app is for the people signed in to it; the website is what search engines get. -->
     <meta name="robots" content="noindex, nofollow" />
-    <meta name="theme-color" content="#f3f2f0" media="(prefers-color-scheme: light)" />
-    <meta name="theme-color" content="#232426" media="(prefers-color-scheme: dark)" />
+    <meta
+      name="theme-color"
+      content="#f3f2f0"
+      media="(prefers-color-scheme: light)"
+    />
+    <meta
+      name="theme-color"
+      content="#232426"
+      media="(prefers-color-scheme: dark)"
+    />
     <link rel="icon" href="/icon-32.png" type="image/png" sizes="32x32" />
     <link rel="apple-touch-icon" href="/apple-icon.png" sizes="180x180" />
     <link rel="manifest" href="/manifest.webmanifest" />
@@ -19,7 +27,10 @@
     <script>
       try {
         var theme = localStorage.getItem("theme") || "system";
-        var dark = theme === "dark" || (theme === "system" && matchMedia("(prefers-color-scheme: dark)").matches);
+        var dark =
+          theme === "dark" ||
+          (theme === "system" &&
+            matchMedia("(prefers-color-scheme: dark)").matches);
         document.documentElement.classList.add(dark ? "dark" : "light");
         document.documentElement.style.colorScheme = dark ? "dark" : "light";
         var locale = localStorage.getItem("devize.locale");

@@ -46,7 +46,8 @@ const statusPillVariants = cva(
 );
 
 export interface StatusPillProps
-  extends React.HTMLAttributes<HTMLSpanElement>,
+  extends
+    React.HTMLAttributes<HTMLSpanElement>,
     VariantProps<typeof statusPillVariants> {}
 
 const StatusPill = React.forwardRef<HTMLSpanElement, StatusPillProps>(

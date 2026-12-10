@@ -22,8 +22,7 @@ const TabsNav = React.forwardRef<
 ));
 TabsNav.displayName = "TabsNav";
 
-export interface TabsNavLinkProps
-  extends React.AnchorHTMLAttributes<HTMLAnchorElement> {
+export interface TabsNavLinkProps extends React.AnchorHTMLAttributes<HTMLAnchorElement> {
   active?: boolean;
   // Render the router's link.
   asChild?: boolean;

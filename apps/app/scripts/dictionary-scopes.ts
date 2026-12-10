@@ -147,10 +147,10 @@ function isHookDependency(reference: NodePath): boolean {
   const call = list?.parentPath;
   return Boolean(
     list?.isArrayExpression() &&
-      call?.isCallExpression() &&
-      call.node.arguments.at(-1) === list.node &&
-      types.isIdentifier(call.node.callee) &&
-      /^use[A-Z]\w*$/.test(call.node.callee.name),
+    call?.isCallExpression() &&
+    call.node.arguments.at(-1) === list.node &&
+    types.isIdentifier(call.node.callee) &&
+    /^use[A-Z]\w*$/.test(call.node.callee.name),
   );
 }
 

@@ -2,8 +2,10 @@ import type * as React from "react";
 
 import { cn } from "../utils";
 
-export interface PageHeaderProps
-  extends Omit<React.HTMLAttributes<HTMLElement>, "title"> {
+export interface PageHeaderProps extends Omit<
+  React.HTMLAttributes<HTMLElement>,
+  "title"
+> {
   // The identifier (DVZ-0142) or the name, never a sentence.
   title: React.ReactNode;
   // A StatusPill or the steps, where the line under the title starts.

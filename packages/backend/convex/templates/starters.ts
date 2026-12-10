@@ -6,11 +6,7 @@
 // See docs/adr/0040.
 
 export type StarterKey =
-  | "bathroom"
-  | "kitchen"
-  | "apartment"
-  | "facade"
-  | "roof";
+  "bathroom" | "kitchen" | "apartment" | "facade" | "roof";
 
 export type StarterUnit = "m" | "mp" | "mc" | "buc" | "%" | "lună";
 

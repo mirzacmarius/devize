@@ -120,7 +120,7 @@
     }
   },
   "formatter": {
-    "indentStyle": "space"
+    "enabled": false
   },
   "css": {
     "parser": {
@@ -141,16 +141,6 @@
       "enabled": false
     }
   },
-  "overrides": [
-    {
-      "includes": ["**/package.json"],
-      "json": {
-        "formatter": {
-          "expand": "auto"
-        }
-      }
-    }
-  ],
   "files": {
     "includes": [
       "**",

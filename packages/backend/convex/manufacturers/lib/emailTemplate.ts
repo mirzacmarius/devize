@@ -279,11 +279,7 @@ export function renderReplyEmail(
 }
 
 export type MessageStep =
-  | "initial"
-  | "followup_1"
-  | "followup_2"
-  | "thanks"
-  | "reply";
+  "initial" | "followup_1" | "followup_2" | "thanks" | "reply";
 
 /** Renders an email of any step but the thank-you from its saved values. */
 export function renderOutreachEmail(
