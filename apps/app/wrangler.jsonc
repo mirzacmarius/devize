@@ -21,7 +21,7 @@
     // with a page, which a browser keeps for a year under the script's name.)
     "not_found_handling": "none",
     // "/" alone: the website or the app, depending on the browser's session.
-    "run_worker_first": ["/"]
+    "run_worker_first": ["/"],
   },
   "workers_dev": true,
   // Each branch gets its own preview address on workers.dev, with its own
@@ -30,5 +30,5 @@
   // `wrangler preview`, which Workers Builds runs for those previews, stops
   // without this block. The Worker's only binding is ASSETS, which stays at
   // the top level, so the block is empty.
-  "previews": {}
+  "previews": {},
 }

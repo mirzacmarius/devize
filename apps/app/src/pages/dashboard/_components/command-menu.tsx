@@ -16,8 +16,7 @@ import { useScopedI18n } from "@/locales/client";
 
 /** What the menu opens in place: a new Deviz, or a client's sheet. */
 export type Panel =
-  | { kind: "estimate" }
-  | { kind: "client"; client: Doc<"clients"> | null };
+  { kind: "estimate" } | { kind: "client"; client: Doc<"clients"> | null };
 
 // The dialog, its search and the panels it opens load the first time the
 // menu is about to open: on hover or focus of its button, or as Ctrl or ⌘ is

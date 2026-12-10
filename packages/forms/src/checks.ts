@@ -283,13 +283,11 @@ export function checkForms(
   const several = tree.filter((object) => !object.implicit).length > 1;
   const lists = placed.map((entry) => {
     const category = categoryLabel(entry, several);
-    return entry.category.items.map(
-      (item, index): Line => ({
-        item,
-        listed: listedLine(item, index + 1),
-        category,
-      }),
-    );
+    return entry.category.items.map((item, index): Line => ({
+      item,
+      listed: listedLine(item, index + 1),
+      category,
+    }));
   });
   const lines = lists.flat();
   const checks: FormCheck[] = [];

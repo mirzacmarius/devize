@@ -124,8 +124,10 @@ function Item({
 const choiceClass =
   "relative flex min-h-8 cursor-default select-none items-center gap-2 rounded-sm py-1.5 pl-8 pr-2 text-body text-ink-2 outline-none transition-colors data-[highlighted]:bg-tile data-[highlighted]:text-ink data-[checked]:text-ink data-[disabled]:pointer-events-none data-[disabled]:opacity-45";
 
-interface CheckboxItemProps
-  extends Omit<React.ComponentProps<"div">, "onSelect" | "defaultChecked"> {
+interface CheckboxItemProps extends Omit<
+  React.ComponentProps<"div">,
+  "onSelect" | "defaultChecked"
+> {
   value?: string;
   checked?: boolean;
   defaultChecked?: boolean;
@@ -162,8 +164,10 @@ function CheckboxItem({
   );
 }
 
-interface RadioGroupProps
-  extends Omit<React.ComponentProps<"div">, "defaultValue" | "onChange"> {
+interface RadioGroupProps extends Omit<
+  React.ComponentProps<"div">,
+  "defaultValue" | "onChange"
+> {
   value?: string;
   defaultValue?: string;
   onValueChange?: (value: string) => void;

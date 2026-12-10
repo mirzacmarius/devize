@@ -51,13 +51,10 @@ export async function buildApp(output: string, convexUrl: string) {
  */
 export async function serveApp(output: string, port: number): Promise<string> {
   const source = await readFile(path.join(app, "wrangler.jsonc"), "utf8");
-  // wrangler.jsonc has whole-line comments only.
-  const config = JSON.parse(
-    source
-      .split("\n")
-      .filter((line) => !line.trim().startsWith("//"))
-      .join("\n"),
-  ) as Record<string, unknown> & { assets: Record<string, unknown> };
+  // JSONC: comments and trailing commas, which bun fmt writes.
+  const config = Bun.JSONC.parse(source) as Record<string, unknown> & {
+    assets: Record<string, unknown>;
+  };
   const local = {
     ...config,
     name: "devize-app-e2e",

@@ -18,24 +18,23 @@ Marius decided on 10 December 2026 to move Devize off Vercel: both apps to TanSt
 
 The old site (Next.js, `main` at 921588a) against this one built both ways, on a phone profile: 390×844, 150 ms latency, 1.6 Mbps, the CPU slowed 4×. Ten cold loads of the home page per build, interleaved, medians; every build served through the same local proxy with the same Brotli, the new ones from `wrangler dev`, the old one from `next start`. The script sizes are Brotli at the highest quality, as `scripts/budgets.ts` counts them; the old site's leave out the 34 kB of polyfills that browsers from the last years don't download.
 
-| | Next.js | React DOM | Redact |
-|---|---|---|---|
-| Home page script, first view | 128.6 kB | 137.8 kB | 98.9 kB |
-| First paint, largest paint | 850 ms | 736 ms | 732 ms |
-| Load event | 2015 ms | 1668 ms | 1516 ms |
-| First tap on the menu that opens it | 2148 ms | 1983 ms | 1893 ms |
-| Total blocking time | 87 ms | 0 ms | 154 ms |
-| Layout shift | 0.083 | 0 | 0 |
-| Tap on the menu, to the next paint | 40 ms | 40 ms | 40 ms |
-| Tap on a link, to the next paint | 32 ms | 48 ms | 64 ms |
-| Next page shown, first visit, after a click | 126 ms | 304 ms | 321 ms |
-| Next page shown, page seen before, after a click | 79 ms | 113 ms | 122 ms |
-| Next page shown, first visit, from a finger held 100 ms | 226 ms | 310 ms | 309 ms |
+|                                                         | Next.js  | React DOM | Redact  |
+| ------------------------------------------------------- | -------- | --------- | ------- |
+| Home page script, first view                            | 128.6 kB | 137.8 kB  | 98.9 kB |
+| First paint, largest paint                              | 850 ms   | 736 ms    | 732 ms  |
+| Load event                                              | 2015 ms  | 1668 ms   | 1516 ms |
+| First tap on the menu that opens it                     | 2148 ms  | 1983 ms   | 1893 ms |
+| Total blocking time                                     | 87 ms    | 0 ms      | 154 ms  |
+| Layout shift                                            | 0.083    | 0         | 0       |
+| Tap on the menu, to the next paint                      | 40 ms    | 40 ms     | 40 ms   |
+| Tap on a link, to the next paint                        | 32 ms    | 48 ms     | 64 ms   |
+| Next page shown, first visit, after a click             | 126 ms   | 304 ms    | 321 ms  |
+| Next page shown, page seen before, after a click        | 79 ms    | 113 ms    | 122 ms  |
+| Next page shown, first visit, from a finger held 100 ms | 226 ms   | 310 ms    | 309 ms  |
 
 Against React DOM, Redact sends 39 kB less script and answers the first tap about 90 ms sooner, but it hydrates in one long task, and a tap on a link takes 8 to 20 ms longer to paint. A page opened from a link shows as fast after a finger's tap, and 10 to 40 ms later after a click that gives no warning. The old site opened pages from links sooner because it fetched every page whose link was in view and kept the pages it left; this one fetches a page's code only on intent, as the spec asks, so a first visit to a page waits for one round trip.
 
 The site ships with Redact. A marketing page lives on its cold entry, and what Redact costs is a few milliseconds per tap, far inside the spec's field targets (interaction to next paint at most 200 ms, a page seen before shown within 200 ms). That reads the spec's "interactions hold" loosely; Marius's word for open questions (10 December) is to take the recommended option. React DOM is one build variable away, and the comparison is worth running again when Redact or the site changes.
-
 
 ## Consequences
 

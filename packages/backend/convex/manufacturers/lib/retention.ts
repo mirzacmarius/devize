@@ -20,11 +20,7 @@ export const REPORT_MS = 25 * DAY_MS;
 export const ERASED = "[adresă ștearsă]";
 
 export type ErasureRule =
-  | "no_answer"
-  | "not_written"
-  | "opt_out"
-  | "excluded"
-  | "inactive";
+  "no_answer" | "not_written" | "opt_out" | "excluded" | "inactive";
 
 // Words that make an address a company's rather than a person's: office@,
 // vanzari.export@, tehnic-ro@.

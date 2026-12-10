@@ -156,8 +156,10 @@ function SheetDescription({ className, ...props }: React.ComponentProps<"p">) {
   );
 }
 
-interface SheetCloseProps
-  extends Omit<React.ComponentProps<"button">, "value"> {
+interface SheetCloseProps extends Omit<
+  React.ComponentProps<"button">,
+  "value"
+> {
   asChild?: boolean;
 }
 

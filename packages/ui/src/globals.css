@@ -73,10 +73,13 @@
   --ai-soft: 222 90.9% 95.7%; /* #eaf0fe */
   --ai-border: 224 46.9% 87.5%; /* #d0d8ee */
 
-  --shadow-raised: 0 0 0 1px rgb(27 27 25 / 0.06), 0 1px 2px rgb(27 27 25 / 0.06);
+  --shadow-raised:
+    0 0 0 1px rgb(27 27 25 / 0.06), 0 1px 2px rgb(27 27 25 / 0.06);
   --shadow-card: none;
-  --shadow-panel: 0 0 0 1px rgb(27 27 25 / 0.045), 0 1px 3px rgb(27 27 25 / 0.03);
-  --shadow-overlay: 0 0 0 1px rgb(27 27 25 / 0.06), 0 2px 4px rgb(27 27 25 / 0.04),
+  --shadow-panel:
+    0 0 0 1px rgb(27 27 25 / 0.045), 0 1px 3px rgb(27 27 25 / 0.03);
+  --shadow-overlay:
+    0 0 0 1px rgb(27 27 25 / 0.06), 0 2px 4px rgb(27 27 25 / 0.04),
     0 24px 64px -8px rgb(27 27 25 / 0.22);
 
   --radius: 12px;
@@ -142,10 +145,12 @@
   --ai-soft: 220 34.7% 18.6%; /* #1f2a40 */
   --ai-border: 220.7 35.4% 31%; /* #33456b */
 
-  --shadow-raised: 0 0 0 1px rgb(255 255 255 / 0.06), 0 1px 2px rgb(0 0 0 / 0.4);
+  --shadow-raised:
+    0 0 0 1px rgb(255 255 255 / 0.06), 0 1px 2px rgb(0 0 0 / 0.4);
   --shadow-card: none;
   --shadow-panel: 0 0 0 1px rgb(255 255 255 / 0.1);
-  --shadow-overlay: 0 0 0 1px rgb(255 255 255 / 0.08), 0 16px 40px -6px rgb(0 0 0 / 0.6);
+  --shadow-overlay:
+    0 0 0 1px rgb(255 255 255 / 0.08), 0 16px 40px -6px rgb(0 0 0 / 0.6);
 
   --chart-1: 220 70% 50%;
   --chart-2: 160 60% 45%;
@@ -362,7 +367,9 @@
       background: transparent;
       padding-bottom: 16px;
     }
-    :is(.app-main, .offer-main) [data-slot="card"]:not([data-framed]) > [data-slot="card-header"],
+    :is(.app-main, .offer-main)
+      [data-slot="card"]:not([data-framed])
+      > [data-slot="card-header"],
     :is(.app-main, .offer-main)
       [data-slot="card"]:not([data-framed])
       > form
@@ -379,7 +386,9 @@
       > :is([data-slot="card-content"], [data-slot="card-footer"]) {
       padding-inline: 0;
     }
-    :is(.app-main, .offer-main) [data-slot="card"]:not([data-framed]) > [data-slot="card-content"],
+    :is(.app-main, .offer-main)
+      [data-slot="card"]:not([data-framed])
+      > [data-slot="card-content"],
     :is(.app-main, .offer-main)
       [data-slot="card"]:not([data-framed])
       > form
@@ -387,7 +396,8 @@
       padding-bottom: 0;
     }
     /* A row of a fold, whatever list it's in, is only as tall as its row. */
-    :is(.app-main, .offer-main) [data-slot="card"][data-fold]:not([data-framed]) {
+    :is(.app-main, .offer-main)
+      [data-slot="card"][data-fold]:not([data-framed]) {
       padding-bottom: 0;
     }
     :is(.app-main, .offer-main)
@@ -403,7 +413,9 @@
       padding-bottom: 12px;
     }
     /* Inside a frame, a card is a frame again. */
-    :is(.app-main, .offer-main) [data-slot="card"] [data-slot="card"]:not([data-framed]) {
+    :is(.app-main, .offer-main)
+      [data-slot="card"]
+      [data-slot="card"]:not([data-framed]) {
       border-width: 1px;
       border-radius: var(--radius);
       padding-bottom: 0;
@@ -449,7 +461,10 @@
     .settings-sections > [data-slot="card"] > form {
       display: contents;
     }
-    .app-main .settings-sections > [data-slot="card"]:not([data-framed]) > [data-slot="card-header"],
+    .app-main
+      .settings-sections
+      > [data-slot="card"]:not([data-framed])
+      > [data-slot="card-header"],
     .app-main
       .settings-sections
       > [data-slot="card"]:not([data-framed])
@@ -479,7 +494,11 @@
       min-width: 0;
     }
     /* A section that is only its action has no line over it. */
-    .app-main .settings-sections > [data-slot="card"] > [data-slot="card-header"] + [data-slot="card-footer"] {
+    .app-main
+      .settings-sections
+      > [data-slot="card"]
+      > [data-slot="card-header"]
+      + [data-slot="card-footer"] {
       margin-top: 0;
       padding-top: 0;
       border-top-width: 0;
@@ -556,7 +575,11 @@
     min-height: 0;
     padding: 0 0 12px;
   }
-  .app-main .rail-summary > [data-slot="card"] > [data-slot="card-header"] > h3 {
+  .app-main
+    .rail-summary
+    > [data-slot="card"]
+    > [data-slot="card-header"]
+    > h3 {
     font-size: 14px;
     line-height: 20px;
     font-weight: 500;
@@ -565,8 +588,15 @@
     padding: 0;
   }
   /* A row is taller than its words: ending on one, the frame comes as close. */
-  .rail-summary > [data-slot="card"]:last-child > [data-slot="card-content"] > [data-row]:last-child,
-  .rail-summary > [data-slot="card"]:last-child > [data-slot="card-content"] > div:last-child > [data-row]:last-child {
+  .rail-summary
+    > [data-slot="card"]:last-child
+    > [data-slot="card-content"]
+    > [data-row]:last-child,
+  .rail-summary
+    > [data-slot="card"]:last-child
+    > [data-slot="card-content"]
+    > div:last-child
+    > [data-row]:last-child {
     margin-bottom: -8px;
   }
   /* Stacked on a narrower screen, rows that are only rows stay together. */
@@ -721,7 +751,9 @@
   /* Stuck, the rows fade as they pass under the heads, as they do under a bar
      at the screen's foot, as wide as the bands passing under. */
   @media (min-width: 768px) {
-    :is(.sticky-head, .items-table)[data-stuck] > thead th:not(:last-child)::after,
+    :is(.sticky-head, .items-table)[data-stuck]
+      > thead
+      th:not(:last-child)::after,
     :is(.sticky-head, .items-table)[data-stuck] > thead th:last-child::before {
       content: "";
       position: absolute;
@@ -748,7 +780,10 @@
     }
   }
   @media screen and (min-width: 768px) and (max-width: 1279px) {
-    .sticky-head[data-stuck] > thead th[class~="hidden"]:first-child + th::after {
+    .sticky-head[data-stuck]
+      > thead
+      th[class~="hidden"]:first-child
+      + th::after {
       left: calc(-1 * var(--card-pad));
     }
   }
@@ -783,7 +818,10 @@
     .table-bleed > tbody > tr:not([data-band]) > td:has(+ td[class~="md:hidden"]:last-child) {
       position: relative;
     }
-    .table-bleed > tbody > tr:not([data-band], :last-child, :has(+ [data-group])) > td:has(+ td[class~="md:hidden"]:last-child)::after {
+    .table-bleed
+      > tbody
+      > tr:not([data-band], :last-child, :has(+ [data-group]))
+      > td:has(+ td[class~="md:hidden"]:last-child)::after {
       content: "";
       position: absolute;
       bottom: -1px;
@@ -792,10 +830,22 @@
       border-bottom: 1px solid hsl(var(--border));
       pointer-events: none;
     }
-    .table-bleed:not(.sticky-head, .items-table) > thead > tr > th:first-child::before,
-    .table-bleed:not(.sticky-head, .items-table) > thead > tr > th:last-child::after,
-    .table-bleed > tbody > tr:not([data-band], :last-child, :has(+ [data-group])) > td:first-child::before,
-    .table-bleed > tbody > tr:not([data-band], :last-child, :has(+ [data-group])) > td:last-child::after {
+    .table-bleed:not(.sticky-head, .items-table)
+      > thead
+      > tr
+      > th:first-child::before,
+    .table-bleed:not(.sticky-head, .items-table)
+      > thead
+      > tr
+      > th:last-child::after,
+    .table-bleed
+      > tbody
+      > tr:not([data-band], :last-child, :has(+ [data-group]))
+      > td:first-child::before,
+    .table-bleed
+      > tbody
+      > tr:not([data-band], :last-child, :has(+ [data-group]))
+      > td:last-child::after {
       content: "";
       position: absolute;
       bottom: -1px;
@@ -803,8 +853,14 @@
       border-bottom: 1px solid hsl(var(--border));
       pointer-events: none;
     }
-    .table-bleed:not(.sticky-head, .items-table) > thead > tr > th:first-child::before,
-    .table-bleed:not(.sticky-head, .items-table) > thead > tr > th:last-child::after {
+    .table-bleed:not(.sticky-head, .items-table)
+      > thead
+      > tr
+      > th:first-child::before,
+    .table-bleed:not(.sticky-head, .items-table)
+      > thead
+      > tr
+      > th:last-child::after {
       border-bottom-color: hsl(var(--rule));
     }
     /* The totals' double rule, as far. */

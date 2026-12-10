@@ -144,8 +144,7 @@ describe("the Coș", () => {
 
     // Another firm can't choose Ana's typed price.
     const typed = offers?.find((o) => o.store === "dedeman")?.listingId as
-      | Id<"listings">
-      | undefined;
+      Id<"listings"> | undefined;
     if (!typed) {
       throw new Error("no typed listing");
     }

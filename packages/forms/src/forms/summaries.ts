@@ -133,18 +133,16 @@ function f1Table(
         ...values(baseInvestment, placed, true),
       ],
     },
-    ...objects.map(
-      ({ object, placed: own }, index): Row => ({
-        kind: "detail",
-        keepWithNext: index < objects.length - 1,
-        cells: [
-          empty,
-          empty,
-          { text: `– ${objectName(object)}` },
-          ...values(baseInvestment, own),
-        ],
-      }),
-    ),
+    ...objects.map(({ object, placed: own }, index): Row => ({
+      kind: "detail",
+      keepWithNext: index < objects.length - 1,
+      cells: [
+        empty,
+        empty,
+        { text: `– ${objectName(object)}` },
+        ...values(baseInvestment, own),
+      ],
+    })),
     line(6, "5.1.1"),
   ];
   // With prices, VAT and the total with it follow.

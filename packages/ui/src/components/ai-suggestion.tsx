@@ -3,8 +3,10 @@ import * as React from "react";
 
 import { cn } from "../utils";
 
-export interface AISuggestionProps
-  extends Omit<React.HTMLAttributes<HTMLElement>, "title"> {
+export interface AISuggestionProps extends Omit<
+  React.HTMLAttributes<HTMLElement>,
+  "title"
+> {
   // "Ce trebuie făcut", "Tipar"
   title?: React.ReactNode;
   // "Aplică sugestiile": <Button variant="ai" size="sm">. AI suggests, the

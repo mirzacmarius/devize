@@ -156,8 +156,10 @@ function DialogDescription({ className, ...props }: React.ComponentProps<"p">) {
   );
 }
 
-interface DialogCloseProps
-  extends Omit<React.ComponentProps<"button">, "value"> {
+interface DialogCloseProps extends Omit<
+  React.ComponentProps<"button">,
+  "value"
+> {
   asChild?: boolean;
 }
 

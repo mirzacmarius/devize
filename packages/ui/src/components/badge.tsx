@@ -23,7 +23,8 @@ const badgeVariants = cva(
 );
 
 export interface BadgeProps
-  extends React.HTMLAttributes<HTMLSpanElement>,
+  extends
+    React.HTMLAttributes<HTMLSpanElement>,
     VariantProps<typeof badgeVariants> {}
 
 function Badge({ className, tone, ...props }: BadgeProps) {
@@ -45,7 +46,8 @@ const countVariants = cva(
 );
 
 export interface CountProps
-  extends React.HTMLAttributes<HTMLSpanElement>,
+  extends
+    React.HTMLAttributes<HTMLSpanElement>,
     VariantProps<typeof countVariants> {}
 
 function Count({ className, tone, ...props }: CountProps) {
@@ -70,7 +72,8 @@ const levelVariants = cva(
 );
 
 export interface LevelProps
-  extends React.HTMLAttributes<HTMLSpanElement>,
+  extends
+    React.HTMLAttributes<HTMLSpanElement>,
     VariantProps<typeof levelVariants> {}
 
 function Level({ className, tone, children, ...props }: LevelProps) {
