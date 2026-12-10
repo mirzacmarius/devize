@@ -1,4 +1,5 @@
 import type { Page } from "@playwright/test";
+import { addNormItem, newEstimate, publishedNorm } from "./support/backend";
 import { expect, test } from "./support/test";
 
 /** The Recapitulație row `name`'s value, as the page shows it. */
@@ -157,4 +158,86 @@ test("a firm's norm goes from the catalog into a Deviz, and the Recapitulație f
   await expect(
     page.getByRole("button", { name: /^2 Evacuare moloz cu container/ }),
   ).toBeVisible();
+});
+
+/**
+ * Holds back what the page sends to Convex while `slow` is on, in order, as a
+ * slow connection does, and notes every resource price the page saves.
+ */
+async function slowSaves(page: Page) {
+  const saves: number[] = [];
+  const state = { slow: false };
+  let queue = Promise.resolve();
+  await page.routeWebSocket(/\/api\/[^/]+\/sync$/, (socket) => {
+    const server = socket.connectToServer();
+    socket.onMessage((message) => {
+      const request = JSON.parse(String(message)) as {
+        type: string;
+        udfPath?: string;
+        args?: Array<{ unitPrice?: number }>;
+      };
+      const unitPrice = request.args?.[0]?.unitPrice;
+      if (
+        request.type === "Mutation" &&
+        /updateResource$/.test(request.udfPath ?? "") &&
+        unitPrice !== undefined
+      ) {
+        saves.push(unitPrice);
+      }
+      const wait = state.slow ? 500 : 0;
+      queue = queue.then(async () => {
+        if (wait) await new Promise((done) => setTimeout(done, wait));
+        server.send(message);
+      });
+    });
+    server.onMessage((message) => socket.send(message));
+  });
+  return { saves, state };
+}
+
+test("a price saved with Enter stays saved when its field is entered again before the save arrives", async ({
+  page,
+  person,
+}) => {
+  const normId = await publishedNorm(person, {
+    code: "FIR-ZID-01",
+    title: "Zidărie din blocuri BCA",
+    unit: "mc",
+    resources: [
+      {
+        kind: "labor",
+        name: "Zidar",
+        unit: "ora",
+        quantity: 2,
+        referencePrice: 40,
+      },
+    ],
+  });
+  const estimateId = await newEstimate(person, "Casă P+1");
+  await addNormItem(person, estimateId, normId, 10);
+  const connection = await slowSaves(page);
+
+  await page.goto(`/estimates/${estimateId}`);
+  await page
+    .getByRole("button", { name: /^1 Zidărie din blocuri BCA/ })
+    .click();
+  const price = page.getByRole("textbox", { name: "Prețul pentru Zidar" });
+  await price.click();
+  await expect(price).toHaveValue("40");
+  await price.fill("50");
+  connection.state.slow = true;
+  await price.press("Enter");
+  // Back in the field at once: the save hasn't arrived, so it shows 40.
+  await price.click();
+  await expect(price).toHaveValue("40");
+  // The save arrives while the field is still open, then the person leaves
+  // it without typing: that saves nothing, not the 40 it showed.
+  await expect(recapValue(page, "Manoperă")).toHaveText("1.000,00");
+  connection.state.slow = false;
+  await price.press("Tab");
+  await expect(price).toHaveValue("50,00");
+
+  await page.reload();
+  await expect(recapValue(page, "Manoperă")).toHaveText("1.000,00");
+  expect(connection.saves).toEqual([50]);
 });
