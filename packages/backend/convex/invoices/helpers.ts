@@ -170,6 +170,25 @@ export function sellerSnapshot(
   };
 }
 
+/**
+ * The seller an invoice states. A draft takes the firm's details as they are
+ * now, as issuing does, so details filled in after the draft was made count
+ * on its page, in its checks and in its XML; an issued invoice keeps its own.
+ */
+export async function sellerOf(
+  ctx: QueryCtx,
+  invoice: Doc<"invoices">,
+): Promise<InvoiceParty> {
+  if (invoice.status !== "draft") {
+    return invoice.seller;
+  }
+  const firm = await ctx.db.get("organizations", invoice.organizationId);
+  if (!firm) {
+    return invoice.seller;
+  }
+  return sellerSnapshot(firm, await settingsOf(ctx, invoice.organizationId));
+}
+
 /** A client as an invoice names them, from their card. */
 export function buyerSnapshot(client: Doc<"clients"> | null): InvoiceParty {
   if (!client) {

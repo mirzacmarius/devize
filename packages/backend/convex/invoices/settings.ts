@@ -273,7 +273,8 @@ async function lastIssued(
 
 /**
  * The series an invoice is numbered in: the one asked for, else the default,
- * made as DVZ from 1 when the firm has none yet.
+ * made as DVZ from 1 when the firm has none yet. Asking for DVZ then, as the
+ * page's issue dialog does, makes it too.
  */
 export async function seriesFor(
   ctx: MutationCtx,
@@ -288,7 +289,7 @@ export async function seriesFor(
   if (chosen) {
     return chosen;
   }
-  if (code || all.length > 0) {
+  if (all.length > 0 || (code !== undefined && code !== DEFAULT_SERIES)) {
     throw invalid("series");
   }
   const seriesId = await ctx.db.insert("invoiceSeries", {
