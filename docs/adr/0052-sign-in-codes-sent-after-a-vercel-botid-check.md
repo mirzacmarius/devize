@@ -1,5 +1,7 @@
 # Sign-in codes are sent after a Vercel BotID check
 
+ADR 0055 (10 December 2026) adds a Cloudflare Turnstile check beside this one while the app moves to Cloudflare.
+
 This replaces ADR 0031. The problem is the same: anyone can ask for a sign-in code for any address. Each address gets at most five codes an hour, but a script cycling through addresses could make Devize email thousands of strangers, which costs money and the domain's reputation. ADR 0031 checked for scripts with Cloudflare Turnstile, whose site key was never set on Vercel, so the page never showed it. Marius decided (24 October 2026) to use Vercel BotID instead. BotID runs where the app already runs, needs no account or keys elsewhere, and shows nothing on the page.
 
 ## The page asks the app, and the app asks BotID

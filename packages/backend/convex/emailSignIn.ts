@@ -19,11 +19,15 @@ export const CODE_SENDER = "email-code-sender";
 export const CODE_LENGTH = 8;
 export const CODE_MINUTES = 15;
 
-// A code goes out only for a request Vercel BotID let through (docs/adr/0052).
-// The app's /api/sign-in-code asks BotID about the page's request, then passes
-// on the OIDC token Vercel gives that function, which nobody outside the app's
-// functions on Vercel can have. BOTID_CHECK=off turns the check off, for a
-// development deployment whose sign-in page runs on a laptop.
+// A code goes out only for a request that passed a check for scripts: Vercel
+// BotID for the app on Vercel (docs/adr/0052), or Cloudflare Turnstile for the
+// app on Cloudflare (docs/adr/0055). Both work while the app moves. BotID: the
+// app's /api/sign-in-code asks BotID about the page's request, then passes on
+// the OIDC token Vercel gives that function, which nobody outside the app's
+// functions on Vercel can have. Turnstile: the page passes on the token its
+// invisible widget got, and Cloudflare confirms it with TURNSTILE_SECRET_KEY.
+// BOTID_CHECK=off turns both checks off, for a development deployment whose
+// sign-in page runs on a laptop.
 const VERCEL_TEAM = "orvibo";
 const VERCEL_PROJECT = "devize";
 // Vercel signs as the team, or as itself under the "global" issuer mode.
@@ -39,6 +43,12 @@ const VERCEL_SUBJECTS = ["production", "preview"].map(
     `owner:${VERCEL_TEAM}:project:${VERCEL_PROJECT}:environment:${environment}`,
 );
 const MAX_OIDC_TOKEN = 8192;
+const TURNSTILE_VERIFY_URL =
+  "https://challenges.cloudflare.com/turnstile/v0/siteverify";
+// The widget's action on the sign-in page.
+export const TURNSTILE_ACTION = "sign-in";
+// Cloudflare's tokens are at most 2048 characters.
+const MAX_TURNSTILE_TOKEN = 2048;
 
 // At most one code every 30 seconds and five an hour per address, so nobody
 // can flood an inbox from the sign-in page.
@@ -168,14 +178,62 @@ export async function adoptUnverifiedUsers(
 }
 
 /**
- * Whether `token` is an OIDC token Vercel signed for the app's production or
- * preview functions, which pass one on only for a request BotID let through,
- * or true when the check is off.
+ * Whether a request for a code passed a check for scripts: Turnstile when it
+ * brings a Turnstile token, BotID otherwise, or true when the checks are off.
  */
-export async function passedBotId(token: unknown): Promise<boolean> {
+export async function passedBotCheck(params: {
+  oidcToken?: unknown;
+  turnstileToken?: unknown;
+}): Promise<boolean> {
   if (env.BOTID_CHECK?.trim() === "off") {
     return true;
   }
+  if (params.turnstileToken !== undefined) {
+    return await passedTurnstile(params.turnstileToken);
+  }
+  return await passedBotId(params.oidcToken);
+}
+
+/**
+ * Whether Cloudflare confirms that `token`, which works once, came from the
+ * sign-in page's widget. Without TURNSTILE_SECRET_KEY nothing passes, so the
+ * check can't be skipped by sending a token where Turnstile isn't set up.
+ */
+async function passedTurnstile(token: unknown): Promise<boolean> {
+  const secret = env.TURNSTILE_SECRET_KEY?.trim();
+  if (
+    !secret ||
+    typeof token !== "string" ||
+    !token ||
+    token.length > MAX_TURNSTILE_TOKEN
+  ) {
+    return false;
+  }
+  try {
+    const response = await fetch(TURNSTILE_VERIFY_URL, {
+      method: "POST",
+      body: new URLSearchParams({ secret, response: token }),
+    });
+    if (!response.ok) {
+      return false;
+    }
+    const result = (await response.json()) as {
+      success?: unknown;
+      action?: unknown;
+    };
+    return result.success === true && result.action === TURNSTILE_ACTION;
+  } catch {
+    // With Cloudflare out of reach no code goes out, and the page says to
+    // try again.
+    return false;
+  }
+}
+
+/**
+ * Whether `token` is an OIDC token Vercel signed for the app's production or
+ * preview functions, which pass one on only for a request BotID let through.
+ */
+async function passedBotId(token: unknown): Promise<boolean> {
   if (typeof token !== "string" || !token || token.length > MAX_OIDC_TOKEN) {
     return false;
   }
@@ -223,8 +281,10 @@ const CodeSender = Email({
 
 /**
  * The provider for `signIn("email-code", { email, oidcToken })`, which the
- * app's /api/sign-in-code sends, then `signIn("email-code", { email, code })`.
- * A code goes out only for a request Vercel BotID let through. The code only
+ * app's /api/sign-in-code sends, or `signIn("email-code", { email,
+ * turnstileToken })` from the app on Cloudflare, then `signIn("email-code",
+ * { email, code })`. A code goes out only for a request that passed BotID or
+ * Turnstile. The code only
  * works with the address it was sent to, and Convex Auth stops accepting
  * guesses for an address after 10 wrong ones in an hour. Accounts keep this
  * provider's id, so everyone who signed in with a code before signs in to the
@@ -246,7 +306,7 @@ export const EmailCode = ConvexCredentials<DataModel>({
         params: { email, code },
       });
     }
-    if (!(await passedBotId(params.oidcToken))) {
+    if (!(await passedBotCheck(params))) {
       throw forbidden("bot");
     }
     // A new address gets its user and account now, as asking for a code

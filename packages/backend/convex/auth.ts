@@ -7,10 +7,15 @@ import {
   EmailCode,
   recordCodeSent,
 } from "./emailSignIn";
+import { signInRedirect } from "./lib/redirects";
 
 export const { auth, signIn, signOut, store, isAuthenticated } = convexAuth({
   providers: [Google, EmailCode],
   callbacks: {
+    // SITE_URL, and while the app moves the origins in AUTH_REDIRECT_ORIGINS.
+    async redirect({ redirectTo }) {
+      return signInRedirect(redirectTo);
+    },
     async afterUserCreatedOrUpdated(ctx, { type, provider, profile, userId }) {
       const db = ctx as MutationCtx;
       // Runs in the transaction that stores a new sign-in code, before it
