@@ -11,10 +11,11 @@
 # Bun that the repository names.
 set -eu
 
-# The heavy version these checks were tried with. Heavy is v0: move this on
-# purpose, in a PR, then run the script again.
-HEAVY_REPO=https://github.com/pnkfluffy/heavy.git
-HEAVY_REF=b68100998b482ac1764631a1918eb91bab1e7761
+# The heavy version these checks were tried with: Marius's private copy of
+# pnkfluffy/heavy (docs/adr/0060), which gh's login fetches. Heavy is v0: move
+# this on purpose, in a PR, then run the script again.
+HEAVY_REPO=https://github.com/mirzacmarius/heavy.git
+HEAVY_REF=e5e04d9b42732438453ca123d5d471003ed12c98
 HEAVY_SRC=${HEAVY_SRC:-$HOME/.local/share/heavy}
 LABEL=heavy.pr-gate
 
@@ -94,6 +95,7 @@ fi
 
 # Heavy itself, at the pinned version.
 if [ -d "$HEAVY_SRC/.git" ]; then
+  git -C "$HEAVY_SRC" remote set-url origin "$HEAVY_REPO"
   git -C "$HEAVY_SRC" fetch -q origin
 else
   mkdir -p "$(dirname "$HEAVY_SRC")"

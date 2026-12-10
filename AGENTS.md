@@ -22,6 +22,7 @@ Devize builds construction estimates (devize) for the Romanian market: manufactu
 - Convex functions are tested in memory with `convex-test` under `bun test`: start from `setup()` and `signIn()` in `convex/test.helper.ts`. Test files and helpers have two dots in their names, so Convex never deploys them.
 - The repository is public and producers' norms are copyrighted. Never commit a producer's norm documents, data sheets or data extracted from them; they reach the database only through the app: the super-admin import, or the producer's own firm writing its norms. Tests use made-up norms.
 - Bun installs one hoisted `node_modules` (see `bunfig.toml`). When something behaves differently than in CI, reinstall with `rm -rf node_modules && bun install`.
+- A red or stuck `ci-cd/gate` ends with a code (ADR 0060): `HV-2xx` is your change (`HV-201` a check failed, `HV-211` it timed out, `HV-221` passed on retry, a flaky test), `HV-1xx` is the CI Mac (`HV-102` no host answered: it is asleep or off, so say so instead of changing code). On a red PR the gate keeps one comment with the end of each failing check's log: read it with `gh api repos/mirzacmarius/devize/issues/<pr>/comments` and fix from there.
 
 <!-- convex-ai-start -->
 

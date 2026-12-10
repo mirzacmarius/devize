@@ -21,5 +21,5 @@ A check runs in a copy of the tree under `~/compute-router.noindex`, with the No
 - Agents read `ci-cd/gate`, a commit status (`gh api repos/mirzacmarius/devize/commits/<sha>/status`), not a check run.
 - The Mac runs the code of every PR that Marius's login pushes, with his account's rights. Agents push as that login, so what they push runs there. Heavy runs nothing that anyone else pushed.
 - Moving `packageManager` to another Bun fails every check ("job requests Bun …, but it is not installed") until `.ci/setup-mac.sh` runs again on the Mac.
-- Heavy is v0, published in December 2026, and its author promises no support. The script pins a commit; moving it is a PR of its own.
+- Heavy is v0, published in December 2026, and its author promises no support. The script pins a commit; moving it is a PR of its own. ADR 0060 moves the pin to Marius's own copy, `mirzacmarius/heavy`.
 - `check.yml` ran beside the gate until the gate had passed on the Mac, and was then removed: the repository uses no Actions minutes.
