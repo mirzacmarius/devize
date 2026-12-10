@@ -6,6 +6,7 @@ import { useQuery } from "convex/react";
 import { EurAmount } from "@/components/eur-amount";
 import { formatHours, formatMoney, formatPercent } from "@/lib/format";
 import { useCurrentLocale, useScopedI18n } from "@/locales/client";
+import { panelIntent } from "./panels";
 import type { Estimate, OpenPanel } from "./types";
 
 const RATE_COLUMN = "hidden [@container(min-width:30rem)]:table-cell";
@@ -84,6 +85,7 @@ export function RecapCard({
               <Button
                 type="button"
                 variant="link"
+                {...panelIntent("target")}
                 onClick={() => open({ kind: "target" })}
               >
                 {tTarget("open")}
@@ -92,6 +94,7 @@ export function RecapCard({
             <Button
               type="button"
               variant="link"
+              {...panelIntent("markups")}
               onClick={() => open({ kind: "markups" })}
             >
               {t("recap.editRates")}

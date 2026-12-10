@@ -13,9 +13,10 @@ import { Link } from "@/components/link";
 import { useRun } from "@/components/use-run";
 import { formatAmount, formatMoney, formatPercent } from "@/lib/format";
 import { useCurrentLocale, useScopedI18n } from "@/locales/client";
-import { useStartOmissions } from "../_proposal/omissions-sheet";
+import { useStartOmissions } from "../_proposal/use-start-omissions";
 import type { Check as CheckResult, CheckState } from "./checks";
 import { useRefreshedMessage } from "./estimate-actions";
+import { panelIntent } from "./panels";
 import type { Estimate, OpenPanel, Updates } from "./types";
 
 // The dots of every status in the app; the row's words say what it means.
@@ -409,7 +410,13 @@ type OmissionsCheck = Extract<CheckResult, { id: "omissions" }>;
  * `short` is what fits at the end of the check's line; `label` says it in full.
  */
 type Fix =
-  | { label: string; short: string; onClick: () => void }
+  | {
+      label: string;
+      short: string;
+      onClick: () => void;
+      // Starts loading the panel it opens, if it opens one.
+      intent?: ReturnType<typeof panelIntent>;
+    }
   | { label: string; short: string; href: string };
 
 /**
@@ -450,6 +457,7 @@ function OmissionsFix({
         check.status === "none" && "[&_svg]:text-ai",
       )}
       disabled={starting}
+      {...panelIntent("omissions")}
       onClick={async () => {
         if (check.status !== "none" || (await start())) {
           open({ kind: "omissions" });
@@ -500,6 +508,7 @@ function CheckFix({
           label: t("checks.items.fix"),
           short: t("checks.items.fixShort"),
           onClick: () => open({ kind: "addNorm" }),
+          intent: panelIntent("addNorm"),
         };
       case "labor":
         // The firm's Tarife are where an hour of labour gets its price.
@@ -545,12 +554,14 @@ function CheckFix({
           label: t("checks.client.fix"),
           short: t("checks.client.fixShort"),
           onClick: () => open({ kind: "details" }),
+          intent: panelIntent("details"),
         };
       case "vat":
         return {
           label: t("checks.vat.fix"),
           short: t("checks.vat.fixShort"),
           onClick: () => open({ kind: "markups" }),
+          intent: panelIntent("markups"),
         };
       default:
         return null;
@@ -576,6 +587,7 @@ function CheckFix({
       aria-label={fix.label}
       className="text-meta"
       disabled={busy}
+      {...fix.intent}
       onClick={fix.onClick}
     >
       {fix.short}

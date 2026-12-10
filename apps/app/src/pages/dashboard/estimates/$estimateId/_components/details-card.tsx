@@ -4,6 +4,7 @@ import { Fact, FactList } from "@/components/fact-list";
 import { FoldCard } from "@/components/fold-card";
 import { formatCalendarDate } from "@/lib/format";
 import { useCurrentLocale, useScopedI18n } from "@/locales/client";
+import { panelIntent } from "./panels";
 import type { Estimate, OpenPanel } from "./types";
 
 /** What the Deviz is for: client, site, kind, prices and, for a tender, its procedure. */
@@ -70,6 +71,7 @@ export function DetailsCard({
           type="button"
           variant="link"
           className="justify-self-start"
+          {...panelIntent("details")}
           onClick={() => open({ kind: "details" })}
         >
           {t("details.edit")}
