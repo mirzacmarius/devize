@@ -1,4 +1,5 @@
 import {
+  type AnyRouter,
   useLocation,
   useParams as useRouterParams,
   useRouter as useTanStackRouter,
@@ -18,6 +19,16 @@ export function locationOf(href: string) {
     search: Object.fromEntries(url.searchParams) as never,
     hash: url.hash ? url.hash.slice(1) : undefined,
   };
+}
+
+/**
+ * Puts another address in place of this one, without waiting for its page.
+ * Convex Auth waits for this before it signs in with the code Google sent
+ * back, and the page's guard waits for that sign-in (lib/auth-state.ts):
+ * waiting for the page here would leave both stuck on an empty screen.
+ */
+export function replaceAddress(router: AnyRouter, href: string): void {
+  void router.navigate({ ...locationOf(href), replace: true });
 }
 
 /** Whether `href` leads to another site rather than a page of the app. */
