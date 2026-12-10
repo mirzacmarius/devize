@@ -13,8 +13,14 @@ test.describe("someone who just signed up", () => {
     const username = page.getByRole("textbox", { name: "Nume de utilizator" });
     await username.fill("x");
     await page.getByRole("button", { name: "Continuă" }).click();
+    // The error is announced, and read again with the field.
     await expect(username).toHaveAttribute("aria-invalid", "true");
-    await expect(page.getByText("Folosește între 3 și 32")).toBeVisible();
+    await expect(page.getByRole("alert")).toContainText(
+      "Folosește între 3 și 32",
+    );
+    await expect(username).toHaveAccessibleDescription(
+      /Folosește între 3 și 32/,
+    );
     await username.fill(person.username);
     await page.getByRole("button", { name: "Continuă" }).click();
 

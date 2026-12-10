@@ -78,13 +78,23 @@ export default function OnboardingUsername() {
                   onBlur={field.handleBlur}
                   onChange={(e) => field.handleChange(e.target.value)}
                   aria-invalid={field.state.meta.errors.length > 0}
+                  aria-describedby={
+                    field.state.meta.errors.length > 0
+                      ? `${field.name}-error`
+                      : undefined
+                  }
                   className={cn(
                     field.state.meta.errors.length > 0 &&
                       "border-danger focus-visible:border-danger focus-visible:ring-danger/15",
                   )}
                 />
                 {field.state.meta.errors.length > 0 && (
-                  <span className="text-meta text-danger">
+                  // Announced when it shows, and read with the field after.
+                  <span
+                    id={`${field.name}-error`}
+                    role="alert"
+                    className="text-meta text-danger"
+                  >
                     {field.state.meta.errors.join(" ")}
                   </span>
                 )}
