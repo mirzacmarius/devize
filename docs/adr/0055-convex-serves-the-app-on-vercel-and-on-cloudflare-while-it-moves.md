@@ -1,5 +1,7 @@
 # Convex serves the app on Vercel and on Cloudflare while it moves
 
+Superseded in part by ADR 0058 (10 December 2026): the copy on Vercel is paused, BotID is gone and `TURNSTILE_CHECK=off` replaces `BOTID_CHECK=off`. The Turnstile check below stays.
+
 The app moves from Vercel to Cloudflare Workers (ADR 0054 did the site). For a while both copies of the app run against the same Convex deployments, and the one on Vercel stays the production app until the one on Cloudflare has been checked. Two things in Convex only know the app on Vercel:
 
 - A sign-in code goes out only with the OIDC token Vercel gives the app's functions after a BotID check (ADR 0052). The app on Cloudflare has no functions on Vercel, so it can't get one.

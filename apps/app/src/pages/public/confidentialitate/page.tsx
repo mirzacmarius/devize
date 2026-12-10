@@ -93,7 +93,6 @@ export default function Page() {
               ),
             })}
           </li>
-          <li>{t("processors.vercel")}</li>
           <li>{t("processors.anthropic")}</li>
           <li>{t("processors.resend")}</li>
           <li>{t("processors.google")}</li>

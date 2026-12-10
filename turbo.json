@@ -8,13 +8,7 @@
       "dependsOn": ["^topo"]
     },
     "build": {
-      "env": [
-        "VITE_*",
-        "RENDERER",
-        "NEXT_PUBLIC_CONVEX_URL",
-        "WORKERS_CI",
-        "WORKERS_CI_BRANCH"
-      ],
+      "env": ["VITE_*", "RENDERER", "WORKERS_CI", "WORKERS_CI_BRANCH"],
       "inputs": ["$TURBO_DEFAULT$", ".env"],
       "dependsOn": ["^build"],
       "outputs": ["dist/**"]
