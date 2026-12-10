@@ -2,3 +2,10 @@
 # One hoisted node_modules at the root, as in the other projects built on the
 # v1 template. Bun's isolated layout is the default for new lockfiles.
 linker = "hoisted"
+
+[test]
+# Puts back fetch, the clock and the environment after each test.
+preload = ["./test.preload.ts"]
+# A new order every run flushes out tests that lean on another's leftovers.
+# The summary prints the seed: `bun test --seed=<seed>` runs that order again.
+randomize = true

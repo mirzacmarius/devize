@@ -153,7 +153,6 @@ describe("connecting a firm to SPV", () => {
     expect(stored).toHaveLength(1);
     const connection = stored[0];
     expect(connection?.accessToken).toStartWith("v1.");
-    expect(connection?.accessToken).not.toContain("eyJ");
     expect(connection?.redirectUri).toBe(CALLBACK);
 
     // The code went to ANAF with the application and the same callback.
@@ -167,6 +166,11 @@ describe("connecting a firm to SPV", () => {
     );
     expect(list?.url.searchParams.get("cif")).toBe("2816464");
     expect(list?.authorization).toStartWith("Bearer eyJ");
+    // The token ANAF sent is stored only encrypted. (Checking for "eyJ"
+    // alone failed about once in 2,000 runs: random ciphertext has it too.)
+    const token = list?.authorization?.slice("Bearer ".length) ?? "";
+    expect(token.length).toBeGreaterThan(40);
+    expect(JSON.stringify(stored)).not.toContain(token);
 
     const seen = await ana.as.query(api.efactura.connection.get, {
       organizationId: ana.organizationId,
