@@ -2494,11 +2494,11 @@ export default {
       readOnly: "Only owners and admins change the invoicing details.",
       efacturaTitle: "e-Factura (SPV)",
       efacturaDescription:
-        "Every issued invoice must reach ANAF within 5 working days (GEO 89/2025). Devize builds the XML in the CIUS-RO 1.0.1 format, checks it locally and with ANAF's validator, and tracks the deadline.",
+        "Every issued invoice must reach ANAF within 5 working days (GEO 89/2025). Connected to SPV, the firm sends its invoices from Devize, and Devize follows ANAF's answer and keeps the signed invoice.",
       efacturaManual:
         "Until the firm is connected to SPV, download the XML from the invoice's page and upload it in the Virtual Private Space.",
       efacturaNext:
-        "Sending straight from Devize needs a qualified certificate registered in SPV and an ANAF OAuth application; once the Devize administrator sets them up, a “Connect to SPV” button appears here.",
+        "Sending straight from Devize starts once Devize registers its application with ANAF. Until then, use the XML.",
     },
     members: {
       title: "Firm members",
@@ -3692,7 +3692,7 @@ export default {
         "We send our emails to manufacturers from our own mailbox, not from the app; the mailbox provider receives and keeps them for us. When we delete a person's address, we also delete the emails sent to it from the mailbox.",
       transfers:
         "Some of these providers process data in the United States. For these transfers we rely on the safeguards the GDPR requires: the European Commission's standard contractual clauses or the EU–US Data Privacy Framework.",
-      anaf: "Besides these providers, ANAF, Romania's tax authority, also receives data when firms make their invoices in Devize. If a firm's member presses “Validează XML la ANAF”, we send the invoice's XML file, with the firm's and the client's details on it, to ANAF's public e-Factura validator. When a draft invoice is made for a client that is a firm, or someone presses “Verifică la ANAF”, we send the client's CUI to the public register of VAT payers and take its name, registered office and VAT status from there; we check the CUI of a manufacturer whose profile is taken over the same way. Devize doesn't send invoices to SPV: the firm downloads the XML and uploads it itself.",
+      anaf: "Besides these providers, ANAF, Romania's tax authority, also receives data when firms make their invoices in Devize. If a firm's member presses “Validează XML la ANAF”, we send the invoice's XML file, with the firm's and the client's details on it, to ANAF's public e-Factura validator. When a draft invoice is made for a client that is a firm, or someone presses “Verifică la ANAF”, we send the client's CUI to the public register of VAT payers and take its name, registered office and VAT status from there; we check the CUI of a manufacturer whose profile is taken over the same way. A firm connected to SPV sends from Devize the invoices one of its members sends to ANAF, with the details on them, and Devize keeps ANAF's answer; to connect, ANAF gives the firm an authorization that Devize keeps encrypted. Other firms download the XML and upload it in SPV themselves.",
       authorities:
         "Otherwise, we give data to authorities only when the law requires it.",
     },
@@ -4051,7 +4051,7 @@ export default {
       resend:
         "automatic emails, such as the accepted offer's confirmation to the client and the notices to the firm about clients' answers and questions",
       sentry: "error reports, with no data that identifies anyone",
-      anaf: "Separately, at a member's request, we send ANAF an invoice's XML file for validation and a client's CUI to fetch their details from the public register. ANAF does not process the data for us: it is a public authority that receives it as a recipient.",
+      anaf: "Separately, at a member's request, we send ANAF an invoice's XML file for validation or, when the firm is connected to SPV, as its e-Factura invoice, and a client's CUI to fetch their details from the public register. ANAF does not process the data for us: it is a public authority that receives it as a recipient.",
     },
   },
   termsNotice: {
@@ -4214,6 +4214,16 @@ export default {
       "The invoice can't be reversed: it is already reversed, cancelled, or is a storno itself.",
     lockedUnapproved:
       "An invoice is issued only for a work statement the beneficiary confirmed.",
+    invalidEfacturaConnection:
+      "The firm isn't connected to SPV. Connect it in Settings → Invoicing.",
+    lockedEfacturaConnection:
+      "The connection to SPV no longer works. Reconnect the firm in Settings → Invoicing.",
+    invalidEfacturaEnvironment: "The chosen ANAF system isn't available here.",
+    invalidOrigin:
+      "Connecting to ANAF only works from the app's usual address.",
+    rateLimited: "Too many tries. Try again in a few minutes.",
+    rateLimitedEfactura:
+      "Devize asked ANAF a moment ago. Try again in a few minutes.",
     inUseStatement: "The work statement already has an invoice.",
     inUseTemplateName: "A template with this name already exists.",
     inUseTemplateNameTaken:
@@ -4290,6 +4300,14 @@ export default {
     overdue: "Overdue",
     owedPart: "to collect {owed}",
     lateAction: "Send to ANAF",
+    "sendAll#one": "Send the invoice to ANAF",
+    "sendAll#few": "Send {count} invoices to ANAF",
+    "sendAll#other": "Send {count} invoices to ANAF",
+    "sentAll#one": "One invoice is on its way to ANAF.",
+    "sentAll#few": "{count} invoices are on their way to ANAF.",
+    "sentAll#other": "{count} invoices are on their way to ANAF.",
+    spvProblem:
+      "The firm's connection to SPV isn't working: invoices won't leave Devize until you reconnect it.",
     receivable: {
       total: "To collect",
       overdue: "Overdue payments",
@@ -4327,6 +4345,10 @@ export default {
     efacturaLate: "Deadline passed",
     efacturaLateNamed: "ANAF: deadline passed",
     efacturaDue: "By {date}",
+    efacturaEnvironment: {
+      test: "{status} · test",
+      simulator: "{status} · simulator",
+    },
     card: {
       title: "Invoicing",
       invoiced: "Invoiced, without VAT",
@@ -4567,6 +4589,122 @@ export default {
       errors: "Errors reported by ANAF",
       download: "Download XML",
       settings: "Invoicing settings",
+    },
+  },
+  spv: {
+    settings: {
+      intro:
+        "You connect the firm once: ANAF asks for the qualified certificate of a person with SPV rights for VAT ID {cui}. Then you send invoices from Devize, and ANAF's answer (the signed invoice or its errors) shows on the invoice's page.",
+      noCui: "First fill in the firm's VAT ID, in the firm's settings.",
+      adminsOnly: "Only the firm's owners and admins connect it to SPV.",
+      environment: "Send to",
+      environments: {
+        prod: "ANAF",
+        test: "ANAF test",
+        simulator: "Simulator",
+      },
+      environmentHints: {
+        prod: "ANAF's real system: invoices sent from here count in law.",
+        test: "ANAF's test system: invoices sent here don't count in law. Good for a first try with the certificate.",
+        simulator:
+          "Devize's simulator answers like ANAF, with no certificate and no ANAF. For trying things only.",
+      },
+      connect: "Connect to SPV",
+      reconnect: "Reconnect",
+      disconnect: "Disconnect",
+      disconnectTitle: "Disconnect the firm from SPV?",
+      disconnectDescription:
+        "Devize forgets the authorization. Invoices already sent stay at ANAF, and sendings under way stop. You can reconnect at any time, with the certificate.",
+      disconnected: "The firm was disconnected from SPV.",
+      status: {
+        active: "Connected",
+        expired: "Needs reconnecting",
+        no_access: "No rights on the VAT ID",
+      },
+      connectedBy: "Connected by",
+      connectedOn: "{name}, {date}",
+      someone: "a former member",
+      validUntil: "Authorization valid until",
+      checked: "Last checked",
+      synced: "Last search in SPV",
+      never: "Not yet",
+      renewHint:
+        "Devize renews the access by itself. After a year, ANAF asks for the certificate again.",
+      expiredNote:
+        "ANAF no longer accepts the firm's authorization. Reconnect it with the certificate to send from Devize again.",
+      noAccessNote:
+        "The certificate the firm was connected with has no SPV rights for VAT ID {cui}. Ask for the right in SPV or reconnect with another certificate, then check again.",
+      keyNote:
+        "The saved authorization can't be read any more, because the application's key changed. Reconnect the firm.",
+      anafSaid: "ANAF: {message}",
+      recheck: "Check again",
+      rechecking: "Devize is checking the rights on the VAT ID.",
+      sync: "Search SPV",
+      syncHint:
+        "Finds the invoices uploaded to SPV by hand in the last 60 days and links them to the invoices in Devize.",
+      syncStarted:
+        "Devize is searching SPV. Invoices it finds show as accepted within minutes.",
+      returned: {
+        connected: "The firm is connected to SPV.",
+        stale:
+          "The connection request expired or was started by someone else. Try again.",
+        refused: "ANAF refused the authorization: {message}",
+        refusedPlain: "ANAF refused the authorization. Try again.",
+        unavailable: "ANAF isn't answering now. Try again in a few minutes.",
+        denied:
+          "The authorization was refused at ANAF. The firm isn't connected.",
+      },
+    },
+    invoice: {
+      send: "Send to ANAF",
+      sendTo: {
+        prod: "Send to ANAF",
+        test: "Send to ANAF test",
+        simulator: "Send to the simulator",
+      },
+      resend: "Send again",
+      sent: "The invoice is on its way to ANAF.",
+      checkNow: "Check now",
+      checking: "Devize is asking ANAF.",
+      connect: "Connect the firm to SPV",
+      connectHint:
+        "Connected to SPV, the firm sends its invoices straight from Devize.",
+      connectionProblem:
+        "The firm's connection to SPV isn't working, so the invoice can't leave Devize.",
+      steps: {
+        queued: "Sending to ANAF.",
+        uploading: "Sending to ANAF.",
+        processing:
+          "ANAF is checking the invoice. Devize asks by itself until it has the answer.",
+        rejected:
+          "ANAF rejected the invoice. Fix what the errors say and send it again.",
+        failed: "The sending didn't succeed.",
+      },
+      attempt: "Attempt {count}.",
+      reasons: {
+        not_connected: "The firm is no longer connected to SPV.",
+        expired: "The SPV authorization expired: reconnect the firm.",
+        no_access: "The certificate has no SPV rights for the firm's VAT ID.",
+        environment: "The firm has since connected to another ANAF system.",
+        unavailable: "ANAF isn't answering. Devize tries again by itself.",
+        timeout: "ANAF didn't answer within 7 days.",
+        limit:
+          "ANAF reached its daily limit of requests. Devize tries again in a few hours.",
+        cui: "The firm's VAT ID isn't valid for ANAF.",
+      },
+      response: "ANAF's answer (.zip)",
+      responseHint:
+        "The archive holds the invoice with ANAF's signature: that is the invoice in law. Keep it.",
+      history: "Sendings",
+      fromSpv: "found in SPV",
+      by: "by {name}",
+      environments: {
+        prod: "ANAF",
+        test: "ANAF test",
+        simulator: "simulator",
+      },
+      notLegal:
+        "Sent only to {environment}: for ANAF, the invoice is still unsent.",
     },
   },
   estimateStatus: {

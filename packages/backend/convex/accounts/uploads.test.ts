@@ -149,6 +149,8 @@ describe("uploads nobody claimed", () => {
     expect(found).toEqual({
       "accounts/files.ts": ["storage.generateUploadUrl(", "unclaimedUpload("],
       "accounts/organizations.ts": ["unclaimedUpload("],
+      "efactura/send.ts": ["storage.store("],
+      "efactura/sync.ts": ["storage.store("],
       "manufacturers/normImports.ts": ["storage.generateUploadUrl("],
       "users.ts": ["storage.generateUploadUrl(", "unclaimedUpload("],
     });

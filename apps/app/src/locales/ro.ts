@@ -2495,11 +2495,11 @@ export default {
         "Doar proprietarii și administratorii modifică datele de facturare.",
       efacturaTitle: "e-Factura (SPV)",
       efacturaDescription:
-        "Fiecare factură emisă trebuie să ajungă la ANAF în 5 zile lucrătoare (OUG 89/2025). Devize face XML-ul în formatul CIUS-RO 1.0.1, îl verifică local și la validatorul ANAF, și ține evidența termenului.",
+        "Fiecare factură emisă trebuie să ajungă la ANAF în 5 zile lucrătoare (OUG 89/2025). Conectată la SPV, firma trimite facturile din Devize, iar Devize urmărește răspunsul ANAF și păstrează factura semnată.",
       efacturaManual:
         "Până la conectarea firmei la SPV, descarcă XML-ul de pe pagina facturii și încarcă-l în Spațiul Privat Virtual.",
       efacturaNext:
-        "Trimiterea direct din Devize cere un certificat calificat înregistrat în SPV și o aplicație ANAF OAuth; odată configurate de administratorul Devize, aici va apărea butonul „Conectează la SPV”.",
+        "Trimiterea direct din Devize pornește după ce Devize își înregistrează aplicația la ANAF. Până atunci, folosește XML-ul.",
     },
     members: {
       title: "Membrii firmei",
@@ -3692,7 +3692,7 @@ export default {
         "Emailurile către producători le trimitem din căsuța noastră de email, nu din aplicație; furnizorul căsuței de email le primește și le păstrează pentru noi. Când ștergem adresa unei persoane, ștergem și emailurile trimise ei din căsuță.",
       transfers:
         "Unii dintre acești furnizori prelucrează datele în Statele Unite. Pentru aceste transferuri folosim garanțiile cerute de GDPR: clauzele contractuale standard ale Comisiei Europene sau Cadrul de confidențialitate a datelor UE–SUA.",
-      anaf: "În afară de acești furnizori, primește date și ANAF, când firmele își fac facturile în Devize. Dacă un membru al firmei apasă „Validează XML la ANAF”, trimitem fișierul XML al facturii, cu datele firmei și ale clientului trecute pe ea, la validatorul public e-Factura al ANAF. Când se face o ciornă de factură pentru un client care e firmă sau cineva apasă „Verifică la ANAF”, trimitem CUI-ul clientului la registrul public al plătitorilor de TVA și preluăm de acolo denumirea, sediul și dacă plătește TVA; la fel verificăm CUI-ul unui producător al cărui profil e preluat. Devize nu trimite facturile în SPV: firma descarcă XML-ul și îl încarcă ea.",
+      anaf: "În afară de acești furnizori, primește date și ANAF, când firmele își fac facturile în Devize. Dacă un membru al firmei apasă „Validează XML la ANAF”, trimitem fișierul XML al facturii, cu datele firmei și ale clientului trecute pe ea, la validatorul public e-Factura al ANAF. Când se face o ciornă de factură pentru un client care e firmă sau cineva apasă „Verifică la ANAF”, trimitem CUI-ul clientului la registrul public al plătitorilor de TVA și preluăm de acolo denumirea, sediul și dacă plătește TVA; la fel verificăm CUI-ul unui producător al cărui profil e preluat. O firmă conectată la SPV trimite din Devize facturile pe care un membru al ei le trimite la ANAF, cu datele de pe ele, iar Devize păstrează răspunsul ANAF; pentru conectare, ANAF îi dă firmei o autorizare pe care Devize o păstrează criptat. Celelalte firme descarcă XML-ul și îl încarcă ele în SPV.",
       authorities: "În rest, dăm date autorităților doar când legea ne obligă.",
     },
     cookies: {
@@ -4050,7 +4050,7 @@ export default {
       resend:
         "emailurile automate, cum sunt confirmarea ofertei acceptate, pentru client, și anunțurile către firmă despre răspunsurile și întrebările clienților",
       sentry: "rapoartele de erori, fără date care să identifice pe cineva",
-      anaf: "Separat, la cererea unui membru al firmei, trimitem la ANAF fișierul XML al unei facturi, pentru validare, și CUI-ul unui client, ca să preluăm datele lui din registrul public. ANAF nu prelucrează datele pentru noi: este o autoritate publică, care le primește ca destinatar.",
+      anaf: "Separat, la cererea unui membru al firmei, trimitem la ANAF fișierul XML al unei facturi, pentru validare sau, dacă firma e conectată la SPV, ca factură în e-Factura, și CUI-ul unui client, ca să preluăm datele lui din registrul public. ANAF nu prelucrează datele pentru noi: este o autoritate publică, care le primește ca destinatar.",
     },
   },
   termsNotice: {
@@ -4212,6 +4212,16 @@ export default {
       "Factura nu se poate storna: e deja stornată, anulată sau e ea însăși o stornare.",
     lockedUnapproved:
       "Factura se emite doar pentru o situație de lucrări confirmată de beneficiar.",
+    invalidEfacturaConnection:
+      "Firma nu e conectată la SPV. Conecteaz-o din Setări → Facturare.",
+    lockedEfacturaConnection:
+      "Conexiunea cu SPV nu mai merge. Reconectează firma din Setări → Facturare.",
+    invalidEfacturaEnvironment: "Sistemul ANAF ales nu e disponibil aici.",
+    invalidOrigin:
+      "Conectarea la ANAF merge doar de pe adresa obișnuită a aplicației.",
+    rateLimited: "Prea multe încercări. Mai încearcă peste câteva minute.",
+    rateLimitedEfactura:
+      "Devize a întrebat ANAF de curând. Mai încearcă peste câteva minute.",
     inUseStatement: "Situația de lucrări are deja o factură.",
     inUseTemplateName: "Există deja un șablon cu acest nume.",
     inUseTemplateNameTaken:
@@ -4288,6 +4298,14 @@ export default {
     overdue: "Restantă",
     owedPart: "de încasat {owed}",
     lateAction: "Transmite la ANAF",
+    "sendAll#one": "Trimite factura la ANAF",
+    "sendAll#few": "Trimite {count} facturi la ANAF",
+    "sendAll#other": "Trimite {count} de facturi la ANAF",
+    "sentAll#one": "O factură a plecat spre ANAF.",
+    "sentAll#few": "{count} facturi au plecat spre ANAF.",
+    "sentAll#other": "{count} de facturi au plecat spre ANAF.",
+    spvProblem:
+      "Conexiunea firmei cu SPV nu merge: facturile nu pleacă din Devize până nu o reconectezi.",
     receivable: {
       total: "De încasat",
       overdue: "Plăți restante",
@@ -4325,6 +4343,10 @@ export default {
     efacturaLate: "Termen depășit",
     efacturaLateNamed: "ANAF: termen depășit",
     efacturaDue: "Până la {date}",
+    efacturaEnvironment: {
+      test: "{status} · test",
+      simulator: "{status} · simulator",
+    },
     card: {
       title: "Facturare",
       invoiced: "Facturat, fără TVA",
@@ -4565,6 +4587,123 @@ export default {
       errors: "Erori raportate de ANAF",
       download: "Descarcă XML",
       settings: "Setări de facturare",
+    },
+  },
+  spv: {
+    settings: {
+      intro:
+        "Conectezi firma o singură dată: ANAF cere certificatul calificat al unei persoane cu drept în SPV pentru CUI {cui}. Apoi trimiți facturile din Devize, iar răspunsul ANAF (factura semnată sau erorile) apare pe pagina facturii.",
+      noCui: "Completează mai întâi CUI-ul firmei, în setările firmei.",
+      adminsOnly:
+        "Doar proprietarii și administratorii firmei o conectează la SPV.",
+      environment: "Unde trimite",
+      environments: {
+        prod: "ANAF",
+        test: "ANAF test",
+        simulator: "Simulator",
+      },
+      environmentHints: {
+        prod: "Sistemul ANAF real: facturile trimise de aici contează legal.",
+        test: "Sistemul de test al ANAF: facturile de aici nu contează legal. Bun pentru prima încercare cu certificatul.",
+        simulator:
+          "Simulatorul Devize răspunde ca ANAF, fără certificat și fără ANAF. Doar pentru încercări.",
+      },
+      connect: "Conectează la SPV",
+      reconnect: "Reconectează",
+      disconnect: "Deconectează",
+      disconnectTitle: "Deconectezi firma de la SPV?",
+      disconnectDescription:
+        "Devize uită autorizarea. Facturile deja trimise rămân la ANAF, iar trimiterile în curs se opresc. Poți reconecta oricând, cu certificatul.",
+      disconnected: "Firma a fost deconectată de la SPV.",
+      status: {
+        active: "Conectată",
+        expired: "Reconectare necesară",
+        no_access: "Fără drept pe CUI",
+      },
+      connectedBy: "Conectată de",
+      connectedOn: "{name}, {date}",
+      someone: "un fost membru",
+      validUntil: "Autorizare valabilă până la",
+      checked: "Ultima verificare",
+      synced: "Ultima căutare în SPV",
+      never: "Încă nu",
+      renewHint:
+        "Devize reînnoiește singur accesul. După un an, ANAF cere din nou certificatul.",
+      expiredNote:
+        "ANAF nu mai acceptă autorizarea firmei. Reconecteaz-o cu certificatul ca să trimiți din nou din Devize.",
+      noAccessNote:
+        "Certificatul cu care s-a conectat firma nu are drept în SPV pentru CUI {cui}. Cere dreptul în SPV sau reconectează cu alt certificat, apoi verifică din nou.",
+      keyNote:
+        "Autorizarea salvată nu mai poate fi citită, pentru că cheia aplicației s-a schimbat. Reconectează firma.",
+      anafSaid: "ANAF: {message}",
+      recheck: "Verifică din nou",
+      rechecking: "Devize verifică dreptul pe CUI.",
+      sync: "Caută în SPV",
+      syncHint:
+        "Găsește facturile încărcate de mână în SPV în ultimele 60 de zile și le leagă de facturile din Devize.",
+      syncStarted:
+        "Devize caută în SPV. Facturile găsite apar ca acceptate în câteva minute.",
+      returned: {
+        connected: "Firma e conectată la SPV.",
+        stale:
+          "Cererea de conectare a expirat sau a fost pornită de altcineva. Încearcă din nou.",
+        refused: "ANAF a refuzat autorizarea: {message}",
+        refusedPlain: "ANAF a refuzat autorizarea. Încearcă din nou.",
+        unavailable:
+          "ANAF nu răspunde acum. Încearcă din nou peste câteva minute.",
+        denied: "Autorizarea a fost refuzată la ANAF. Firma nu e conectată.",
+      },
+    },
+    invoice: {
+      send: "Trimite la ANAF",
+      sendTo: {
+        prod: "Trimite la ANAF",
+        test: "Trimite la ANAF test",
+        simulator: "Trimite la simulator",
+      },
+      resend: "Retrimite",
+      sent: "Factura a plecat spre ANAF.",
+      checkNow: "Verifică acum",
+      checking: "Devize întreabă ANAF.",
+      connect: "Conectează firma la SPV",
+      connectHint:
+        "Conectată la SPV, firma trimite facturile direct din Devize.",
+      connectionProblem:
+        "Conexiunea firmei cu SPV nu merge, deci factura nu pleacă din Devize.",
+      steps: {
+        queued: "Se trimite la ANAF.",
+        uploading: "Se trimite la ANAF.",
+        processing:
+          "ANAF verifică factura. Devize întreabă singur până primește răspunsul.",
+        rejected:
+          "ANAF a respins factura. Corectează ce spun erorile și trimite din nou.",
+        failed: "Trimiterea nu a reușit.",
+      },
+      attempt: "Încercarea {count}.",
+      reasons: {
+        not_connected: "Firma nu mai e conectată la SPV.",
+        expired: "Autorizarea SPV a expirat: reconectează firma.",
+        no_access: "Certificatul nu are drept în SPV pentru CUI-ul firmei.",
+        environment: "Firma s-a conectat între timp la alt sistem ANAF.",
+        unavailable: "ANAF nu răspunde. Devize încearcă din nou singur.",
+        timeout: "ANAF nu a răspuns în 7 zile.",
+        limit:
+          "ANAF a atins limita zilnică de cereri. Devize încearcă din nou peste câteva ore.",
+        cui: "CUI-ul firmei nu e bun pentru ANAF.",
+      },
+      response: "Răspunsul ANAF (.zip)",
+      responseHint:
+        "Arhiva are factura cu semnătura ANAF: aceasta e factura în sens legal. Păstreaz-o.",
+      history: "Trimiteri",
+      fromSpv: "găsită în SPV",
+      by: "de {name}",
+      environments: {
+        prod: "ANAF",
+        test: "ANAF test",
+        simulator: "simulator",
+      },
+      notLegal:
+        "Trimisă doar la {environment}: pentru ANAF, factura e încă netrimisă.",
     },
   },
   estimateStatus: {

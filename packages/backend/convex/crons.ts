@@ -79,4 +79,27 @@ crons.cron(
   {},
 );
 
+// Sends invoices to ANAF and asks after them on their own schedule; this
+// starts again, every 10 minutes, the steps that should have run and didn't.
+// Every night, renews the SPV tokens that run out within 10 days
+// (docs/adr/0062).
+crons.interval(
+  "resume e-Factura sendings",
+  { minutes: 10 },
+  internal.efactura.send.sweep,
+  {},
+);
+crons.cron(
+  "renew SPV tokens",
+  "20 2 * * *",
+  internal.efactura.connection.refreshDue,
+  {},
+);
+crons.cron(
+  "forget what the ANAF simulator was sent",
+  "25 2 * * *",
+  internal.efactura.simulator.forget,
+  {},
+);
+
 export default crons;

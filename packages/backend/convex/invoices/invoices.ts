@@ -5,6 +5,8 @@ import type { Doc, Id } from "../_generated/dataModel";
 import type { MutationCtx, QueryCtx } from "../_generated/server";
 import { mutation, query } from "../_generated/server";
 import { cleanCui, optionalText } from "../accounts/identifiers";
+import { connectionOf } from "../efactura/connection";
+import { atAnaf, inFlight, needsSending } from "../efactura/state";
 import { roundLei } from "../estimates/recap";
 import { requireFirmDoc, requireMember } from "../lib/access";
 import { checkDate, romanianDate } from "../lib/dates";
@@ -120,6 +122,7 @@ function summary(invoice: Doc<"invoices">) {
     reversed: invoice.stornoedBy !== undefined,
     efactura: {
       status: invoice.efactura.status,
+      environment: invoice.efactura.environment ?? null,
       deadline: invoice.efactura.deadline,
     },
     updatedAt: invoice.updatedAt,
@@ -236,16 +239,33 @@ export const efacturaDue = query({
       latest("issued", MAX_OPEN_INVOICES),
       latest("paid", MAX_RECENT_PAID),
     ]);
-    const toSend = [...issued, ...paid].filter(
-      (invoice) => invoice.efactura.status === "not_sent",
+    // Rejected, failed and test sendings leave an invoice still to send.
+    const toSend = [...issued, ...paid].filter((invoice) =>
+      needsSending(invoice.efactura),
     );
     const late = toSend
       .filter((invoice) => invoice.efactura.deadline < args.today)
       .sort((a, b) => a.efactura.deadline.localeCompare(b.efactura.deadline));
+    // What "Trimite la ANAF" on the list would send (efactura/send.ts).
+    const connection = await connectionOf(ctx, args.organizationId);
+    const sendable = connection
+      ? toSend.filter(
+          (invoice) =>
+            !inFlight(invoice.efactura) &&
+            (invoice.efactura.status === "not_sent" ||
+              (invoice.efactura.environment ?? "prod") !==
+                connection.environment),
+        ).length
+      : 0;
     return {
       toSend: toSend.length,
       late: late.length,
       firstLate: late.at(0)?._id ?? null,
+      spv: connection && {
+        environment: connection.environment,
+        status: connection.status,
+        sendable,
+      },
     };
   },
 });
@@ -1025,8 +1045,8 @@ export const removePayment = mutation({
 });
 
 /**
- * Cancels an issued invoice that never left the firm: not sent to ANAF and
- * unpaid. Its number stays taken, and the invoice stays on the list as
+ * Cancels an issued invoice that never left the firm: unpaid, and not at
+ * ANAF (never sent, or rejected there, which ANAF counts as never sent). Its number stays taken, and the invoice stays on the list as
  * cancelled. Anything else is reversed by a storno instead.
  */
 export const cancel = mutation({
@@ -1041,7 +1061,7 @@ export const cancel = mutation({
     );
     if (
       invoice.status !== "issued" ||
-      invoice.efactura.status !== "not_sent" ||
+      atAnaf(invoice.efactura) ||
       invoice.payments.length > 0 ||
       invoice.stornoedBy !== undefined
     ) {

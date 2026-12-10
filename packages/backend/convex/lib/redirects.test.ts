@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, test } from "bun:test";
-import { signInRedirect } from "./redirects";
+import { appOrigin, signInRedirect } from "./redirects";
 
 const SITE = "https://devize-app.orvibo.workers.dev";
 // Another address the app answers at, such as a domain it moves to.
@@ -61,5 +61,22 @@ describe("signInRedirect", () => {
   test("names the missing variable instead of sending anyone anywhere", () => {
     delete process.env.SITE_URL;
     expect(() => signInRedirect("/")).toThrow(/SITE_URL/);
+  });
+});
+
+describe("appOrigin", () => {
+  test("is the origin of an address on SITE_URL or a listed origin", () => {
+    expect(appOrigin(`${SITE}/settings/billing`)).toBe(SITE);
+    expect(appOrigin(`${APP}/settings/billing`)).toBeNull();
+    process.env.AUTH_REDIRECT_ORIGINS = `${APP}/`;
+    expect(appOrigin(`${APP}/settings/billing`)).toBe(APP);
+  });
+
+  test("is null for any other site, or no address at all", () => {
+    process.env.AUTH_REDIRECT_ORIGINS = APP;
+    expect(appOrigin(`${APP}.evil.example/settings/billing`)).toBeNull();
+    expect(appOrigin(`${SITE}@evil.example/`)).toBeNull();
+    expect(appOrigin(SITE.replace("https:", "http:"))).toBeNull();
+    expect(appOrigin("/settings/billing")).toBeNull();
   });
 });

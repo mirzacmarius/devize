@@ -5,6 +5,7 @@ import type { Id } from "./_generated/dataModel";
 import type { MutationCtx, QueryCtx } from "./_generated/server";
 import { mutation, query } from "./_generated/server";
 import { unclaimedUpload } from "./accounts/files";
+import { forgetConnection } from "./efactura/connection";
 import { EMAIL_CODE_PROVIDER } from "./emailSignIn";
 import { numberedInvoiceCount } from "./invoices/archive";
 import { appError, invalid } from "./lib/errors";
@@ -197,6 +198,7 @@ async function leaveFirms(ctx: MutationCtx, userId: Id<"users">) {
       .filter((other) => other._id !== membership._id)
       .sort((a, b) => a._creationTime - b._creationTime);
     await ctx.db.delete("memberships", membership._id);
+    await forgetConnection(ctx, membership.organizationId, userId);
     if (colleagues.length === 0) {
       await ctx.scheduler.runAfter(
         0,
