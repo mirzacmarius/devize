@@ -114,7 +114,7 @@ cd apps/app && bun run e2e
 
 ### End-to-end tests
 
-`bun run e2e` in `apps/app` runs the Playwright tests of `apps/app/e2e` against the built app: it starts a local Convex backend of its own (Convex's anonymous mode, no account needed), builds the website and the app against it, serves them with `wrangler dev` and the app's Worker, runs the tests and stops everything (`docs/adr/0063`). Arguments go to Playwright: `bun run e2e invoices`, `bun run e2e --ui`. The first run needs Playwright's browser: `bunx playwright install chromium --only-shell` in `apps/app` (or `E2E_CHROMIUM=/path/to/chrome`).
+`bun run e2e` in `apps/app` runs the Playwright tests of `apps/app/e2e` against the built app: it starts a local Convex backend of its own (Convex's anonymous mode, no account needed), builds the website and the app against it, serves them with `wrangler dev` and the app's Worker, runs the tests and stops everything (`docs/adr/0066`). Arguments go to Playwright: `bun run e2e invoices`, `bun run e2e --ui`. The first run needs Playwright's browser: `bunx playwright install chromium --only-shell` in `apps/app` (or `E2E_CHROMIUM=/path/to/chrome`).
 
 - `bun e2e/run.ts --serve` keeps the backend and the app running and prints their addresses; with those exported, `bunx playwright test <file>` reruns a test at once, without building.
 - `E2E_THROTTLE=1` replays the timings of `e2e/performance.e2e.ts` on a slow phone; `E2E_TRACE=on` records traces; `E2E_VERBOSE=1` shows the servers' output. The report is in `apps/app/e2e/.output/report`.
