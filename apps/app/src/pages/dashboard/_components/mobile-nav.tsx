@@ -11,7 +11,7 @@ import { Search } from "lucide-react";
 import { useState } from "react";
 import { Link } from "@/components/link";
 import { useScopedI18n } from "@/locales/client";
-import { useOpenCommandMenu } from "./command-menu";
+import { commandMenuIntent, useOpenCommandMenu } from "./command-menu";
 import { SidebarContent } from "./sidebar-content";
 
 /** Under 1024px: the mark, and a button that opens the sidebar as a drawer. */
@@ -59,6 +59,7 @@ export function MobileNav({ isSuperAdmin }: { isSuperAdmin?: boolean }) {
         size="icon"
         className="ml-auto size-11 [&_svg]:size-[22px]"
         aria-label={tc("title")}
+        {...commandMenuIntent}
         onClick={openSearch}
       >
         <Search />

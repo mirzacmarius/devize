@@ -17,7 +17,10 @@ import { Field } from "@/components/field";
 import { SegmentedControl } from "@/components/segmented-control";
 import { useRun } from "@/components/use-run";
 import { useScopedI18n } from "@/locales/client";
-import { ClientSheet } from "../../../clients/_components/client-sheet";
+import {
+  ClientSheet,
+  clientSheetIntent,
+} from "../../../clients/_components/lazy-client-sheet";
 import {
   ClientSelect,
   CountySelect,
@@ -157,6 +160,7 @@ function DetailsForm({
             <Button
               type="button"
               variant="outline"
+              {...clientSheetIntent}
               onClick={() => setAddingClient(true)}
             >
               {tFields("addClient")}
