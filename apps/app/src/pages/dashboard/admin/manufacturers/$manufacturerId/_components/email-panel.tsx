@@ -6,10 +6,10 @@ import { useMutation, useQuery } from "convex/react";
 import { useId, useState } from "react";
 import { useScopedI18n } from "@/locales/client";
 import { gmailComposeUrl, mailtoUrl } from "../../../_components/email-links";
+import { IssueList } from "../../../_components/issue-list";
 import {
   ErrorText,
   Field,
-  IssueList,
   messageTone,
   Panel,
   Pill,
