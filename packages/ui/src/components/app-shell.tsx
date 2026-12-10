@@ -1,7 +1,6 @@
-import { Slot } from "@radix-ui/react-slot";
 import * as React from "react";
-
 import { cn } from "../utils";
+import { Slot } from "../utils/slot";
 
 // The app frame: the sidebar on `shell`, the page on a `panel` inset by 12px.
 // Under 1024px the sidebar leaves the frame, so a tablet's page has the whole

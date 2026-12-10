@@ -5,6 +5,7 @@ import { Button } from "@devize/ui/button";
 import { Icons } from "@devize/ui/icons";
 import { useQuery } from "convex/react";
 import { useScopedI18n } from "@/locales/client";
+import { panelIntent } from "../_components/panels";
 
 /**
  * Says on the Deviz's page that an AI proposal is being written or going
@@ -52,7 +53,12 @@ export function ProposalBanner({
       variant="side"
       actions={
         proposal.status !== "applying" && (
-          <Button variant="ai" size="sm" onClick={onOpen}>
+          <Button
+            variant="ai"
+            size="sm"
+            {...panelIntent("proposal")}
+            onClick={onOpen}
+          >
             {proposal.status === "ready"
               ? t("banner.review")
               : t("banner.open")}

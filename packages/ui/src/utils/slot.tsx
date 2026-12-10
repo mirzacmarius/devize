@@ -5,8 +5,9 @@ type AnyProps = Record<string, unknown>;
 /**
  * Renders its only child with the props given to the Slot merged in, for the
  * `asChild` prop: class names join, styles merge, both event handlers run
- * (the child's first, the Slot's unless the child prevented the default),
- * and both refs are set. The child's other props win.
+ * (the child's first; a handler that cares checks `defaultPrevented`), and
+ * both refs are set. The child's other props win. Same rules as Radix's Slot,
+ * which it replaces.
  */
 function Slot({
   children,
@@ -29,8 +30,7 @@ function mergeSlotProps(slot: AnyProps, child: AnyProps): AnyProps {
     ) {
       merged[key] = (...args: unknown[]) => {
         const result = theirs(...args);
-        const event = args[0] as { defaultPrevented?: boolean } | undefined;
-        if (!event?.defaultPrevented) ours(...args);
+        ours(...args);
         return result;
       };
     } else if (key === "className" && ours) {

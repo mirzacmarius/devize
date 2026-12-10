@@ -1,7 +1,6 @@
-import { Slot } from "@radix-ui/react-slot";
 import * as React from "react";
-
 import { cn } from "../utils";
+import { Slot } from "../utils/slot";
 
 // Where a detail page sits: "Devize / DVZ-0142". Give the nav an aria-label
 // from the app's locale; the last item is the current page.

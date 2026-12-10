@@ -21,13 +21,19 @@ import { toast } from "@devize/ui/sonner";
 import { useMutation, useQuery } from "convex/react";
 import { useState } from "react";
 import { Link } from "@/components/link";
+import { onIntentDialog } from "@/components/on-intent";
 import { useRun } from "@/components/use-run";
 import { estimateCode } from "@/lib/format";
 import { useRouter } from "@/lib/navigation";
 import { useScopedI18n } from "@/locales/client";
 import { useInvoiceActions } from "../_invoices/use-invoice-actions";
-import { SaveTemplateDialog } from "./save-template";
+import { panelIntent } from "./panels";
 import type { Estimate, OpenPanel } from "./types";
+
+// Saving the Deviz as a Șablon loads as it's about to be chosen.
+const SaveTemplateDialog = onIntentDialog(() =>
+  import("./save-template").then((module) => module.SaveTemplateDialog),
+);
 
 type Status = Doc<"estimates">["status"];
 
@@ -149,6 +155,7 @@ export function EstimateActions({
       ) : (
         <Button
           className={primaryClass}
+          {...panelIntent("offer")}
           onClick={() => open({ kind: "offer" })}
           disabled={busy}
         >
@@ -225,15 +232,22 @@ export function EstimateActions({
                   {t("actions.markSent")}
                 </DropdownMenuItem>
               )}
-              <DropdownMenuItem onSelect={() => open({ kind: "details" })}>
+              <DropdownMenuItem
+                {...panelIntent("details")}
+                onSelect={() => open({ kind: "details" })}
+              >
                 {t("actions.details")}
               </DropdownMenuItem>
               <DropdownMenuSeparator />
-              <DropdownMenuItem onSelect={() => open({ kind: "markups" })}>
+              <DropdownMenuItem
+                {...panelIntent("markups")}
+                onSelect={() => open({ kind: "markups" })}
+              >
                 {t("actions.markups")}
               </DropdownMenuItem>
               <DropdownMenuItem
                 disabled={estimate.lineItems.length === 0}
+                {...panelIntent("target")}
                 onSelect={() => open({ kind: "target" })}
               >
                 {tTarget("open")}
@@ -311,6 +325,7 @@ export function EstimateActions({
           </DropdownMenuItem>
           <DropdownMenuItem
             disabled={estimate.lineItems.length === 0}
+            {...SaveTemplateDialog.intent}
             onSelect={() => setSavingTemplate(true)}
           >
             {tTemplates("action")}
@@ -325,7 +340,7 @@ export function EstimateActions({
         </DropdownMenuContent>
       </DropdownMenu>
 
-      <SaveTemplateDialog
+      <SaveTemplateDialog.Component
         estimate={estimate}
         open={savingTemplate}
         onOpenChange={setSavingTemplate}
