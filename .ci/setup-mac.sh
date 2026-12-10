@@ -19,6 +19,7 @@ HEAVY_REPO=https://github.com/mirzacmarius/heavy.git
 HEAVY_REF=e5e04d9b42732438453ca123d5d471003ed12c98
 HEAVY_SRC=${HEAVY_SRC:-$HOME/.local/share/heavy}
 LABEL=heavy.pr-gate
+DASH_LABEL=heavy.dashboard
 
 say() { printf '%s\n' "$*"; }
 fail() {
@@ -208,10 +209,51 @@ EOF
 launchctl bootout "gui/$(id -u)/$LABEL" 2>/dev/null || true
 launchctl bootstrap "gui/$(id -u)" "$plist"
 
+# The dashboard, kept running by launchd too: it pushes jobs, gate checks and
+# logs to the page as they happen, so it needs no terminal and no restart.
+# Running this script again (after a new HEAVY_REF) restarts it on the new code.
+dash_plist=$HOME/Library/LaunchAgents/$DASH_LABEL.plist
+dash_log=$HOME/Library/Logs/heavy-dashboard.log
+cat >"$dash_plist" <<EOF
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+  <key>Label</key>
+  <string>$DASH_LABEL</string>
+  <key>ProgramArguments</key>
+  <array>
+    <string>/usr/bin/python3</string>
+    <string>-B</string>
+    <string>$HEAVY_SRC/dashboard/factory/server.py</string>
+    <string>--host</string>
+    <string>127.0.0.1</string>
+  </array>
+  <key>EnvironmentVariables</key>
+  <dict>
+    <key>PATH</key>
+    <string>$HOME/.local/bin:$brew_bin:/usr/bin:/bin:/usr/sbin:/sbin</string>
+  </dict>
+  <key>RunAtLoad</key>
+  <true/>
+  <key>KeepAlive</key>
+  <true/>
+  <key>ThrottleInterval</key>
+  <integer>30</integer>
+  <key>StandardOutPath</key>
+  <string>$dash_log</string>
+  <key>StandardErrorPath</key>
+  <string>$dash_log</string>
+</dict>
+</plist>
+EOF
+launchctl bootout "gui/$(id -u)/$DASH_LABEL" 2>/dev/null || true
+launchctl bootstrap "gui/$(id -u)" "$dash_plist"
+
 say ""
 say "The gate runs: open PRs into main get the ci-cd/gate status within a few minutes."
 say "Log: $log"
-say "Dashboard: python3 $HEAVY_SRC/dashboard/factory/server.py, then http://127.0.0.1:43002/"
+say "Dashboard: http://127.0.0.1:43002/ (Gate: /gate, logs: /logs), always on. Its log: $dash_log"
 if pmset -g 2>/dev/null | grep -Eq '^ +sleep +[1-9]'; then
   say "This Mac sleeps when idle, and PRs wait while it sleeps: turn on Prevent automatic sleeping (System Settings > Energy)."
 fi
