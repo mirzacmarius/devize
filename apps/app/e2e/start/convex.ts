@@ -6,6 +6,35 @@ import { bunx, run, start, waitFor } from "./processes";
 const repo = path.resolve(import.meta.dirname, "../../../..");
 const functions = path.join(repo, "packages/backend/convex");
 
+/**
+ * The Convex CLI's environment: no Convex account, a local backend, as an
+ * agent runs one, and nothing that names another deployment.
+ */
+function cliEnv(): NodeJS.ProcessEnv {
+  const env: NodeJS.ProcessEnv = {
+    ...process.env,
+    CONVEX_AGENT_MODE: "anonymous",
+  };
+  for (const name of [
+    "CONVEX_DEPLOYMENT",
+    "CONVEX_DEPLOY_KEY",
+    "CONVEX_SELF_HOSTED_URL",
+    "CONVEX_SELF_HOSTED_ADMIN_KEY",
+    "CONVEX_URL",
+  ]) {
+    delete env[name];
+  }
+  return env;
+}
+
+/** Sets one environment variable on the tests' backend, once it runs. */
+export async function setVariable(output: string, name: string, value: string) {
+  await run([...bunx, "convex", "env", "set", name, value], {
+    cwd: path.join(output, "backend"),
+    env: cliEnv(),
+  });
+}
+
 export type Backend = {
   /** The address the app and the tests talk to, like http://127.0.0.1:3210. */
   url: string;
@@ -55,21 +84,9 @@ export async function startConvex(options: {
     )}\n`,
   );
 
-  const env: NodeJS.ProcessEnv = {
-    ...process.env,
-    // No Convex account: a local backend, as an agent runs one.
-    CONVEX_AGENT_MODE: "anonymous",
-    // Set and empty, so no .env file can name another deployment.
-    CONVEX_DEPLOYMENT: "",
-  };
-  for (const name of [
-    "CONVEX_DEPLOY_KEY",
-    "CONVEX_SELF_HOSTED_URL",
-    "CONVEX_SELF_HOSTED_ADMIN_KEY",
-    "CONVEX_URL",
-  ]) {
-    delete env[name];
-  }
+  const env = cliEnv();
+  // Set and empty, so no .env file can name another deployment.
+  env.CONVEX_DEPLOYMENT = "";
 
   let ready = false;
   const convex = start(
@@ -122,10 +139,9 @@ export async function startConvex(options: {
     ].join("\n"),
   );
   // The deployment `convex dev` wrote to the project's .env.local.
-  const { CONVEX_DEPLOYMENT: _, ...settings } = env;
   await run([...bunx, "convex", "env", "set", "--from-file", variables], {
     cwd: project,
-    env: settings,
+    env: cliEnv(),
   });
 
   const config = JSON.parse(
