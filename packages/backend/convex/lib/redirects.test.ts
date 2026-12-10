@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, test } from "bun:test";
-import { signInRedirect } from "./redirects";
+import { appOrigin, signInRedirect } from "./redirects";
 
 const APP = "https://devize-app.orvibo.workers.dev";
 
@@ -63,5 +63,26 @@ describe("signInRedirect", () => {
   test("names the missing variable instead of sending anyone anywhere", () => {
     delete process.env.SITE_URL;
     expect(() => signInRedirect("/")).toThrow(/SITE_URL/);
+  });
+});
+
+describe("appOrigin", () => {
+  test("is the origin of an address on SITE_URL or a listed origin", () => {
+    expect(appOrigin("https://devize-orvibo.vercel.app/settings/billing")).toBe(
+      "https://devize-orvibo.vercel.app",
+    );
+    expect(appOrigin(`${APP}/settings/billing`)).toBeNull();
+    process.env.AUTH_REDIRECT_ORIGINS = `${APP}/`;
+    expect(appOrigin(`${APP}/settings/billing`)).toBe(APP);
+  });
+
+  test("is null for any other site, or no address at all", () => {
+    process.env.AUTH_REDIRECT_ORIGINS = APP;
+    expect(appOrigin(`${APP}.evil.example/settings/billing`)).toBeNull();
+    expect(
+      appOrigin("https://devize-orvibo.vercel.app@evil.example/"),
+    ).toBeNull();
+    expect(appOrigin("http://devize-orvibo.vercel.app/")).toBeNull();
+    expect(appOrigin("/settings/billing")).toBeNull();
   });
 });

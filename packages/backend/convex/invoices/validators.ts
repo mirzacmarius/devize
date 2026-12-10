@@ -1,4 +1,5 @@
 import { v } from "convex/values";
+import { efacturaEnvironment } from "../efactura/validators";
 
 // What an invoice is for: the advance a client pays on accepting an Ofertă,
 // a Situație de lucrări, the rest of the Deviz once the works are done, or
@@ -120,6 +121,9 @@ export const efacturaStatus = v.union(
 
 export const efacturaState = v.object({
   status: efacturaStatus,
+  // Where the latest sending went (efactura/): only "prod" counts as sent to
+  // ANAF; none for an invoice never sent from Devize.
+  environment: v.optional(efacturaEnvironment),
   // ANAF's index_incarcare from the upload, and id_descarcare once accepted.
   uploadIndex: v.optional(v.string()),
   downloadId: v.optional(v.string()),

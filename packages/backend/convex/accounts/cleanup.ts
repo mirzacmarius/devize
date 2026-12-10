@@ -4,6 +4,7 @@ import type { Id } from "../_generated/dataModel";
 import type { MutationCtx } from "../_generated/server";
 import { internalMutation } from "../_generated/server";
 import { deleteFirmNormRequests } from "../catalog/aiNorms";
+import { deleteFirmEfactura } from "../efactura/send";
 import { deleteFirmInvoices } from "../invoices/invoices";
 import { deleteFirmInvoiceSettings } from "../invoices/settings";
 import { deletePackagingRows } from "../materials/packagings";
@@ -252,6 +253,11 @@ async function deleteSome(
   const packagings = await deletePackagingRows(ctx, organizationId, limit);
   if (packagings > 0) {
     return packagings;
+  }
+  // ANAF's answers go before the invoices they answer.
+  const efactura = await deleteFirmEfactura(ctx, organizationId, limit);
+  if (efactura > 0) {
+    return efactura;
   }
   const invoices = await deleteFirmInvoices(ctx, organizationId, limit);
   if (invoices > 0) {

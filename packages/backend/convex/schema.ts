@@ -4,6 +4,7 @@ import { v } from "convex/values";
 import { accountTables } from "./accounts/tables";
 import { aiTables } from "./ai/tables";
 import { catalogTables } from "./catalog/tables";
+import { efacturaTables } from "./efactura/tables";
 import { estimateTables } from "./estimates/tables";
 import { exchangeTables } from "./exchange/tables";
 import { invoiceTables } from "./invoices/tables";
@@ -62,6 +63,7 @@ export default defineSchema({
   ...takeoffTables,
   ...progressTables,
   ...invoiceTables,
+  ...efacturaTables,
   ...templateTables,
   ...exchangeTables,
 });
