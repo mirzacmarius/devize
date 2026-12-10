@@ -20,6 +20,12 @@ export function freePort(): Promise<number> {
   });
 }
 
+/**
+ * `bunx`, as the Bun running these scripts: a Bun installed without its
+ * `bunx` link, as heavy's runner on the Mac was, still runs it.
+ */
+export const bunx = [process.execPath, "x"];
+
 const running = new Set<ChildProcess>();
 
 /**
