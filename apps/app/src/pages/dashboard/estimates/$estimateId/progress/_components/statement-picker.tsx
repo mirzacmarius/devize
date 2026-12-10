@@ -11,7 +11,7 @@ import {
 import { useState } from "react";
 import { formatCalendarDate } from "@/lib/format";
 import { useCurrentLocale, useScopedI18n } from "@/locales/client";
-import { StatementDialog } from "./statement-dialog";
+import { StatementDialog } from "./lazy-dialogs";
 import type { ListedStatement, Overview } from "./types";
 
 /** The open Situație's title, and the way to the others once there are more. */
@@ -76,10 +76,14 @@ export function NewStatementButton({
   const [creating, setCreating] = useState(false);
   return (
     <>
-      <Button type="button" onClick={() => setCreating(true)}>
+      <Button
+        type="button"
+        {...StatementDialog.intent}
+        onClick={() => setCreating(true)}
+      >
         {t("new")}
       </Button>
-      <StatementDialog
+      <StatementDialog.Component
         estimateId={overview.estimate._id}
         open={creating}
         defaultPeriodStart={overview.nextPeriodStart}

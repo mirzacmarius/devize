@@ -31,6 +31,7 @@ import { ConfirmDialog } from "@/components/confirm-dialog";
 import type { DocumentsFormat } from "@/components/documents/use-download-documents";
 import { InlineNumber } from "@/components/inline-number";
 import { Nil } from "@/components/nil";
+import { OnceShown } from "@/components/on-intent";
 import { useRun } from "@/components/use-run";
 import {
   formatCalendarDate,
@@ -41,9 +42,11 @@ import {
   formatUnit,
 } from "@/lib/format";
 import { useCurrentLocale, useScopedI18n } from "@/locales/client";
-import { ApproveDialog } from "./approve-dialog";
-import { AttachmentDialog } from "./attachment-dialog";
-import { StatementDialog } from "./statement-dialog";
+import {
+  ApproveDialog,
+  AttachmentDialog,
+  StatementDialog,
+} from "./lazy-dialogs";
 import { StatementInvoice } from "./statement-invoice";
 import { statementTone } from "./statement-status";
 import type { Statement, StatementRow, Works } from "./types";
@@ -227,6 +230,7 @@ export function StatementCard({
                 type="button"
                 size="sm"
                 disabled={busy}
+                {...ApproveDialog.intent}
                 onClick={() => setDialog("approve")}
               >
                 {t("approve")}
@@ -250,13 +254,19 @@ export function StatementCard({
               </DropdownMenuTrigger>
               <DropdownMenuContent align="end" className="min-w-56">
                 {statement.status === "draft" && statement.latest && (
-                  <DropdownMenuItem onSelect={() => setDialog("approve")}>
+                  <DropdownMenuItem
+                    {...ApproveDialog.intent}
+                    onSelect={() => setDialog("approve")}
+                  >
                     {t("approve")}
                   </DropdownMenuItem>
                 )}
                 {editable && (
                   <>
-                    <DropdownMenuItem onSelect={() => setDialog("edit")}>
+                    <DropdownMenuItem
+                      {...StatementDialog.intent}
+                      onSelect={() => setDialog("edit")}
+                    >
                       {t("edit")}
                     </DropdownMenuItem>
                     <DropdownMenuItem onSelect={complete}>
@@ -336,18 +346,20 @@ export function StatementCard({
           </div>
         </div>
       </CardContent>
-      <AttachmentDialog
-        row={attachmentRow}
-        editable={editable}
-        onClose={() => setAttachmentRow(null)}
-      />
-      <StatementDialog
+      <OnceShown when={attachmentRow !== null}>
+        <AttachmentDialog.Component
+          row={attachmentRow}
+          editable={editable}
+          onClose={() => setAttachmentRow(null)}
+        />
+      </OnceShown>
+      <StatementDialog.Component
         estimateId={works._id}
         statement={statement}
         open={dialog === "edit"}
         onClose={() => setDialog(null)}
       />
-      <ApproveDialog
+      <ApproveDialog.Component
         statement={statement}
         open={dialog === "approve"}
         onClose={() => setDialog(null)}
@@ -521,6 +533,7 @@ function RowsTable({
                             })
                           : t("attachment")
                       }
+                      {...AttachmentDialog.intent}
                       onClick={() => onAttachment(row)}
                     >
                       <Paperclip aria-hidden />

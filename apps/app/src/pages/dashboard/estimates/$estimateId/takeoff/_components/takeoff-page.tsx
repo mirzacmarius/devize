@@ -16,16 +16,26 @@ import {
   useDownloadDocuments,
 } from "@/components/documents/use-download-documents";
 import { Link } from "@/components/link";
+import { OnceShown, onIntent, useIdlePreload } from "@/components/on-intent";
 import { useRouteParam } from "@/components/use-route-param";
 import { estimateCode } from "@/lib/format";
 import { useScopedI18n } from "@/locales/client";
 import { ItemsCard } from "./items-card";
-import { RoomDialog } from "./room-dialog";
 import { RoomsCard } from "./rooms-card";
-import { RoomsTakeoffDialog } from "./rooms-takeoff-dialog";
 import { SummaryCard } from "./summary-card";
-import { TakeoffDialog } from "./takeoff-dialog";
 import type { Room, Target } from "./types";
+
+// The dialogs load once the page is idle, or when one opens first (byte
+// budgets, ADR 0063).
+const RoomDialog = onIntent(() =>
+  import("./room-dialog").then((module) => module.RoomDialog),
+);
+const TakeoffDialog = onIntent(() =>
+  import("./takeoff-dialog").then((module) => module.TakeoffDialog),
+);
+const RoomsTakeoffDialog = onIntent(() =>
+  import("./rooms-takeoff-dialog").then((module) => module.RoomsTakeoffDialog),
+);
 
 type Panel =
   | { kind: "room"; room: Room | "new" }
@@ -39,6 +49,11 @@ type Panel =
  */
 export function TakeoffPage() {
   const estimateId = useRouteParam("estimateId") as Id<"estimates">;
+  useIdlePreload(
+    RoomDialog.preload,
+    TakeoffDialog.preload,
+    RoomsTakeoffDialog.preload,
+  );
   const t = useScopedI18n("takeoff");
   const tEstimate = useScopedI18n("estimate");
   const tc = useScopedI18n("common");
@@ -100,20 +115,26 @@ export function TakeoffPage() {
           onFromRooms={(target) => setPanel({ kind: "fromRooms", target })}
         />
       </div>
-      <RoomDialog
-        estimateId={estimateId}
-        room={panel?.kind === "room" ? panel.room : null}
-        onClose={close}
-      />
-      <TakeoffDialog
-        target={panel?.kind === "rows" ? panel.target : null}
-        onClose={close}
-      />
-      <RoomsTakeoffDialog
-        target={panel?.kind === "fromRooms" ? panel.target : null}
-        rooms={data.rooms}
-        onClose={close}
-      />
+      <OnceShown when={panel?.kind === "room"}>
+        <RoomDialog.Component
+          estimateId={estimateId}
+          room={panel?.kind === "room" ? panel.room : null}
+          onClose={close}
+        />
+      </OnceShown>
+      <OnceShown when={panel?.kind === "rows"}>
+        <TakeoffDialog.Component
+          target={panel?.kind === "rows" ? panel.target : null}
+          onClose={close}
+        />
+      </OnceShown>
+      <OnceShown when={panel?.kind === "fromRooms"}>
+        <RoomsTakeoffDialog.Component
+          target={panel?.kind === "fromRooms" ? panel.target : null}
+          rooms={data.rooms}
+          onClose={close}
+        />
+      </OnceShown>
     </>
   );
 }
