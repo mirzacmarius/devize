@@ -13,5 +13,9 @@
   },
   "workers_dev": true,
   // Each branch gets its own preview address on workers.dev.
-  "preview_urls": true
+  "preview_urls": true,
+  // Workers Builds makes those previews with `wrangler preview`, which stops
+  // without this block. The site has no bindings or variables to swap for a
+  // preview, so it stays empty.
+  "previews": {}
 }
