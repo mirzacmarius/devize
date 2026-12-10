@@ -42,6 +42,7 @@ import {
 import { useCurrentLocale, useScopedI18n } from "@/locales/client";
 import { groupLines, type NumberedItem, type SectionGroup } from "./groups";
 import { LockedNote } from "./locked-note";
+import { panelIntent } from "./panels";
 import { ResourceTable } from "./resource-table";
 import { orderedSections } from "./section-select";
 import type { Estimate, LineItem, OpenPanel, Section, Updates } from "./types";
@@ -214,6 +215,7 @@ export function LineItemsCard({
                   variant="outline"
                   size="sm"
                   className="text-ai hover:text-ai"
+                  {...panelIntent("proposal")}
                   onClick={() => open({ kind: "proposal" })}
                 >
                   <Icons.AI aria-hidden />
@@ -223,6 +225,7 @@ export function LineItemsCard({
                   variant="outline"
                   size="sm"
                   className="rounded-r-none"
+                  {...panelIntent("addNorm")}
                   onClick={() => open({ kind: "addNorm" })}
                 >
                   <Plus aria-hidden />
@@ -250,13 +253,17 @@ export function LineItemsCard({
               <DropdownMenuContent align="end">
                 {!isEmpty && (
                   <>
-                    <DropdownMenuItem onSelect={() => open({ kind: "custom" })}>
+                    <DropdownMenuItem
+                      {...panelIntent("custom")}
+                      onSelect={() => open({ kind: "custom" })}
+                    >
                       {t("items.addCustom")}
                     </DropdownMenuItem>
                     <DropdownMenuSeparator />
                   </>
                 )}
                 <DropdownMenuItem
+                  {...panelIntent("newSection")}
                   onSelect={() =>
                     open({ kind: "newSection", sectionKind: "chapter" })
                   }
@@ -264,6 +271,7 @@ export function LineItemsCard({
                   {t("sections.newChapter")}
                 </DropdownMenuItem>
                 <DropdownMenuItem
+                  {...panelIntent("newSection")}
                   onSelect={() =>
                     open({ kind: "newSection", sectionKind: "object" })
                   }
@@ -295,6 +303,7 @@ export function LineItemsCard({
                 <div className="flex flex-wrap justify-center gap-2">
                   <Button
                     variant="ai"
+                    {...panelIntent("proposal")}
                     onClick={() => open({ kind: "proposal" })}
                   >
                     <Icons.AI aria-hidden />
@@ -302,12 +311,16 @@ export function LineItemsCard({
                       ? tProposal("emptyTenderAction")
                       : tProposal("emptyAction")}
                   </Button>
-                  <Button onClick={() => open({ kind: "addNorm" })}>
+                  <Button
+                    {...panelIntent("addNorm")}
+                    onClick={() => open({ kind: "addNorm" })}
+                  >
                     <Plus aria-hidden />
                     {t("items.addNorm")}
                   </Button>
                   <Button
                     variant="outline"
+                    {...panelIntent("custom")}
                     onClick={() => open({ kind: "custom" })}
                   >
                     {t("items.addCustom")}
@@ -454,17 +467,20 @@ function SectionMenu({
       </DropdownMenuTrigger>
       <DropdownMenuContent align="end" className="min-w-52">
         <DropdownMenuItem
+          {...panelIntent("addNorm")}
           onSelect={() => open({ kind: "addNorm", sectionId: section._id })}
         >
           {t("sections.addNormHere")}
         </DropdownMenuItem>
         <DropdownMenuItem
+          {...panelIntent("custom")}
           onSelect={() => open({ kind: "custom", sectionId: section._id })}
         >
           {t("sections.addCustomHere")}
         </DropdownMenuItem>
         {section.kind === "object" && (
           <DropdownMenuItem
+            {...panelIntent("newSection")}
             onSelect={() =>
               open({
                 kind: "newSection",
@@ -477,7 +493,10 @@ function SectionMenu({
           </DropdownMenuItem>
         )}
         <DropdownMenuSeparator />
-        <DropdownMenuItem onSelect={() => open({ kind: "section", section })}>
+        <DropdownMenuItem
+          {...panelIntent("section")}
+          onSelect={() => open({ kind: "section", section })}
+        >
           {t("sections.rename")}
         </DropdownMenuItem>
         {place > 0 && (
@@ -918,7 +937,10 @@ function ItemMenu({
             {t("items.upgradeNorm")}
           </DropdownMenuItem>
         )}
-        <DropdownMenuItem onSelect={() => open({ kind: "item", item })}>
+        <DropdownMenuItem
+          {...panelIntent("item")}
+          onSelect={() => open({ kind: "item", item })}
+        >
           {t("items.edit")}
         </DropdownMenuItem>
         {position > 0 && (
