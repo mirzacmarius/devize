@@ -8,7 +8,8 @@
 # PRs. It needs Homebrew, the command line tools and Remote Login (System
 # Settings > General > Sharing). Running it again is safe, and needed after
 # package.json's packageManager moves to another Bun: heavy runs only the exact
-# Bun that the repository names.
+# Bun that the repository names. It puts that Bun on heavy's other machines too
+# (`heavy host add`), so have them switched on.
 set -eu
 
 # The heavy version these checks were tried with. Heavy is v0: move this on
@@ -106,27 +107,58 @@ ln -sfn "$HEAVY_SRC/router/heavy.py" "$HOME/.local/bin/heavy"
 ln -sfn "$HEAVY_SRC/router/cleanup.py" "$HOME/.local/share/compute-router/cleanup.py"
 heavy host add
 
-# The exact Bun of package.json, where heavy's runner looks for it.
+# The exact Bun of package.json, where heavy's runner looks for it: on this Mac
+# and, over SSH, on each other machine that heavy has.
 bun_version=$(sed -n 's/.*"packageManager": *"bun@\([0-9][0-9.]*\)".*/\1/p' package.json)
 [ -n "$bun_version" ] || fail "package.json names no Bun version in packageManager"
-bun_dir=$HOME/compute-router.noindex/bun/v$bun_version
-if [ ! -x "$bun_dir/bin/bun" ]; then
-  case $(uname -m) in
-  arm64) asset=bun-darwin-aarch64 ;;
-  *) asset=bun-darwin-x64 ;;
+bun_installer() {
+  cat <<'EOF'
+set -eu
+bun=$HOME/compute-router.noindex/bun/v$1/bin/bun
+if [ ! -x "$bun" ]; then
+  case $(uname -sm) in
+  "Darwin arm64") asset=bun-darwin-aarch64 ;;
+  "Darwin x86_64") asset=bun-darwin-x64 ;;
+  *)
+    echo "setup-mac: this script has no Bun for $(uname -sm)" >&2
+    exit 1
+    ;;
   esac
-  release=https://github.com/oven-sh/bun/releases/download/bun-v$bun_version
+  release=https://github.com/oven-sh/bun/releases/download/bun-v$1
   tmp=$(mktemp -d)
+  trap 'rm -rf "$tmp"' EXIT
   curl -fsSL -o "$tmp/$asset.zip" "$release/$asset.zip"
   curl -fsSL -o "$tmp/SHASUMS256.txt" "$release/SHASUMS256.txt"
-  (cd "$tmp" && grep " $asset.zip\$" SHASUMS256.txt | shasum -a 256 -c - >/dev/null) ||
-    fail "Bun $bun_version: the download does not match its checksum"
+  (cd "$tmp" && grep " $asset.zip\$" SHASUMS256.txt | shasum -a 256 -c - >/dev/null) || {
+    echo "setup-mac: Bun $1: the download does not match its checksum" >&2
+    exit 1
+  }
   unzip -q "$tmp/$asset.zip" -d "$tmp"
-  mkdir -p "$bun_dir/bin"
-  install -m 0755 "$tmp/$asset/bun" "$bun_dir/bin/bun"
-  rm -rf "$tmp"
+  mkdir -p "$(dirname "$bun")"
+  install -m 0755 "$tmp/$asset/bun" "$bun"
 fi
-say "Bun for heavy: $("$bun_dir/bin/bun" --version)"
+"$bun" --version
+EOF
+}
+installed=$(bun_installer | sh -s -- "$bun_version")
+say "Bun for heavy: $installed"
+others=$(/usr/bin/python3 -c '
+import json, os
+with open(os.path.expanduser("~/.config/compute/system.json")) as file:
+    hosts = json.load(file)["hosts"]
+for name, host in hosts.items():
+    address = host.get("ssh", name)
+    if address != "localhost" and host.get("enabled", True):
+        print(address)
+')
+without_bun=
+for host in $others; do
+  if installed=$(bun_installer | ssh -o BatchMode=yes -o ConnectTimeout=10 "$host" sh -s -- "$bun_version"); then
+    say "Bun for heavy on $host: $installed"
+  else
+    without_bun="$without_bun $host"
+  fi
+done
 
 # Enroll the repository: its ID, main, and the logins whose PRs the gate runs.
 heavy project add
@@ -180,4 +212,7 @@ say "Log: $log"
 say "Dashboard: python3 $HEAVY_SRC/dashboard/factory/server.py, then http://127.0.0.1:43002/"
 if pmset -g 2>/dev/null | grep -Eq '^ +sleep +[1-9]'; then
   say "This Mac sleeps when idle, and PRs wait while it sleeps: turn on Prevent automatic sleeping (System Settings > Energy)."
+fi
+if [ -n "$without_bun" ]; then
+  fail "Bun $bun_version is not on$without_bun (the reason is above). Run this again with that machine on: until then, checks that heavy sends there fail"
 fi
