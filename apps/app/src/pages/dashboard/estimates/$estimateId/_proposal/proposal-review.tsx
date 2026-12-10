@@ -39,7 +39,7 @@ import type {
   TenderIssue,
 } from "./types";
 
-// Radix Select keeps "" for "nothing chosen", so the AI's recipe needs a value.
+// The Select keeps "" for "nothing chosen", so the AI's recipe needs a value.
 const OWN_RECIPE = "own";
 
 /** The items in the order the AI wrote them, by chapter. */

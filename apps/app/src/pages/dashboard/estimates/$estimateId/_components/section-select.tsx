@@ -10,7 +10,7 @@ import {
 import { useScopedI18n } from "@/locales/client";
 import type { Section } from "./types";
 
-// Radix Select keeps "" for "nothing chosen", so "no section" needs a value.
+// The Select keeps "" for "nothing chosen", so "no section" needs a value.
 const NONE = "none";
 
 /** Sections in the order they print, each chapter right after its object. */
