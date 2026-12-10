@@ -28,7 +28,7 @@ yarn-error.log*
 .env.*
 !.env.example
 
-# vercel (the old host, until the move to Cloudflare is checked)
+# vercel (the old host, paused): a .vercel folder can hold pulled secrets
 .vercel
 
 # local Cloudflare state (wrangler dev) and TanStack Start's build scratch

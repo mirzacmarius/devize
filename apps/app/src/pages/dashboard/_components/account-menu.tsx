@@ -11,6 +11,7 @@ import {
 } from "@devize/ui/dropdown-menu";
 import { Icons } from "@devize/ui/icons";
 import { initials } from "@/lib/initials";
+import { useRouter } from "@/lib/navigation";
 import { useScopedI18n } from "@/locales/client";
 import { LanguageMenu } from "./language-menu";
 import { ThemeMenu } from "./theme-menu";
@@ -27,6 +28,13 @@ export function AccountMenu({
 }) {
   const t = useScopedI18n("navigation");
   const { signOut } = useAuthActions();
+  const router = useRouter();
+  // Straight to the sign-in page, not back to this page once signed in
+  // again: whoever signs in next may be someone else.
+  const leave = async () => {
+    await signOut();
+    router.replace("/login");
+  };
   return (
     <div className="grid grid-cols-[28px_minmax(0,1fr)_auto] items-center gap-2.5 pl-2 pt-2">
       <Avatar className="size-7">
@@ -59,7 +67,7 @@ export function AccountMenu({
           <ThemeMenu />
           <LanguageMenu />
           <DropdownMenuSeparator />
-          <DropdownMenuItem onSelect={() => signOut()}>
+          <DropdownMenuItem onSelect={() => void leave()}>
             <Icons.SignOut aria-hidden />
             {t("signOut")}
           </DropdownMenuItem>
