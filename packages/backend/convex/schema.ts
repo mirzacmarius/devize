@@ -12,6 +12,7 @@ import { manufacturerTables } from "./manufacturers/tables";
 import { materialTables } from "./materials/tables";
 import { offerTables } from "./offers/tables";
 import { priceTables } from "./prices/tables";
+import { producerAgentTables } from "./producerAgent/tables";
 import { producerTables } from "./producers/tables";
 import { progressTables } from "./progress/tables";
 import { proposalTables } from "./proposals/tables";
@@ -57,6 +58,7 @@ export default defineSchema({
   ...aiTables,
   ...manufacturerTables,
   ...producerTables,
+  ...producerAgentTables,
   ...proposalTables,
   ...materialTables,
   ...systemTables,

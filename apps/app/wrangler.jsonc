@@ -1,8 +1,10 @@
-// The app on Cloudflare (ADR 0056). Cloudflare serves the built files and
-// answers a browser opening any page's address with index.html; the Worker
-// runs only for other requests that match no file (worker/index.ts). Workers
-// Builds runs `convex deploy` with `bun run build`, then deploys this from
-// apps/app.
+// The website and the app on Cloudflare, at one address (ADR 0056, ADR 0057).
+// Cloudflare serves the built files: the website's pages, the app's scripts.
+// The Worker (worker/index.ts) runs for "/", where it picks the website or
+// the app, and for every request that matches no file, such as an app page's
+// address. Workers Builds runs `convex deploy` with the build of the app and
+// the website (`bun run build --filter=@devize/app` from the root), then
+// deploys this from apps/app.
 {
   "name": "devize-app",
   "main": "./worker/index.ts",
@@ -10,11 +12,16 @@
   "assets": {
     "directory": "./dist",
     "binding": "ASSETS",
-    // A page's address that is no file gets index.html, and the router
-    // shows the page. No run_worker_first: listing paths there would turn
-    // off telling navigations from other requests, and a missing script
-    // would get index.html too, cached for a year.
-    "not_found_handling": "single-page-application"
+    // constructori.html answers /constructori; /constructori/ redirects there.
+    "html_handling": "auto-trailing-slash",
+    // Nothing answers in Cloudflare's place: an address that is no file
+    // reaches the Worker, which gives a page's address the app and a missing
+    // script a 404 that no cache keeps. (The single-page-application mode
+    // can't be used: with run_worker_first it would answer a missing script
+    // with a page, which a browser keeps for a year under the script's name.)
+    "not_found_handling": "none",
+    // "/" alone: the website or the app, depending on the browser's session.
+    "run_worker_first": ["/"]
   },
   "workers_dev": true,
   // Each branch gets its own preview address on workers.dev, with its own

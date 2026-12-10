@@ -2620,6 +2620,8 @@ export default {
       offer_question: "Question on an offer",
       omission_check: "Omissions check",
       norm_draft: "Norm from a description",
+      producer_discovery: "Producer discovery",
+      producer_sample_norm: "Sample norm for the dossier",
     },
     confidenceLevel: {
       high: "High",
@@ -3698,7 +3700,7 @@ export default {
     },
     cookies: {
       title: "Cookies",
-      body: "We use only the cookies the app can't work without: those that keep you signed in, short-lived ones that check a Google sign-in and the one that remembers your language. Also in your browser, the app keeps your session, your light or dark theme and, for an estimate's forms, your last choices, including the names of the beneficiary, the designer and whoever signs the offer, so you don't type them again; these stay on your device. On the sign-in page, an anti-bot check (Cloudflare Turnstile or, on Vercel, Vercel BotID) reads some technical details of the browser, and may keep a technical cookie, to tell people from automated programs. We use no analytics or advertising cookies.",
+      body: "We use only the cookies the app can't work without: one that only says you are signed in in this browser, so the main address opens the app instead of the website, short-lived ones that check a Google sign-in and the one that remembers your language. Also in your browser, the app keeps your session, your light or dark theme and, for an estimate's forms, your last choices, including the names of the beneficiary, the designer and whoever signs the offer, so you don't type them again; these stay on your device. On the sign-in page, an anti-bot check (Cloudflare Turnstile or, on Vercel, Vercel BotID) reads some technical details of the browser, and may keep a technical cookie, to tell people from automated programs. We use no analytics or advertising cookies.",
     },
     rights: {
       title: "Your rights",

@@ -10,6 +10,7 @@ import { ThemeProvider } from "@/components/theme-provider";
 import { setAuthState } from "@/lib/auth-state";
 import { replaceAddress } from "@/lib/navigation";
 import { startErrorReports } from "@/lib/report-error";
+import { setSessionHint } from "@/lib/session-hint";
 import { LocaleProvider, storedLocale } from "@/locales/client";
 import { createAppRouter } from "./router";
 
@@ -17,8 +18,9 @@ const convex = new ConvexReactClient(import.meta.env.VITE_CONVEX_URL);
 const router = createAppRouter(convex);
 
 /**
- * Copies Convex Auth's state to the route guards (lib/auth-state.ts), and
- * runs them again when someone signs in or out in this tab or another.
+ * Copies Convex Auth's state to the route guards (lib/auth-state.ts) and to
+ * the cookie that opens the app at "/" (lib/session-hint.ts), and runs the
+ * guards again when someone signs in or out in this tab or another.
  */
 function AuthBridge() {
   const { isLoading, isAuthenticated } = useConvexAuth();
@@ -26,6 +28,7 @@ function AuthBridge() {
   useEffect(() => {
     setAuthState({ isLoading, isAuthenticated });
     if (isLoading) return;
+    setSessionHint(isAuthenticated);
     if (known.current !== undefined && known.current !== isAuthenticated) {
       void router.invalidate();
     }

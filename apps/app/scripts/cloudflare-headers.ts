@@ -17,6 +17,7 @@ const namedFiles = [
 /**
  * Writes Cloudflare's _headers file next to the built app, and keeps Vite's
  * manifest (read by scripts/budgets.ts) out of what Cloudflare serves.
+ * scripts/with-site.ts adds the website's rules after the build.
  *
  * Every file under /assets has a content hash in its name, so it may stay in
  * a browser's cache for a year. Cloudflare applies these rules only to files
@@ -30,11 +31,16 @@ export function cloudflareHeaders(): Plugin {
     writeBundle(options) {
       if (this.environment.name !== "client" || !options.dir) return;
       const rules = [
-        ["/*", ...securityHeaders.map(([name, value]) => `${name}: ${value}`)],
+        [
+          "/*",
+          // Not the app's noindex: the website's pages, served from the same
+          // files, say themselves whether search engines may index them. The
+          // app's own page has a robots tag, and the Worker adds the header.
+          ...securityHeaders
+            .filter(([name]) => name !== "X-Robots-Tag")
+            .map(([name, value]) => `${name}: ${value}`),
+        ],
         ["/assets/*", "Cache-Control: public, max-age=31536000, immutable"],
-        // An Ofertă's link: its token is the only key, so no other site
-        // learns it from a Referer.
-        ["/o/*", "Referrer-Policy: no-referrer"],
         ...namedFiles.map((path) => [
           path,
           "Cache-Control: public, max-age=86400, stale-while-revalidate=604800",

@@ -55,6 +55,22 @@ crons.cron(
   {},
 );
 
+// The Agentul de producători: every Producător's priority before the working
+// day, then each hour, while a super admin has it on, a discovery, research
+// and dossiers within its allowances and budget (docs/adr/0058).
+crons.cron(
+  "rank producers for the agent",
+  "40 3 * * *",
+  internal.producerAgent.priority.sweep,
+  {},
+);
+crons.cron(
+  "run the producer agent",
+  "20 * * * *",
+  internal.producerAgent.loop.tick,
+  {},
+);
+
 // Deletes claim links a month after they expire (docs/adr/0047).
 crons.cron(
   "delete expired claim links",

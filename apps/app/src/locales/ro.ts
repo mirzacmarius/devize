@@ -2620,6 +2620,8 @@ export default {
       offer_question: "Întrebare la o ofertă",
       omission_check: "Detector de omisiuni",
       norm_draft: "Normă din descriere",
+      producer_discovery: "Descoperire producători",
+      producer_sample_norm: "Normă-exemplu pentru dosar",
     },
     confidence: {
       high: "Încredere mare",
@@ -3697,7 +3699,7 @@ export default {
     },
     cookies: {
       title: "Cookie-uri",
-      body: "Folosim doar cookie-urile fără de care aplicația nu merge: cele care vă țin conectat, cele de câteva minute care verifică intrarea cu Google și cel care ține minte limba aleasă. Tot în browser, aplicația mai păstrează sesiunea, tema luminoasă sau întunecată și, pentru formularele unui deviz, ultimele alegeri, inclusiv numele beneficiarului, al proiectantului și al celui care semnează oferta, ca să nu le scrieți din nou; acestea rămân pe dispozitivul dumneavoastră. Pe pagina de intrare rulează o verificare anti-robot (Cloudflare Turnstile sau, pe Vercel, Vercel BotID), care citește câteva date tehnice ale browserului și poate păstra un cookie tehnic, ca să deosebească oamenii de programele automate. Nu folosim cookie-uri de analiză sau de reclamă.",
+      body: "Folosim doar cookie-urile fără de care aplicația nu merge: unul care spune doar că în acest browser sunteți conectat, ca adresa principală să deschidă aplicația în locul prezentării, cele de câteva minute care verifică intrarea cu Google și cel care ține minte limba aleasă. Tot în browser, aplicația mai păstrează sesiunea, tema luminoasă sau întunecată și, pentru formularele unui deviz, ultimele alegeri, inclusiv numele beneficiarului, al proiectantului și al celui care semnează oferta, ca să nu le scrieți din nou; acestea rămân pe dispozitivul dumneavoastră. Pe pagina de intrare rulează o verificare anti-robot (Cloudflare Turnstile sau, pe Vercel, Vercel BotID), care citește câteva date tehnice ale browserului și poate păstra un cookie tehnic, ca să deosebească oamenii de programele automate. Nu folosim cookie-uri de analiză sau de reclamă.",
     },
     rights: {
       title: "Drepturile dumneavoastră",

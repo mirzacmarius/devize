@@ -1,12 +1,15 @@
+import { hasSessionHint } from "../src/lib/session-hint";
+import { appShellPath } from "./app-shell";
 import { securityHeaders } from "./headers";
 import { offerTexts } from "./offer-texts";
 
 /**
- * The app's Worker (ADR 0056). Cloudflare serves the app's files itself, and
- * index.html when a browser opens any page's address (a request with
- * Sec-Fetch-Mode: navigate), so this runs only for other requests that match
- * no file: a missing file, a link preview's request for an Ofertă, and the
- * Ofertă page asking which address its client signs from.
+ * The Worker that serves the website and the app at one address (ADR 0056,
+ * ADR 0057). Cloudflare serves every file itself: the website's pages, the
+ * app's scripts. This runs for "/" (run_worker_first), where it picks the
+ * website or the app, and for every request that matches no file: an app
+ * page's address, a missing file, a link preview's request for an Ofertă,
+ * and the Ofertă page asking which address its client signs from.
  */
 
 type Env = { ASSETS: { fetch: (request: Request) => Promise<Response> } };
@@ -17,24 +20,73 @@ const CONVEX_TIMEOUT_MS = 1500;
 export default {
   async fetch(request: Request, env: Env): Promise<Response> {
     const url = new URL(request.url);
+    if (url.pathname === "/") {
+      return home(request, env, url);
+    }
     if (url.pathname === "/api/client-address") {
       return clientAddress(request);
     }
     const offer = /^\/o\/([^/]+)\/?$/.exec(url.pathname);
     if (offer?.[1] && (request.method === "GET" || request.method === "HEAD")) {
-      return offerPage(request, env, decodeURIComponent(offer[1]));
+      // A browser gets the app at once; a link preview, the firm's name.
+      return isNavigation(request)
+        ? appShell(request, env)
+        : offerPage(request, env, decodeURIComponent(offer[1]));
     }
-    // A page asked for by something that isn't a browser's navigation, such
-    // as curl, still gets the app.
-    if (
-      !url.pathname.startsWith("/assets/") &&
-      request.headers.get("Accept")?.includes("text/html")
-    ) {
-      return withHeaders(await env.ASSETS.fetch(request));
+    if (url.pathname.startsWith("/assets/") || !isPage(request)) {
+      return missingFile();
     }
-    return missingFile();
+    return appShell(request, env);
   },
 };
+
+/**
+ * "/" is the app for someone signed in in this browser and the website for
+ * everyone else, search engines included. The browser says which with a
+ * cookie the app keeps (src/lib/session-hint.ts). Coming back from Google,
+ * the address carries the code the app signs in with, before any cookie.
+ */
+async function home(request: Request, env: Env, url: URL): Promise<Response> {
+  const app =
+    url.searchParams.has("code") ||
+    hasSessionHint(request.headers.get("Cookie"));
+  const response = app
+    ? await appShell(request, env)
+    : withHeaders(await env.ASSETS.fetch(request), siteHeaders);
+  // The same address answers two pages: no cache may keep one for the other.
+  response.headers.set("Cache-Control", "no-cache");
+  response.headers.append("Vary", "Cookie");
+  return response;
+}
+
+/**
+ * The app, for any of its pages: the router in the browser shows the page.
+ * An Ofertă's address keeps its token out of every Referer.
+ */
+async function appShell(request: Request, env: Env): Promise<Response> {
+  const shell = await env.ASSETS.fetch(
+    new Request(new URL(appShellPath, request.url)),
+  );
+  const response = withHeaders(shell);
+  if (new URL(request.url).pathname.startsWith("/o/")) {
+    response.headers.set("Referrer-Policy", "no-referrer");
+  }
+  return response;
+}
+
+/** A browser opening an address, as opposed to a script or a preview bot. */
+function isNavigation(request: Request): boolean {
+  return request.headers.get("Sec-Fetch-Mode") === "navigate";
+}
+
+/** A request for a page: a browser's, or curl's that asks for HTML. */
+function isPage(request: Request): boolean {
+  return (
+    (request.method === "GET" || request.method === "HEAD") &&
+    (isNavigation(request) ||
+      (request.headers.get("Accept")?.includes("text/html") ?? false))
+  );
+}
 
 /**
  * The address a request comes from, which the Ofertă page keeps with a
@@ -68,8 +120,8 @@ function missingFile(): Response {
 
 /**
  * The app's page for a link preview (a chat's, an email's), which names the
- * firm the Ofertă is from. A browser opening the link gets index.html from
- * Cloudflare directly, with the same headers from _headers. Never cached,
+ * firm the Ofertă is from. A browser opening the link gets the app at once
+ * (appShell), without waiting for Convex. Never cached,
  * and never tells another site its address: the token is the Ofertă's only
  * key.
  */
@@ -78,7 +130,9 @@ async function offerPage(
   env: Env,
   token: string,
 ): Promise<Response> {
-  const page = await env.ASSETS.fetch(new Request(new URL("/", request.url)));
+  const page = await env.ASSETS.fetch(
+    new Request(new URL(appShellPath, request.url)),
+  );
   const html = await page.text();
   const offer = await readOffer(convexUrlOf(html), token);
   const title = offer
@@ -172,10 +226,20 @@ function escapeAttribute(value: string): string {
     .replaceAll(">", "&gt;");
 }
 
-/** A response with the app's security headers, which _headers can't add. */
-function withHeaders(response: Response): Response {
+/**
+ * The website's pages say themselves whether search engines may index them
+ * (a robots tag, off the site's own domain), so they get the security
+ * headers without the app's noindex.
+ */
+const siteHeaders = securityHeaders.filter(([name]) => name !== "X-Robots-Tag");
+
+/** A response with the security headers, which _headers can't add. */
+function withHeaders(
+  response: Response,
+  headers: ReadonlyArray<readonly [string, string]> = securityHeaders,
+): Response {
   const copy = new Response(response.body, response);
-  for (const [name, value] of securityHeaders) {
+  for (const [name, value] of headers) {
     copy.headers.set(name, value);
   }
   return copy;

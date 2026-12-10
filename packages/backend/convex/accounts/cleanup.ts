@@ -8,6 +8,7 @@ import { deleteFirmEfactura } from "../efactura/send";
 import { deleteFirmInvoices } from "../invoices/invoices";
 import { deleteFirmInvoiceSettings } from "../invoices/settings";
 import { deletePackagingRows } from "../materials/packagings";
+import { deleteFirmSearchDemand } from "../producerAgent/demand";
 import { deleteFirmDatasheets } from "../producers/datasheets";
 import { deleteDetails } from "../producers/details";
 import { deleteFirmUsage } from "../producers/usage";
@@ -221,6 +222,10 @@ async function deleteSome(
   const usage = await deleteFirmUsage(ctx, organizationId, limit);
   if (usage > 0) {
     return usage;
+  }
+  const searches = await deleteFirmSearchDemand(ctx, organizationId, limit);
+  if (searches > 0) {
+    return searches;
   }
   const jobs = await ctx.db
     .query("aiJobs")

@@ -115,11 +115,12 @@ CI is [heavy](https://github.com/pnkfluffy/heavy), on Marius's Mac (`docs/adr/00
 
 ## Deployment
 
-The app is static files on Cloudflare plus a small Worker for Ofertă links, the Worker `devize-app` (`apps/app/wrangler.jsonc`, `docs/adr/0056`). Workers Builds builds and deploys it from GitHub: in the Worker's Settings → Build, connect the repository with `apps/app` as the root directory, `cd ../.. && bun install --frozen-lockfile && cd packages/backend && npx convex deploy --cmd 'cd ../../apps/app && bun run build' --cmd-url-env-var-name VITE_CONVEX_URL` as the build command, `npx wrangler@4.172.1 deploy` as the deploy command and `npx wrangler@4.172.1 preview` as the Preview command. Its build variables, set for production and for previews separately:
+The website and the app are static files on Cloudflare plus a small Worker, `devize-app`, at one address (`apps/app/wrangler.jsonc`, `docs/adr/0056`, `docs/adr/0057`): at `/` the Worker shows the app to someone signed in in that browser and the website to everyone else, and the website stays at `/home`. Workers Builds builds and deploys it from GitHub: in the Worker's Settings → Build, connect the repository with `apps/app` as the root directory, `cd ../.. && bun install --frozen-lockfile && cd packages/backend && npx convex deploy --cmd 'cd ../.. && bun run build --filter=@devize/app' --cmd-url-env-var-name VITE_CONVEX_URL` as the build command (it builds the website, then the app, and puts them together), `npx wrangler@4.172.1 deploy` as the deploy command and `npx wrangler@4.172.1 preview` as the Preview command. Its build variables, set for production and for previews separately:
 
 - `SKIP_DEPENDENCY_INSTALL`: `true`. Cloudflare's own install would run in `apps/app`, away from `bun.lock` at the root; the build command installs from the root instead.
 - `CONVEX_DEPLOY_KEY`: production's deploy key for production, a preview deploy key for previews, never production's there. `convex deploy` pushes the Convex functions first, then builds the app against the deployment's address.
 - `VITE_TURNSTILE_SITE_KEY`: the Turnstile widget's site key, so sign-in codes go out (below).
+- `VITE_SITE_URL`: the Worker's own address, for the website's canonical links, sitemap and shared-link picture. A build without it, or with a `localhost` or `workers.dev` address, asks search engines to keep out, so the site can be checked before it has its domain.
 - `VITE_SENTRY_DSN`: where error reports go; without it, none are sent.
 
 Set `SITE_URL`, the Convex Auth keys, `AUTH_RESEND_KEY` (and `AUTH_EMAIL_FROM`), `AUTH_GOOGLE_ID`, `AUTH_GOOGLE_SECRET` and `ANTHROPIC_API_KEY` on the production Convex deployment. In `packages/backend`, `bunx @convex-dev/auth --prod --web-server-url <app URL>` sets `SITE_URL` and the keys, and `bunx convex env set --prod AUTH_RESEND_KEY` the Resend key.
@@ -143,12 +144,8 @@ Sign-in codes go out only with a token from an invisible Cloudflare Turnstile wi
 
 While the copy on Vercel still runs, Convex serves both (`docs/adr/0055`): `SITE_URL` names the Vercel one, so for Google sign-in to send people back to the app on Cloudflare, list its origin: `bunx convex env set --prod AUTH_REDIRECT_ORIGINS https://devize-app.<account>.workers.dev`, several separated by commas. On Vercel, sign-in codes go out after a Vercel BotID check instead (`docs/adr/0052`).
 
-### Marketing site
+### Website
 
-The marketing site is static files on Cloudflare, the Worker `devize-web` (`apps/web/wrangler.jsonc`, `docs/adr/0054`). Workers Builds builds and deploys it from GitHub: in the Worker's Settings → Build, connect the repository with `apps/web` as the root directory, `cd ../.. && bun install --frozen-lockfile && cd apps/web && bun run build` as the build command, `npx wrangler@4.172.1 deploy` as the deploy command and `npx wrangler@4.172.1 preview` as the Preview command, and watch the paths `apps/web/*`, `packages/ui/*`, `tooling/*`, `package.json` and `bun.lock`. Its build variables, set for production and for previews separately:
-
-- `SKIP_DEPENDENCY_INSTALL`: `true`, as for the app.
-- `VITE_APP_URL`: the app's address, for the sign-in buttons.
-- `VITE_SITE_URL`: the site's own address, for canonical links, the sitemap and the picture a shared link shows. A build without it, or with a `localhost` or `workers.dev` address, asks search engines to keep out, so the site can be checked before it has its domain.
+The website (`apps/web`) is built with the app and served by `devize-app` (above). It was first its own Worker, `devize-web` (`docs/adr/0054`), which still serves its last copy until it is removed. On its own, `bun run build` in `apps/web` reads `VITE_APP_URL`, the app's address for the sign-in buttons, when the app is elsewhere; without it, those links stay on the site's own address.
 
 `RENDERER=react-dom bun run build` builds it with React DOM instead of TanStack Redact, and `bun run build` fails when a page passes its byte budget.
