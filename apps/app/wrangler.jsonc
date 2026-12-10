@@ -19,5 +19,9 @@
   "workers_dev": true,
   // Each branch gets its own preview address on workers.dev, with its own
   // Convex backend.
-  "preview_urls": true
+  "preview_urls": true,
+  // `wrangler preview`, which Workers Builds runs for those previews, stops
+  // without this block. The Worker's only binding is ASSETS, which stays at
+  // the top level, so the block is empty.
+  "previews": {}
 }
