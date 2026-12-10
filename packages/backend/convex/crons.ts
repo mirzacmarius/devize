@@ -82,7 +82,7 @@ crons.cron(
 // Sends invoices to ANAF and asks after them on their own schedule; this
 // starts again, every 10 minutes, the steps that should have run and didn't.
 // Every night, renews the SPV tokens that run out within 10 days
-// (docs/adr/0057).
+// (docs/adr/0060).
 crons.interval(
   "resume e-Factura sendings",
   { minutes: 10 },
