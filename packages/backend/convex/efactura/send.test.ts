@@ -133,7 +133,12 @@ describe("sending an invoice to ANAF", () => {
         organizationId,
         today: "2026-12-31",
       }),
-    ).toEqual({ toSend: 0, late: 0, firstLate: null });
+    ).toMatchObject({
+      toSend: 0,
+      late: 0,
+      firstLate: null,
+      spv: { environment: "prod", status: "active", sendable: 0 },
+    });
     await expect(
       firm.as.mutation(api.invoices.invoices.cancel, { invoiceId: advanceId }),
     ).rejects.toThrow(/locked/);
@@ -163,13 +168,14 @@ describe("sending an invoice to ANAF", () => {
         "E: validari globale eroare: [BR-RO-110] Adresa cumpărătorului lipsește",
       ],
     });
-    // ANAF counts a rejected invoice as never sent.
+    // ANAF counts a rejected invoice as never sent; the list's button leaves
+    // it for someone to read why.
     expect(
       await firm.as.query(api.invoices.invoices.efacturaDue, {
         organizationId,
         today: TODAY,
       }),
-    ).toMatchObject({ toSend: 1 });
+    ).toMatchObject({ toSend: 1, spv: { sendable: 0 } });
     const sent = await firm.as.query(api.efactura.send.forInvoice, {
       invoiceId: advanceId,
     });
@@ -379,7 +385,7 @@ describe("sending an invoice to ANAF", () => {
         organizationId,
         today: TODAY,
       }),
-    ).toMatchObject({ toSend: 1 });
+    ).toMatchObject({ toSend: 1, spv: { environment: "test", sendable: 0 } });
     // Once more to the test system: no. To ANAF itself: yes.
     await expect(
       firm.as.mutation(api.efactura.send.send, { invoiceId: advanceId }),
@@ -394,6 +400,12 @@ describe("sending an invoice to ANAF", () => {
         })
       ).canSend,
     ).toBe(true);
+    expect(
+      await firm.as.query(api.invoices.invoices.efacturaDue, {
+        organizationId,
+        today: TODAY,
+      }),
+    ).toMatchObject({ toSend: 1, spv: { environment: "prod", sendable: 1 } });
   });
 
   test("needs a working connection", async () => {

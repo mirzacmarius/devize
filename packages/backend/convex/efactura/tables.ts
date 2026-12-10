@@ -47,8 +47,10 @@ export const efacturaTables = {
     organizationId: v.id("organizations"),
     userId: v.id("users"),
     environment: efacturaEnvironment,
-    // The page ANAF sends the member back to, registered with ANAF.
+    // The address ANAF sends the member back to, registered with ANAF.
     redirectUri: v.string(),
+    // The app's billing settings, on the address the member started from.
+    returnTo: v.string(),
     expiresAt: v.number(),
   })
     .index("by_state", ["state"])

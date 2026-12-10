@@ -5,7 +5,8 @@ import type { Doc, Id } from "../_generated/dataModel";
 import type { MutationCtx, QueryCtx } from "../_generated/server";
 import { mutation, query } from "../_generated/server";
 import { cleanCui, optionalText } from "../accounts/identifiers";
-import { atAnaf, needsSending } from "../efactura/state";
+import { connectionOf } from "../efactura/connection";
+import { atAnaf, inFlight, needsSending } from "../efactura/state";
 import { roundLei } from "../estimates/recap";
 import { requireFirmDoc, requireMember } from "../lib/access";
 import { checkDate, romanianDate } from "../lib/dates";
@@ -244,10 +245,26 @@ export const efacturaDue = query({
     const late = toSend
       .filter((invoice) => invoice.efactura.deadline < args.today)
       .sort((a, b) => a.efactura.deadline.localeCompare(b.efactura.deadline));
+    // What "Trimite la ANAF" on the list would send (efactura/send.ts).
+    const connection = await connectionOf(ctx, args.organizationId);
+    const sendable = connection
+      ? toSend.filter(
+          (invoice) =>
+            !inFlight(invoice.efactura) &&
+            (invoice.efactura.status === "not_sent" ||
+              (invoice.efactura.environment ?? "prod") !==
+                connection.environment),
+        ).length
+      : 0;
     return {
       toSend: toSend.length,
       late: late.length,
       firstLate: late.at(0)?._id ?? null,
+      spv: connection && {
+        environment: connection.environment,
+        status: connection.status,
+        sendable,
+      },
     };
   },
 });

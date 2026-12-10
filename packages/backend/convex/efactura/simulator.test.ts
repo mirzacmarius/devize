@@ -10,14 +10,19 @@ import { unzipSync } from "fflate";
 import { api } from "../_generated/api";
 import { billedDeviz, ionAtHome } from "../invoices/test.helper";
 import { setup, type TestConvex } from "../test.helper";
-import { clearAnafEnv, later, runScheduled, SITE } from "./test.helper";
+import {
+  CONVEX_SITE,
+  clearAnafEnv,
+  later,
+  runScheduled,
+  SITE,
+} from "./test.helper";
 
 // The whole way through the simulator on the deployment itself: the sign-in
 // page, tokens, the upload, ANAF's checks, the .zip and SPV's list, with
 // ANAF_SIMULATOR=on and no ANAF application at all.
 
 const realFetch = globalThis.fetch;
-const CONVEX_SITE = "https://test-123.convex.site";
 
 beforeEach(() => {
   setSystemTime(new Date("2026-12-10T10:00:00Z"));
@@ -87,11 +92,17 @@ async function connectToSimulator(
   expect(address).toStartWith(`${CONVEX_SITE}/anaf-sim/oauth/authorize?`);
   const page = await (await fetch(address)).text();
   const yes = /<a class="yes" href="([^"]+)"/.exec(page)?.[1] ?? "";
-  const back = new URL(yes.replace(/&amp;/g, "&"));
+  const callback = yes.replace(/&amp;/g, "&");
+  expect(callback).toStartWith(`${CONVEX_SITE}/efactura/callback?`);
+  // The deployment sends the member on to the app's billing settings.
+  const answer = await fetch(callback);
+  expect(answer.status).toBe(302);
+  const back = new URL(answer.headers.get("Location") ?? "");
   expect(`${back.origin}${back.pathname}`).toBe(`${SITE}/settings/billing`);
+  expect(back.searchParams.has("code")).toBe(false);
   const result = await firm.as.action(api.efactura.connection.finish, {
-    state: back.searchParams.get("state") ?? "",
-    code: back.searchParams.get("code") ?? "",
+    state: back.searchParams.get("anaf_state") ?? "",
+    code: back.searchParams.get("anaf_code") ?? "",
   });
   expect(result).toMatchObject({
     outcome: "connected",

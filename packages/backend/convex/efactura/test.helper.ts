@@ -13,13 +13,14 @@ import * as sync from "./sync";
 // or api.anaf.ro is answered by the handlers a test gives, and recorded.
 
 export const SITE = "https://app.devize.test";
-export const CALLBACK = `${SITE}/settings/billing`;
+export const CONVEX_SITE = "https://test-123.convex.site";
+export const CALLBACK = `${CONVEX_SITE}/efactura/callback`;
 
 export function anafEnv() {
   process.env.SITE_URL = SITE;
   process.env.ANAF_CLIENT_ID = "devize-client";
   process.env.ANAF_CLIENT_SECRET = "devize-secret";
-  process.env.CONVEX_SITE_URL = "https://test-123.convex.site";
+  process.env.CONVEX_SITE_URL = CONVEX_SITE;
 }
 
 export function clearAnafEnv() {

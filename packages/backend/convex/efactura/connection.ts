@@ -5,6 +5,8 @@ import type { Doc, Id } from "../_generated/dataModel";
 import type { ActionCtx, MutationCtx, QueryCtx } from "../_generated/server";
 import {
   action,
+  env,
+  httpAction,
   internalAction,
   internalMutation,
   internalQuery,
@@ -18,19 +20,21 @@ import { newToken } from "../lib/tokens";
 import { exchangeCode, listMessages, refreshTokens } from "./anaf";
 import {
   availableEnvironments,
-  CALLBACK_PATH,
+  callbackUrl,
   clientFor,
   type Environment,
   endpoints,
+  RETURN_PATH,
 } from "./config";
 import { seal, unseal } from "./crypto";
 import { connectionStatus, efacturaEnvironment } from "./validators";
 
 // A firm's connection to SPV. An owner or admin starts it here; ANAF's
-// sign-in asks for their qualified certificate and sends them back to the
-// app's billing settings with a code, which `finish` trades for tokens. The
-// `state` binds that code to the member who started: a link to ANAF's
-// sign-in sent to someone else's certificate holder connects nothing.
+// sign-in asks for their qualified certificate and sends them back to
+// `callback`, which passes the code on to the app's billing settings, where
+// `finish` trades it for tokens. The `state` binds that code to the member
+// who started: a link to ANAF's sign-in sent to someone else's certificate
+// holder connects nothing.
 
 // A sign-in at ANAF takes a minute or two with a token in the USB port.
 const REQUEST_MS = 15 * 60 * 1000;
@@ -126,13 +130,14 @@ export const start = mutation({
       await ctx.db.delete("efacturaAuthRequests", row._id);
     }
     const state = newToken();
-    const redirectUri = `${origin}${CALLBACK_PATH}`;
+    const redirectUri = callbackUrl();
     await ctx.db.insert("efacturaAuthRequests", {
       state,
       organizationId: args.organizationId,
       userId,
       environment: args.environment,
       redirectUri,
+      returnTo: `${origin}${RETURN_PATH}`,
       expiresAt: now + REQUEST_MS,
     });
     const query = new URLSearchParams({
@@ -144,6 +149,58 @@ export const start = mutation({
     });
     return `${endpoints(args.environment).authorize}?${query}`;
   },
+});
+
+/** Where the member who started the request `state` names goes back to. */
+export const returnAddress = internalQuery({
+  args: { state: v.string() },
+  returns: v.union(v.string(), v.null()),
+  handler: async (ctx, args) => {
+    const request = await ctx.db
+      .query("efacturaAuthRequests")
+      .withIndex("by_state", (q) => q.eq("state", args.state))
+      .unique();
+    return request && request.expiresAt >= Date.now() ? request.returnTo : null;
+  },
+});
+
+/**
+ * ANAF's callback: sends the member on to the billing settings they started
+ * from, with ANAF's code as `anaf_code` (and the state as `anaf_state`), or
+ * its refusal as `anaf_error`. Nothing is traded here: the page does it, as
+ * the member who started, so a code can't connect someone else's firm.
+ */
+export const callback = httpAction(async (ctx, request) => {
+  const url = new URL(request.url);
+  const state = url.searchParams.get("state") ?? "";
+  const code = url.searchParams.get("code");
+  const returnTo = state
+    ? await ctx.runQuery(internal.efactura.connection.returnAddress, { state })
+    : null;
+  const site = env.SITE_URL?.trim().replace(/\/+$/, "");
+  const target = returnTo ?? (site ? `${site}${RETURN_PATH}` : null);
+  if (!target) {
+    return new Response("Cererea de conectare la SPV a expirat.", {
+      status: 400,
+    });
+  }
+  const params = new URLSearchParams(
+    returnTo && code
+      ? { anaf_state: state, anaf_code: code }
+      : {
+          anaf_error: returnTo
+            ? (url.searchParams.get("error") ?? "access_denied").slice(0, 100)
+            : "stale",
+        },
+  );
+  return new Response(null, {
+    status: 302,
+    headers: {
+      Location: `${target}?${params}`,
+      "Cache-Control": "no-store",
+      "Referrer-Policy": "no-referrer",
+    },
+  });
 });
 
 /** The request `state` names, spent, if it is the signed-in member's and fresh. */

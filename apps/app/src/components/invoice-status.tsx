@@ -4,6 +4,9 @@ import { useScopedI18n } from "@/locales/client";
 
 export type InvoiceStatus = Doc<"invoices">["status"];
 export type EfacturaStatus = Doc<"invoices">["efactura"]["status"];
+export type EfacturaEnvironment = NonNullable<
+  Doc<"invoices">["efactura"]["environment"]
+>;
 
 const statusTones: Record<InvoiceStatus, StatusPillProps["tone"]> = {
   draft: "draft",
@@ -44,18 +47,21 @@ const efacturaTones: Record<EfacturaStatus, StatusPillProps["tone"]> = {
 /**
  * Where an invoice stands with ANAF; one still unsent after its deadline is
  * flagged. Given the deadline, an unsent one says it instead of "not sent".
+ * A sending to ANAF's test system or to the simulator says where it went.
  */
 export function EfacturaPill({
   status,
   late = false,
   deadline,
   named = false,
+  environment,
 }: {
   status: EfacturaStatus;
   late?: boolean;
   deadline?: string;
   // Away from a column that says it's about ANAF.
   named?: boolean;
+  environment?: EfacturaEnvironment | null;
 }) {
   const t = useScopedI18n("invoices");
   if (status === "not_sent" && late) {
@@ -84,9 +90,13 @@ export function EfacturaPill({
       </StatusPill>
     );
   }
+  const word = t(`efacturaStatus.${status}`);
   return (
     <StatusPill tone={efacturaTones[status]}>
-      {t(`efacturaStatus.${status}`)}
+      {status !== "not_sent" &&
+      (environment === "test" || environment === "simulator")
+        ? t(`efacturaEnvironment.${environment}`, { status: word })
+        : word}
     </StatusPill>
   );
 }

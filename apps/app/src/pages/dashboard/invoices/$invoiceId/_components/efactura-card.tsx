@@ -1,21 +1,39 @@
-import { Button } from "@devize/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@devize/ui/card";
-import { Download, TriangleAlert } from "lucide-react";
-import { useState } from "react";
+import { TriangleAlert } from "lucide-react";
+import { lazy, Suspense } from "react";
 import { FoldCard } from "@/components/fold-card";
 import { EfacturaPill } from "@/components/invoice-status";
 import { formatCalendarDate, todayInput } from "@/lib/format";
 import { useCurrentLocale, useScopedI18n } from "@/locales/client";
-import { ValidateXml } from "./checks-card";
 import type { Invoice } from "./types";
-import { useDownloadInvoice } from "./use-download-invoice";
+import { XmlButton } from "./xml-button";
+
+// Sending from Devize, ANAF's answer and the sendings so far come a moment
+// after the page (byte budgets, ADR 0056); until then, the XML way.
+const EfacturaSending = lazy(() => import("./efactura-sending"));
+
+/** Whether ANAF itself has the invoice: sent to its real system, not rejected. */
+export function atAnaf(efactura: Invoice["efactura"]): boolean {
+  return (
+    (efactura.environment ?? "prod") === "prod" &&
+    (efactura.status === "uploading" ||
+      efactura.status === "processing" ||
+      efactura.status === "accepted")
+  );
+}
+
+/** Accepted by ANAF's real system: nothing left to do. */
+function settledAt(efactura: Invoice["efactura"]): boolean {
+  return (
+    efactura.status === "accepted" &&
+    (efactura.environment ?? "prod") === "prod"
+  );
+}
 
 /** What's known about an invoice's way to ANAF, wherever it's shown. */
 function useEfacturaParts(invoice: Invoice) {
   const t = useScopedI18n("invoices.efactura");
   const locale = useCurrentLocale();
-  const download = useDownloadInvoice();
-  const [busy, setBusy] = useState(false);
   const { efactura } = invoice;
   const live = invoice.status === "issued" || invoice.status === "paid";
 
@@ -39,41 +57,22 @@ function useEfacturaParts(invoice: Invoice) {
       )}
     </p>
   );
-  const xml = live && (
-    <ValidateXml invoice={invoice}>
-      <Button
-        type="button"
-        variant={efactura.status === "not_sent" ? "default" : "outline"}
-        size="sm"
-        disabled={busy}
-        onClick={async () => {
-          setBusy(true);
-          await download.xml(invoice._id);
-          setBusy(false);
-        }}
-      >
-        <Download aria-hidden />
-        {t("download")}
-      </Button>
-    </ValidateXml>
-  );
-  return { deadline, identifiers, xml };
+  return { deadline, identifiers };
 }
 
 /**
  * Where an issued invoice stands with ANAF's e-Factura: the deadline to send
- * it, the XML to download and upload in SPV, and what ANAF answered. Once ANAF
- * has accepted it there's nothing left to do: that's a row under the rail's
- * frame, not a frame.
+ * it, sending it from Devize or the XML to upload in SPV, and what ANAF
+ * answered. Once ANAF has accepted it there's nothing left to do: that's a
+ * row under the rail's frame, not a frame.
  */
 export function EfacturaCard({ invoice }: { invoice: Invoice }) {
   const t = useScopedI18n("invoices.efactura");
-  const { deadline, identifiers, xml } = useEfacturaParts(invoice);
+  const { deadline, identifiers } = useEfacturaParts(invoice);
   const { efactura } = invoice;
   const live = invoice.status === "issued" || invoice.status === "paid";
-  const late =
-    live && efactura.status === "not_sent" && efactura.deadline < todayInput();
-  const settled = efactura.status === "accepted";
+  const late = live && !atAnaf(efactura) && efactura.deadline < todayInput();
+  const settled = settledAt(efactura);
   const errors = efactura.errors ?? [];
   const failed = errors.length > 0;
 
@@ -84,7 +83,13 @@ export function EfacturaCard({ invoice }: { invoice: Invoice }) {
     <Card>
       <CardHeader>
         <CardTitle>{t("title")}</CardTitle>
-        {live && <EfacturaPill status={efactura.status} late={late} />}
+        {live && (
+          <EfacturaPill
+            status={efactura.status}
+            environment={efactura.environment}
+            late={late && efactura.status === "not_sent"}
+          />
+        )}
       </CardHeader>
       <CardContent>
         {!settled && deadline}
@@ -96,9 +101,6 @@ export function EfacturaCard({ invoice }: { invoice: Invoice }) {
             />
             {t("overdue")}
           </p>
-        )}
-        {live && efactura.status === "not_sent" && (
-          <p className="m-0 text-body text-ink-2">{t("manual")}</p>
         )}
         {!settled && identifiers}
         {failed && (
@@ -113,7 +115,27 @@ export function EfacturaCard({ invoice }: { invoice: Invoice }) {
             </ul>
           </div>
         )}
-        {!settled && xml}
+        {live && (
+          <Suspense
+            fallback={
+              <>
+                {efactura.status === "not_sent" && (
+                  <p className="m-0 text-body text-ink-2">{t("manual")}</p>
+                )}
+                {!settled && (
+                  <div>
+                    <XmlButton
+                      invoice={invoice}
+                      primary={efactura.status === "not_sent"}
+                    />
+                  </div>
+                )}
+              </>
+            }
+          >
+            <EfacturaSending invoice={invoice} placement="card" />
+          </Suspense>
+        )}
       </CardContent>
     </Card>
   );
@@ -122,8 +144,8 @@ export function EfacturaCard({ invoice }: { invoice: Invoice }) {
 /** Once ANAF has accepted it: the answer, and the rest a row to open now and then. */
 export function EfacturaDetails({ invoice }: { invoice: Invoice }) {
   const t = useScopedI18n("invoices.efactura");
-  const { deadline, identifiers, xml } = useEfacturaParts(invoice);
-  if (invoice.efactura.status !== "accepted") {
+  const { deadline, identifiers } = useEfacturaParts(invoice);
+  if (!settledAt(invoice.efactura)) {
     return null;
   }
   return (
@@ -133,7 +155,15 @@ export function EfacturaDetails({ invoice }: { invoice: Invoice }) {
     >
       {deadline}
       {identifiers}
-      {xml}
+      <Suspense
+        fallback={
+          <div>
+            <XmlButton invoice={invoice} primary={false} />
+          </div>
+        }
+      >
+        <EfacturaSending invoice={invoice} placement="details" />
+      </Suspense>
     </FoldCard>
   );
 }

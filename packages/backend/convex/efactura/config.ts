@@ -4,10 +4,11 @@ import type { efacturaEnvironment } from "./validators";
 
 // Where Devize talks to ANAF, and with which application. The application
 // (ANAF_CLIENT_ID, ANAF_CLIENT_SECRET) is registered once, by Devize, in
-// SPV → "Editare profil Oauth", with the pages ANAF may send people back to
-// (`callbackUrl`); each firm then authorizes Devize with the qualified
-// certificate of one of its people. ANAF_SIMULATOR=on adds a simulator on
-// the deployment itself (simulator.ts), to go the whole way without either.
+// SPV → "Editare profil Oauth", with the address ANAF sends people back to
+// (`callbackUrl`, on the deployment itself, whatever address the app has);
+// each firm then authorizes Devize with the qualified certificate of one of
+// its people. ANAF_SIMULATOR=on adds a simulator on the deployment
+// (simulator.ts), to go the whole way without either.
 
 export type Environment = Infer<typeof efacturaEnvironment>;
 
@@ -22,8 +23,13 @@ export const SIMULATOR_CLIENT = {
   clientSecret: "devize-simulator",
 };
 
-/** The path ANAF sends people back to, under an origin of the app. */
-export const CALLBACK_PATH = "/settings/billing";
+/**
+ * Where ANAF sends people back, on the deployment: from there they go on to
+ * the app's billing settings (RETURN_PATH) with the code under another name,
+ * as the app's sign-in takes any `?code=` for its own.
+ */
+export const CALLBACK_PATH = "/efactura/callback";
+export const RETURN_PATH = "/settings/billing";
 
 /** Devize's ANAF application, when the deployment has one. */
 export function anafApp(): { clientId: string; clientSecret: string } | null {
@@ -68,6 +74,11 @@ export function siteUrl(): string {
     throw new Error("CONVEX_SITE_URL is not set.");
   }
   return site;
+}
+
+/** The address registered with ANAF as the application's callback. */
+export function callbackUrl(): string {
+  return `${siteUrl()}${CALLBACK_PATH}`;
 }
 
 export const SIMULATOR_PATH = "/anaf-sim";

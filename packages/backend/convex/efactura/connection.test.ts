@@ -80,6 +80,45 @@ describe("connecting a firm to SPV", () => {
     expect(await finish()).toEqual({ outcome: "stale" });
   });
 
+  test("ANAF's callback passes the code on to the billing settings it started from", async () => {
+    const t = setup();
+    const ana = await firmWithCui(t);
+    process.env.AUTH_REDIRECT_ORIGINS = "https://devize-app.example.dev";
+    const address = await ana.as.mutation(api.efactura.connection.start, {
+      organizationId: ana.organizationId,
+      environment: "prod",
+      origin: "https://devize-app.example.dev",
+    });
+    const state = new URL(address).searchParams.get("state") ?? "";
+    const back = async (query: string) => {
+      const response = await t.fetch(`/efactura/callback?${query}`);
+      expect(response.status).toBe(302);
+      expect(response.headers.get("Referrer-Policy")).toBe("no-referrer");
+      return new URL(response.headers.get("Location") ?? "");
+    };
+
+    const given = await back(`code=abc&state=${state}`);
+    expect(`${given.origin}${given.pathname}`).toBe(
+      "https://devize-app.example.dev/settings/billing",
+    );
+    // Not as `code`, which the app's own sign-in would take.
+    expect([...given.searchParams.keys()]).toEqual(["anaf_state", "anaf_code"]);
+    expect(given.searchParams.get("anaf_code")).toBe("abc");
+    expect(given.searchParams.get("anaf_state")).toBe(state);
+
+    const refused = await back(`error=access_denied&state=${state}`);
+    expect(refused.searchParams.get("anaf_error")).toBe("access_denied");
+
+    // An unknown or old state goes to SITE_URL, and says so.
+    const unknown = await back("code=abc&state=nope");
+    expect(`${unknown.origin}${unknown.pathname}`).toBe(
+      `${SITE}/settings/billing`,
+    );
+    expect(unknown.searchParams.get("anaf_error")).toBe("stale");
+    expect(unknown.searchParams.has("anaf_code")).toBe(false);
+    delete process.env.AUTH_REDIRECT_ORIGINS;
+  });
+
   test("refuses members, firms without CUI, other sites and missing applications", async () => {
     const t = setup();
     const ana = await firmOwner(t, "Ana");

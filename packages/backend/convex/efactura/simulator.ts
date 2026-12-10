@@ -7,11 +7,10 @@ import {
   internalQuery,
 } from "../_generated/server";
 import { romanianDateTime } from "../lib/dates";
-import { appOrigin } from "../lib/redirects";
 import { newToken } from "../lib/tokens";
 import { cifOf, decodeXml } from "./anaf";
 import {
-  CALLBACK_PATH,
+  callbackUrl,
   SIMULATOR_CLIENT,
   SIMULATOR_PATH,
   simulatorOn,
@@ -222,12 +221,7 @@ function authorizePage(url: URL): Response {
   const redirectUri = url.searchParams.get("redirect_uri") ?? "";
   const state = url.searchParams.get("state") ?? "";
   const clientId = url.searchParams.get("client_id");
-  const origin = appOrigin(redirectUri);
-  if (
-    clientId !== SIMULATOR_CLIENT.clientId ||
-    !origin ||
-    redirectUri !== `${origin}${CALLBACK_PATH}`
-  ) {
+  if (clientId !== SIMULATOR_CLIENT.clientId || redirectUri !== callbackUrl()) {
     return new Response("Cerere OAuth greșită pentru simulator.", {
       status: 400,
     });

@@ -492,11 +492,13 @@ describe("invoices", () => {
       toSend: 1,
       late: 0,
       firstLate: null,
+      spv: null,
     });
     expect(await due("2099-01-01")).toEqual({
       toSend: 1,
       late: 1,
       firstLate: advanceId,
+      spv: null,
     });
 
     // Paid in full, it still has to reach ANAF.
