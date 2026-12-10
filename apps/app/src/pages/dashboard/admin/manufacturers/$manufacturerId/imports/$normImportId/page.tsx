@@ -469,7 +469,7 @@ function Article({
                   {norm.resources.map((resource, index) => (
                     <tr
                       // Resources have no id; their order is the document's.
-                      // biome-ignore lint/suspicious/noArrayIndexKey: see above
+                      // eslint-disable-next-line react/no-array-index-key -- see above
                       key={index}
                       className="border-t border-border/60"
                     >

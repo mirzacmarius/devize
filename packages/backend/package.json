@@ -6,8 +6,7 @@
   "scripts": {
     "dev": "convex dev --tail-logs",
     "setup": "convex dev --once && bun scripts/link-app-env.ts",
-    "auth:keys": "bun scripts/auth-keys.ts",
-    "lint": "biome lint"
+    "auth:keys": "bun scripts/auth-keys.ts"
   },
   "type": "module",
   "dependencies": {

@@ -4,5 +4,9 @@
     "noEmit": true,
     "types": ["bun"]
   },
-  "include": ["test.preload.ts", "packages/backend/scripts"]
+  "include": [
+    "test.preload.ts",
+    "packages/backend/scripts",
+    "tooling/bun-canary"
+  ]
 }

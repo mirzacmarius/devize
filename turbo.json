@@ -23,9 +23,6 @@
       "inputs": ["$TURBO_DEFAULT$", ".env"],
       "persistent": true,
       "cache": false
-    },
-    "lint": {
-      "dependsOn": ["^topo"]
     }
   }
 }

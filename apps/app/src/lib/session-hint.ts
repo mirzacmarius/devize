@@ -23,6 +23,6 @@ export function hasSessionHint(cookies: string | null): boolean {
 export function setSessionHint(signedIn: boolean) {
   const secure = window.location.protocol === "https:" ? "; Secure" : "";
   const value = signedIn ? `1; Max-Age=${maxAgeSeconds}` : "; Max-Age=0";
-  // biome-ignore lint/suspicious/noDocumentCookie: one flag, no library needed
+  // eslint-disable-next-line unicorn/no-document-cookie -- one flag, no library needed
   document.cookie = `${sessionHintCookie}=${value}; Path=/; SameSite=Lax${secure}`;
 }

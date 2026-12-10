@@ -7,8 +7,7 @@
     "dev": "vite dev",
     "build": "vite build && bun scripts/budgets.ts",
     "start": "vite preview",
-    "clean": "git clean -xdf dist .tanstack .turbo node_modules",
-    "lint": "biome lint"
+    "clean": "git clean -xdf dist .tanstack .turbo node_modules"
   },
   "dependencies": {
     "@devize/ui": "workspace:*",

@@ -35,7 +35,7 @@ export function createT(locale: Locale, table: ScopeTable, scope: string) {
       const param = params[name];
       if (isValidElement(param)) {
         isString = false;
-        // biome-ignore lint/suspicious/noArrayIndexKey: a text's parts never reorder; the index only tells two uses of one {param} apart.
+        // eslint-disable-next-line react/no-array-index-key -- a text's parts never reorder; the index only tells two uses of one {param} apart.
         return cloneElement(param, { key: `${name}-${index}` });
       }
       return param as ReactNode;

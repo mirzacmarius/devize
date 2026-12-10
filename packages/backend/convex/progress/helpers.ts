@@ -2,7 +2,7 @@ import type { Doc, Id } from "../_generated/dataModel";
 import type { MutationCtx, QueryCtx } from "../_generated/server";
 import { requireFirmDoc } from "../lib/access";
 import { appError, invalid } from "../lib/errors";
-import { retentionOf, statementRecap, type StatementRow } from "./arithmetic";
+import { retentionOf, type StatementRow, statementRecap } from "./arithmetic";
 
 // What the statements, the receptions and the guarantee of a Deviz share.
 
