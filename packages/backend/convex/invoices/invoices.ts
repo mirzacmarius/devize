@@ -30,6 +30,7 @@ import {
   partyText,
   requireDraft,
   sameName,
+  sellerOf,
   sellerSnapshot,
   settingsOf,
   textDate,
@@ -364,8 +365,10 @@ export const get = query({
       )
       .take(50);
     const { membership } = await requireMember(ctx, invoice.organizationId);
+    const seller = await sellerOf(ctx, invoice);
     return {
       ...invoice,
+      seller,
       code:
         invoice.series !== undefined && invoice.number !== undefined
           ? invoiceCode(invoice.series, invoice.number)
@@ -394,7 +397,7 @@ export const get = query({
       // Cancelling is for owners and admins; everything else for members.
       canCancel: membership.role !== "member",
       // Everything the e-Factura XML would lack, for the page's checks card.
-      findings: checkInvoice(invoice),
+      findings: checkInvoice({ ...invoice, seller }),
     };
   },
 });

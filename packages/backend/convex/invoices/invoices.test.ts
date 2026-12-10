@@ -141,8 +141,11 @@ describe("invoices", () => {
       }),
     ).rejects.toThrow(/series/);
 
+    // As the page asks: the firm has no series yet, and DVZ starts at 1.
     const { code } = await firm.as.mutation(api.invoices.invoices.issue, {
       invoiceId: advanceId,
+      series: "DVZ",
+      issueDate: "2026-10-23",
     });
     expect(code).toBe("DVZ-0001");
     const issued = await firm.as.query(api.invoices.invoices.get, {
@@ -637,6 +640,68 @@ describe("invoices", () => {
         })
       ).code,
     ).toBe("DVZ-0005");
+  });
+
+  test("a draft states the firm as it is now, an issued invoice as it was", async () => {
+    setSystemTime(today);
+    const t = setup();
+    const { firm, estimateId, organizationId } = await billedDeviz(t);
+    const advanceId = await firm.as.mutation(
+      api.invoices.invoices.createAdvance,
+      { estimateId },
+    );
+    await firm.as.mutation(api.invoices.invoices.update, {
+      invoiceId: advanceId,
+      buyer: ionAtHome,
+    });
+    const seller = async () => {
+      const invoice = await firm.as.query(api.invoices.invoices.get, {
+        invoiceId: advanceId,
+      });
+      const { xml } = await firm.as.query(api.invoices.xml.forInvoice, {
+        invoiceId: advanceId,
+      });
+      return {
+        address: invoice.seller.address,
+        findings: invoice.findings.map((finding) => finding.id),
+        xml,
+      };
+    };
+
+    // The firm's city and county go missing after the draft was made.
+    await firm.as.mutation(api.accounts.organizations.update, {
+      organizationId,
+      address: "Str. Fabricii 10",
+      county: "",
+    });
+    expect((await seller()).findings).toEqual(["sellerCounty", "sellerCity"]);
+    await expect(
+      firm.as.mutation(api.invoices.invoices.issue, { invoiceId: advanceId }),
+    ).rejects.toThrow(/checks/);
+
+    // Filled in again in Setări → Firmă, they reach the draft at once.
+    await firm.as.mutation(api.accounts.organizations.update, {
+      organizationId,
+      address: "Str. Morii 3, Cluj-Napoca",
+      county: "Cluj",
+    });
+    const fixed = await seller();
+    expect(fixed.address).toBe("Str. Morii 3");
+    expect(fixed.findings).toEqual([]);
+    expect(fixed.xml).toContain("Str. Morii 3");
+    await firm.as.mutation(api.invoices.invoices.issue, {
+      invoiceId: advanceId,
+    });
+
+    // Issued, it keeps the firm as it was on the day.
+    await firm.as.mutation(api.accounts.organizations.update, {
+      organizationId,
+      address: "Str. Nouă 1, Cluj-Napoca",
+    });
+    const issued = await seller();
+    expect(issued.address).toBe("Str. Morii 3");
+    expect(issued.xml).toContain("Str. Morii 3");
+    expect(issued.xml).not.toContain("Str. Nouă 1");
   });
 
   test("another firm sees nothing, and a deleted Deviz takes its drafts along", async () => {
