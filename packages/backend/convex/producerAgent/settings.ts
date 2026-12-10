@@ -79,13 +79,24 @@ export async function monthSpendUsd(
   ctx: QueryCtx,
   now: number,
 ): Promise<number> {
-  const since = romanianMonthStart(now);
+  return await spendSinceUsd(ctx, romanianMonthStart(now));
+}
+
+/** What the agent's kinds of AI work started since `since` cost. */
+export async function spendSinceUsd(
+  ctx: QueryCtx,
+  since: number,
+  until = Number.POSITIVE_INFINITY,
+): Promise<number> {
   let total = 0;
   for (const kind of agentJobKinds) {
     const jobs = ctx.db
       .query("aiJobs")
       .withIndex("by_kind", (q) =>
-        q.eq("kind", kind).gte("_creationTime", since),
+        q
+          .eq("kind", kind)
+          .gte("_creationTime", since)
+          .lt("_creationTime", until),
       );
     for await (const job of jobs) {
       total += job.costUsd ?? 0;
