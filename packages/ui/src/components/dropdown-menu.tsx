@@ -1,193 +1,159 @@
 "use client";
 
-import * as DropdownMenuPrimitive from "@radix-ui/react-dropdown-menu";
-import {
-  CheckIcon,
-  ChevronRightIcon,
-  DotFilledIcon,
-} from "@radix-ui/react-icons";
 import * as React from "react";
-
 import { cn } from "../utils";
+import { loadOnIntent } from "../utils/load-on-intent";
+import {
+  PendingTrigger,
+  type TriggerIntent,
+  useTriggerIntent,
+} from "../utils/pending-trigger";
+import { composeRefs } from "../utils/slot";
+import type * as Parts from "./overlays/menu-parts";
 
-const DropdownMenu = DropdownMenuPrimitive.Root;
+// A menu of actions opened from a button. Its behavior is UI-SDK's menu,
+// which a page loads once a pointer or the focus reaches a trigger, or once
+// the browser is idle (overlays/menu-parts.tsx). Until then the trigger is a
+// plain button that remembers a press, and the menu opens as soon as the
+// behavior is here.
+const menus = loadOnIntent(() => import("./overlays/menu-parts"));
 
-const DropdownMenuTrigger = DropdownMenuPrimitive.Trigger;
+interface MenuState extends TriggerIntent {
+  open: boolean;
+  setOpen: (open: boolean) => void;
+}
 
-const DropdownMenuGroup = DropdownMenuPrimitive.Group;
+const MenuContext = React.createContext<MenuState | null>(null);
 
-const DropdownMenuPortal = DropdownMenuPrimitive.Portal;
+function useMenu(part: string): MenuState {
+  const menu = React.useContext(MenuContext);
+  if (!menu) throw new Error(`${part} must be inside a DropdownMenu`);
+  return menu;
+}
 
-const DropdownMenuSub = DropdownMenuPrimitive.Sub;
+interface DropdownMenuProps {
+  open?: boolean;
+  defaultOpen?: boolean;
+  onOpenChange?: (open: boolean) => void;
+  // false lets a press outside the open menu reach what it lands on.
+  modal?: boolean;
+  children?: React.ReactNode;
+}
 
-const DropdownMenuRadioGroup = DropdownMenuPrimitive.RadioGroup;
+function DropdownMenu({
+  open: openProp,
+  defaultOpen = false,
+  onOpenChange,
+  modal = true,
+  children,
+}: DropdownMenuProps) {
+  const parts = menus.useModule();
+  const [uncontrolled, setUncontrolled] = React.useState(defaultOpen);
+  const open = openProp ?? uncontrolled;
+  const { intent, hadFocus, trigger } = useTriggerIntent();
+  const setOpen = (next: boolean) => {
+    setUncontrolled(next);
+    onOpenChange?.(next);
+  };
+  const state = { open, setOpen, intent, hadFocus, trigger };
+  return (
+    <MenuContext value={state}>
+      {parts ? (
+        <parts.Menu
+          open={open}
+          onOpenChange={setOpen}
+          modal={modal}
+          intent={intent}
+          hadFocus={hadFocus}
+          trigger={trigger}
+        >
+          {children}
+        </parts.Menu>
+      ) : (
+        children
+      )}
+    </MenuContext>
+  );
+}
 
-const DropdownMenuSubTrigger = React.forwardRef<
-  React.ElementRef<typeof DropdownMenuPrimitive.SubTrigger>,
-  React.ComponentPropsWithoutRef<typeof DropdownMenuPrimitive.SubTrigger> & {
-    inset?: boolean;
+// The button that opens the menu.
+function DropdownMenuTrigger({ ref, ...props }: Parts.TriggerProps) {
+  const menu = useMenu("DropdownMenuTrigger");
+  const parts = menus.useModule();
+  if (!parts) {
+    return (
+      <PendingTrigger
+        ref={ref}
+        state={menu}
+        warm={menus.warm}
+        popup="menu"
+        {...props}
+      />
+    );
   }
->(({ className, inset, children, ...props }, ref) => (
-  <DropdownMenuPrimitive.SubTrigger
-    ref={ref}
-    className={cn(
-      "flex min-h-8 cursor-default select-none items-center gap-2 rounded-sm px-2 py-1.5 text-body text-ink-2 outline-none focus:bg-tile focus:text-ink data-[state=open]:bg-tile data-[state=open]:text-ink [&_svg]:size-4 [&_svg]:shrink-0",
-      inset && "pl-8",
-      className,
-    )}
-    {...props}
-  >
-    {children}
-    <ChevronRightIcon className="ml-auto h-4 w-4" />
-  </DropdownMenuPrimitive.SubTrigger>
-));
-DropdownMenuSubTrigger.displayName =
-  DropdownMenuPrimitive.SubTrigger.displayName;
+  return (
+    <parts.Trigger
+      data-state={menu.open ? "open" : "closed"}
+      {...props}
+      ref={composeRefs(ref, menu.trigger)}
+    />
+  );
+}
 
-const DropdownMenuSubContent = React.forwardRef<
-  React.ElementRef<typeof DropdownMenuPrimitive.SubContent>,
-  React.ComponentPropsWithoutRef<typeof DropdownMenuPrimitive.SubContent>
->(({ className, ...props }, ref) => (
-  // In a portal, so the parent menu's rounded, clipped box never cuts it off.
-  <DropdownMenuPrimitive.Portal>
-    <DropdownMenuPrimitive.SubContent
-      ref={ref}
+/**
+ * A part that renders the loaded behavior's part. It's only ever inside the
+ * menu's content, which shows once the behavior is here.
+ */
+function loadedPart<Name extends keyof typeof Parts>(name: Name) {
+  type Props = React.ComponentProps<(typeof Parts)[Name]>;
+  function Part(props: Props) {
+    const parts = menus.useModule();
+    if (!parts) return null;
+    const Loaded = parts[name] as React.ComponentType<object>;
+    return <Loaded {...(props as object)} />;
+  }
+  return Part;
+}
+
+const DropdownMenuContent = loadedPart("Content");
+const DropdownMenuItem = loadedPart("Item");
+const DropdownMenuCheckboxItem = loadedPart("CheckboxItem");
+const DropdownMenuRadioGroup = loadedPart("RadioGroup");
+const DropdownMenuRadioItem = loadedPart("RadioItem");
+const DropdownMenuGroup = loadedPart("Group");
+const DropdownMenuSeparator = loadedPart("Separator");
+const DropdownMenuSub = loadedPart("Sub");
+const DropdownMenuSubTrigger = loadedPart("SubTrigger");
+const DropdownMenuSubContent = loadedPart("SubContent");
+
+function DropdownMenuLabel({
+  className,
+  inset,
+  ...props
+}: React.ComponentProps<"div"> & { inset?: boolean }) {
+  return (
+    <div
       className={cn(
-        "z-50 min-w-[8rem] overflow-hidden rounded-md bg-popover p-1 text-popover-foreground shadow-overlay data-[state=open]:animate-in data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=open]:fade-in-0 data-[state=closed]:zoom-out-95 data-[state=open]:zoom-in-95 data-[side=bottom]:slide-in-from-top-2 data-[side=left]:slide-in-from-right-2 data-[side=right]:slide-in-from-left-2 data-[side=top]:slide-in-from-bottom-2",
+        "px-2 pb-1 pt-2 text-caption text-ink-3",
+        inset && "pl-8",
         className,
       )}
       {...props}
     />
-  </DropdownMenuPrimitive.Portal>
-));
-DropdownMenuSubContent.displayName =
-  DropdownMenuPrimitive.SubContent.displayName;
+  );
+}
 
-const DropdownMenuContent = React.forwardRef<
-  React.ElementRef<typeof DropdownMenuPrimitive.Content>,
-  React.ComponentPropsWithoutRef<typeof DropdownMenuPrimitive.Content>
->(({ className, sideOffset = 4, ...props }, ref) => (
-  <DropdownMenuPrimitive.Portal>
-    <DropdownMenuPrimitive.Content
-      ref={ref}
-      sideOffset={sideOffset}
-      className={cn(
-        "z-50 min-w-[8rem] overflow-hidden rounded-md bg-popover p-1 text-popover-foreground shadow-overlay",
-        "data-[state=open]:animate-in data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=open]:fade-in-0 data-[state=closed]:zoom-out-95 data-[state=open]:zoom-in-95 data-[side=bottom]:slide-in-from-top-2 data-[side=left]:slide-in-from-right-2 data-[side=right]:slide-in-from-left-2 data-[side=top]:slide-in-from-bottom-2",
-        className,
-      )}
-      {...props}
-    />
-  </DropdownMenuPrimitive.Portal>
-));
-DropdownMenuContent.displayName = DropdownMenuPrimitive.Content.displayName;
-
-const DropdownMenuItem = React.forwardRef<
-  React.ElementRef<typeof DropdownMenuPrimitive.Item>,
-  React.ComponentPropsWithoutRef<typeof DropdownMenuPrimitive.Item> & {
-    inset?: boolean;
-  }
->(({ className, inset, ...props }, ref) => (
-  <DropdownMenuPrimitive.Item
-    ref={ref}
-    className={cn(
-      "relative flex min-h-8 cursor-default select-none items-center gap-2 rounded-sm px-2 py-1.5 text-body text-ink-2 outline-none transition-colors focus:bg-tile focus:text-ink data-[disabled]:pointer-events-none data-[disabled]:opacity-45 [&_svg]:size-4 [&_svg]:shrink-0",
-      inset && "pl-8",
-      className,
-    )}
-    {...props}
-  />
-));
-DropdownMenuItem.displayName = DropdownMenuPrimitive.Item.displayName;
-
-const DropdownMenuCheckboxItem = React.forwardRef<
-  React.ElementRef<typeof DropdownMenuPrimitive.CheckboxItem>,
-  React.ComponentPropsWithoutRef<typeof DropdownMenuPrimitive.CheckboxItem>
->(({ className, children, checked, ...props }, ref) => (
-  <DropdownMenuPrimitive.CheckboxItem
-    ref={ref}
-    className={cn(
-      "relative flex min-h-8 cursor-default select-none items-center gap-2 rounded-sm py-1.5 pl-8 pr-2 text-body text-ink-2 outline-none transition-colors focus:bg-tile focus:text-ink data-[state=checked]:text-ink data-[disabled]:pointer-events-none data-[disabled]:opacity-45",
-      className,
-    )}
-    checked={checked}
-    {...props}
-  >
-    <span className="absolute left-2 flex h-3.5 w-3.5 items-center justify-center">
-      <DropdownMenuPrimitive.ItemIndicator>
-        <CheckIcon className="h-4 w-4" />
-      </DropdownMenuPrimitive.ItemIndicator>
-    </span>
-    {children}
-  </DropdownMenuPrimitive.CheckboxItem>
-));
-DropdownMenuCheckboxItem.displayName =
-  DropdownMenuPrimitive.CheckboxItem.displayName;
-
-const DropdownMenuRadioItem = React.forwardRef<
-  React.ElementRef<typeof DropdownMenuPrimitive.RadioItem>,
-  React.ComponentPropsWithoutRef<typeof DropdownMenuPrimitive.RadioItem>
->(({ className, children, ...props }, ref) => (
-  <DropdownMenuPrimitive.RadioItem
-    ref={ref}
-    className={cn(
-      "relative flex min-h-8 cursor-default select-none items-center gap-2 rounded-sm py-1.5 pl-8 pr-2 text-body text-ink-2 outline-none transition-colors focus:bg-tile focus:text-ink data-[state=checked]:text-ink data-[disabled]:pointer-events-none data-[disabled]:opacity-45",
-      className,
-    )}
-    {...props}
-  >
-    <span className="absolute left-2 flex h-3.5 w-3.5 items-center justify-center">
-      <DropdownMenuPrimitive.ItemIndicator>
-        <DotFilledIcon className="h-4 w-4 fill-current" />
-      </DropdownMenuPrimitive.ItemIndicator>
-    </span>
-    {children}
-  </DropdownMenuPrimitive.RadioItem>
-));
-DropdownMenuRadioItem.displayName = DropdownMenuPrimitive.RadioItem.displayName;
-
-const DropdownMenuLabel = React.forwardRef<
-  React.ElementRef<typeof DropdownMenuPrimitive.Label>,
-  React.ComponentPropsWithoutRef<typeof DropdownMenuPrimitive.Label> & {
-    inset?: boolean;
-  }
->(({ className, inset, ...props }, ref) => (
-  <DropdownMenuPrimitive.Label
-    ref={ref}
-    className={cn(
-      "px-2 pb-1 pt-2 text-caption text-ink-3",
-      inset && "pl-8",
-      className,
-    )}
-    {...props}
-  />
-));
-DropdownMenuLabel.displayName = DropdownMenuPrimitive.Label.displayName;
-
-const DropdownMenuSeparator = React.forwardRef<
-  React.ElementRef<typeof DropdownMenuPrimitive.Separator>,
-  React.ComponentPropsWithoutRef<typeof DropdownMenuPrimitive.Separator>
->(({ className, ...props }, ref) => (
-  <DropdownMenuPrimitive.Separator
-    ref={ref}
-    className={cn("-mx-1 my-1 h-px bg-border", className)}
-    {...props}
-  />
-));
-DropdownMenuSeparator.displayName = DropdownMenuPrimitive.Separator.displayName;
-
-const DropdownMenuShortcut = ({
+function DropdownMenuShortcut({
   className,
   ...props
-}: React.HTMLAttributes<HTMLSpanElement>) => {
+}: React.ComponentProps<"span">) {
   return (
     <span
       className={cn("ml-auto text-meta text-ink-3", className)}
       {...props}
     />
   );
-};
-DropdownMenuShortcut.displayName = "DropdownMenuShortcut";
+}
 
 export {
   DropdownMenu,
@@ -196,7 +162,6 @@ export {
   DropdownMenuGroup,
   DropdownMenuItem,
   DropdownMenuLabel,
-  DropdownMenuPortal,
   DropdownMenuRadioGroup,
   DropdownMenuRadioItem,
   DropdownMenuSeparator,

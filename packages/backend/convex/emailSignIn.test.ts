@@ -6,8 +6,7 @@ import {
   setSystemTime,
   test,
 } from "bun:test";
-import { generateKeyPairSync, type KeyObject } from "node:crypto";
-import { type JWTPayload, SignJWT } from "jose";
+import { generateKeyPairSync } from "node:crypto";
 import { api, internal } from "./_generated/api";
 import {
   CODE_LENGTH,
@@ -28,26 +27,20 @@ const variables = [
   "JWT_PRIVATE_KEY",
   "AUTH_RESEND_KEY",
   "AUTH_EMAIL_FROM",
-  "BOTID_CHECK",
+  "TURNSTILE_CHECK",
   "TURNSTILE_SECRET_KEY",
 ] as const;
-// Vercel's OIDC issuer for the team, its keys, and the key it signs with.
-const VERCEL_ISSUER = "https://oidc.vercel.com/orvibo";
-const vercelKey = generateKeyPairSync("rsa", { modulusLength: 2048 });
-const VERCEL_KEY_ID = "vercel-test-key";
-const vercelKeys = {
-  keys: [
-    {
-      ...vercelKey.publicKey.export({ format: "jwk" }),
-      kid: VERCEL_KEY_ID,
-      alg: "RS256",
-      use: "sig",
-    },
-  ],
-};
-const PRODUCTION = "owner:orvibo:project:devize:environment:production";
 const TURNSTILE_VERIFY_URL =
   "https://challenges.cloudflare.com/turnstile/v0/siteverify";
+const TURNSTILE_SECRET = "turnstile-test-secret";
+// What Cloudflare's siteverify answers for a token the sign-in page's widget
+// got.
+const passed = {
+  success: true,
+  action: TURNSTILE_ACTION,
+  hostname: "devize-app.orvibo.workers.dev",
+  challenge_ts: "2026-12-10T10:00:00.000Z",
+};
 // What Cloudflare's siteverify answers for each token; any other token is one
 // it never issued.
 let turnstileAnswers: Record<string, object> = {};
@@ -57,35 +50,10 @@ let sent: SentEmail[] = [];
 // Every address asked for, besides Resend's.
 let requested: string[] = [];
 
-/**
- * An OIDC token as Vercel gives the app's production functions, good for an
- * hour, with `claims` changed and signed with `key`.
- */
-async function vercelToken(
-  claims: JWTPayload = {},
-  key: KeyObject = vercelKey.privateKey,
-) {
-  const now = Math.floor(Date.now() / 1000);
-  return await new SignJWT({
-    iss: VERCEL_ISSUER,
-    aud: "https://vercel.com/orvibo",
-    sub: PRODUCTION,
-    owner: "orvibo",
-    project: "devize",
-    environment: "production",
-    iat: now,
-    nbf: now,
-    exp: now + 60 * 60,
-    ...claims,
-  })
-    .setProtectedHeader({ alg: "RS256", kid: VERCEL_KEY_ID, typ: "JWT" })
-    .sign(key);
-}
-
 beforeEach(() => {
   sent = [];
   requested = [];
-  turnstileAnswers = {};
+  turnstileAnswers = { good: passed };
   turnstileChecks = [];
   process.env.AUTH_LOG_LEVEL = "ERROR";
   process.env.SITE_URL = "http://localhost:3000";
@@ -94,7 +62,8 @@ beforeEach(() => {
     .export({ type: "pkcs8", format: "pem" })
     .toString();
   process.env.AUTH_RESEND_KEY = "re_test";
-  // Resend, Vercel and Cloudflare answer in memory; nothing leaves the test.
+  process.env.TURNSTILE_SECRET_KEY = TURNSTILE_SECRET;
+  // Resend and Cloudflare answer in memory; nothing leaves the test.
   globalThis.fetch = (async (input: RequestInfo | URL, init?: RequestInit) => {
     const url = String(input);
     if (url !== "https://api.resend.com/emails") {
@@ -109,12 +78,6 @@ beforeEach(() => {
             "error-codes": ["invalid-input-response"],
           },
         );
-      }
-      if (
-        url === `${VERCEL_ISSUER}/.well-known/jwks` ||
-        url === "https://oidc.vercel.com/.well-known/jwks"
-      ) {
-        return Response.json(vercelKeys);
       }
       throw new Error(`Unexpected request to ${url}`);
     }
@@ -132,18 +95,17 @@ afterEach(() => {
 });
 
 /**
- * Asks for a code as the app's /api/sign-in-code does, with Vercel's token
- * unless `oidcToken` says otherwise (null for none).
+ * Asks for a code as the sign-in page does, with a token Cloudflare confirms
+ * unless `turnstileToken` says otherwise (null for none).
  */
 async function requestCode(
   t: TestConvex,
   email: string,
-  oidcToken?: string | null,
+  turnstileToken: unknown = "good",
 ) {
-  const token = oidcToken === undefined ? await vercelToken() : oidcToken;
   return await t.action(api.auth.signIn, {
     provider: "email-code",
-    params: token === null ? { email } : { email, oidcToken: token },
+    params: turnstileToken === null ? { email } : { email, turnstileToken },
   });
 }
 
@@ -344,147 +306,14 @@ describe("email sign-in", () => {
   });
 });
 
-describe("email sign-in behind Vercel BotID", () => {
-  async function refused(t: TestConvex, oidcToken: string | null) {
-    await expect(requestCode(t, "ana@example.com", oidcToken)).rejects.toThrow(
-      /forbidden/,
-    );
-  }
-
-  test("sends a code only with Vercel's token for the app's functions", async () => {
-    const t = setup();
-    const otherKey = generateKeyPairSync("rsa", { modulusLength: 2048 });
-    // No token, and tokens that aren't Vercel's for this project's production
-    // or preview functions.
-    await refused(t, null);
-    await refused(t, "not-a-token");
-    await refused(t, await vercelToken({}, otherKey.privateKey));
-    await refused(
-      t,
-      await vercelToken({
-        sub: "owner:orvibo:project:other-app:environment:production",
-      }),
-    );
-    // What a laptop gets from `vercel env pull`.
-    await refused(
-      t,
-      await vercelToken({
-        sub: "owner:orvibo:project:devize:environment:development",
-      }),
-    );
-    await refused(t, await vercelToken({ aud: "https://vercel.com/acme" }));
-    await refused(
-      t,
-      await vercelToken({ exp: Math.floor(Date.now() / 1000) - 120 }),
-    );
-    // Far longer than any token Vercel gives.
-    await refused(t, await vercelToken({ padding: "x".repeat(8192) }));
-    // Keys are only ever fetched from Vercel.
-    await refused(t, await vercelToken({ iss: "https://attacker.example" }));
-    expect(
-      requested.some((url) => !url.startsWith("https://oidc.vercel.com/")),
-    ).toBe(false);
-    // Nothing is sent or stored for a refused request.
-    expect(sent).toHaveLength(0);
-    expect(await t.run(async (ctx) => ctx.db.query("users").collect())).toEqual(
-      [],
-    );
-
-    await requestCode(t, "ana@example.com");
-    await requestCode(
-      t,
-      "bob@example.com",
-      await vercelToken({
-        sub: "owner:orvibo:project:devize:environment:preview",
-        environment: "preview",
-      }),
-    );
-    expect(sent.map((email) => email.to[0])).toEqual([
-      "ana@example.com",
-      "bob@example.com",
-    ]);
-    // The code itself signs in, with no token.
-    const result = await t.action(api.auth.signIn, {
-      provider: "email-code",
-      params: { email: "ana@example.com", code: codeIn(sent[0]) },
-    });
-    expect(result.tokens?.token).toBeString();
-  });
-
-  test("takes the tokens Vercel signs under the global issuer mode", async () => {
-    const t = setup();
-    await requestCode(
-      t,
-      "ana@example.com",
-      await vercelToken({ iss: "https://oidc.vercel.com" }),
-    );
-    expect(sent).toHaveLength(1);
-  });
-
-  test("sends no code while Vercel's keys are out of reach", async () => {
-    const t = setup();
-    const answering = globalThis.fetch;
-    globalThis.fetch = (async (
-      input: RequestInfo | URL,
-      init?: RequestInit,
-    ) => {
-      if (String(input).startsWith("https://oidc.vercel.com/")) {
-        throw new TypeError("fetch failed");
-      }
-      return answering(input, init);
-    }) as typeof fetch;
-    await refused(t, await vercelToken());
-    expect(sent).toHaveLength(0);
-  });
-
-  test("sends codes without a token where the check is off", async () => {
-    process.env.BOTID_CHECK = "off";
-    const t = setup();
-    await requestCode(t, "ana@example.com", null);
-    expect(sent).toHaveLength(1);
-  });
-
-  test("can't be skipped by asking the provider that sends the codes", async () => {
-    const t = setup();
-    await expect(
-      t.action(api.auth.signIn, {
-        provider: "email-code-sender",
-        params: { email: "ana@example.com" },
-      }),
-    ).rejects.toThrow(/not configured/);
-    expect(sent).toHaveLength(0);
-  });
-});
-
 describe("email sign-in behind Cloudflare Turnstile", () => {
-  const SECRET = "turnstile-test-secret";
-  // A token the sign-in page's widget got, as Cloudflare answers for it.
-  const passed = {
-    success: true,
-    action: TURNSTILE_ACTION,
-    hostname: "devize-app.orvibo.workers.dev",
-    challenge_ts: "2026-12-10T10:00:00.000Z",
-  };
-
-  async function requestWithTurnstile(
-    t: TestConvex,
-    email: string,
-    turnstileToken: unknown,
-  ) {
-    return await t.action(api.auth.signIn, {
-      provider: "email-code",
-      params: { email, turnstileToken },
-    });
-  }
-
   async function refused(t: TestConvex, turnstileToken: unknown) {
     await expect(
-      requestWithTurnstile(t, "ana@example.com", turnstileToken),
+      requestCode(t, "ana@example.com", turnstileToken),
     ).rejects.toThrow(/forbidden/);
   }
 
   test("sends a code only for a token Cloudflare confirms for the sign-in page", async () => {
-    process.env.TURNSTILE_SECRET_KEY = SECRET;
     turnstileAnswers = {
       good: passed,
       // A widget elsewhere on the same site key, such as a future form.
@@ -496,13 +325,14 @@ describe("email sign-in behind Cloudflare Turnstile", () => {
     await refused(t, "other-form");
     await refused(t, "never-issued");
     // Not worth asking Cloudflare about.
+    await refused(t, null);
     await refused(t, "");
     await refused(t, 42);
     await refused(t, "x".repeat(2049));
     expect(turnstileChecks).toEqual([
-      { secret: SECRET, response: "spent" },
-      { secret: SECRET, response: "other-form" },
-      { secret: SECRET, response: "never-issued" },
+      { secret: TURNSTILE_SECRET, response: "spent" },
+      { secret: TURNSTILE_SECRET, response: "other-form" },
+      { secret: TURNSTILE_SECRET, response: "never-issued" },
     ]);
     // Nothing is sent or stored for a refused request.
     expect(sent).toHaveLength(0);
@@ -510,8 +340,9 @@ describe("email sign-in behind Cloudflare Turnstile", () => {
       [],
     );
 
-    await requestWithTurnstile(t, "ana@example.com", "good");
+    await requestCode(t, "ana@example.com", "good");
     expect(sent.map((email) => email.to[0])).toEqual(["ana@example.com"]);
+    // The code itself signs in, with no token.
     const result = await t.action(api.auth.signIn, {
       provider: "email-code",
       params: { email: "ana@example.com", code: codeIn(sent[0]) },
@@ -520,7 +351,7 @@ describe("email sign-in behind Cloudflare Turnstile", () => {
   });
 
   test("passes no token while TURNSTILE_SECRET_KEY is missing", async () => {
-    turnstileAnswers = { good: passed };
+    delete process.env.TURNSTILE_SECRET_KEY;
     const t = setup();
     await refused(t, "good");
     expect(turnstileChecks).toHaveLength(0);
@@ -528,7 +359,6 @@ describe("email sign-in behind Cloudflare Turnstile", () => {
   });
 
   test("sends no code while Cloudflare is out of reach or failing", async () => {
-    process.env.TURNSTILE_SECRET_KEY = SECRET;
     const t = setup();
     const answering = globalThis.fetch;
     let failure: "network" | "error page" = "network";
@@ -550,12 +380,23 @@ describe("email sign-in behind Cloudflare Turnstile", () => {
     expect(sent).toHaveLength(0);
   });
 
-  test("leaves BotID's tokens working while the app moves", async () => {
-    process.env.TURNSTILE_SECRET_KEY = SECRET;
+  test("sends codes without a token where the check is off", async () => {
+    process.env.TURNSTILE_CHECK = "off";
     const t = setup();
-    await requestCode(t, "ana@example.com");
+    await requestCode(t, "ana@example.com", null);
     expect(sent).toHaveLength(1);
     expect(turnstileChecks).toHaveLength(0);
+  });
+
+  test("can't be skipped by asking the provider that sends the codes", async () => {
+    const t = setup();
+    await expect(
+      t.action(api.auth.signIn, {
+        provider: "email-code-sender",
+        params: { email: "ana@example.com" },
+      }),
+    ).rejects.toThrow(/not configured/);
+    expect(sent).toHaveLength(0);
   });
 });
 

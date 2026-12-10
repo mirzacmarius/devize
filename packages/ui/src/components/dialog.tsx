@@ -1,124 +1,198 @@
 "use client";
 
-import * as DialogPrimitive from "@radix-ui/react-dialog";
-import { X } from "lucide-react";
 import * as React from "react";
 import { cn } from "../utils";
+import { loadOnIntent } from "../utils/load-on-intent";
+import { Slot } from "../utils/slot";
 
-const Dialog = DialogPrimitive.Root;
+// A window over the page. Its behavior is UI-SDK's dialog, which a page loads
+// only when a dialog opens, or once the browser is idle (overlays/
+// dialog-panel.tsx): the parts here hold the open state and the layout, and
+// stay out of the page's first download.
+const panels = loadOnIntent(() => import("./overlays/dialog-panel"));
 
-const DialogTrigger = DialogPrimitive.Trigger;
+interface DialogState {
+  open: boolean;
+  setOpen: (open: boolean) => void;
+  modal: boolean;
+}
 
-const DialogPortal = DialogPrimitive.Portal;
+const DialogContext = React.createContext<DialogState | null>(null);
 
-const DialogClose = DialogPrimitive.Close;
+function useDialog(part: string): DialogState {
+  const dialog = React.useContext(DialogContext);
+  if (!dialog) throw new Error(`${part} must be inside a Dialog`);
+  return dialog;
+}
 
-const DialogOverlay = React.forwardRef<
-  React.ElementRef<typeof DialogPrimitive.Overlay>,
-  React.ComponentPropsWithoutRef<typeof DialogPrimitive.Overlay>
->(({ className, ...props }, ref) => (
-  <DialogPrimitive.Overlay
-    ref={ref}
-    className={cn(
-      "fixed inset-0 z-50 bg-scrim backdrop-blur-[1px] data-[state=open]:animate-in data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=open]:fade-in-0",
-      className,
-    )}
-    {...props}
-  />
-));
-DialogOverlay.displayName = DialogPrimitive.Overlay.displayName;
+interface DialogProps {
+  open?: boolean;
+  defaultOpen?: boolean;
+  onOpenChange?: (open: boolean) => void;
+  // Whether the rest of the page is inert while it's open.
+  modal?: boolean;
+  children?: React.ReactNode;
+}
 
-interface DialogContentProps
-  extends React.ComponentPropsWithoutRef<typeof DialogPrimitive.Content> {
+function Dialog({
+  open: openProp,
+  defaultOpen = false,
+  onOpenChange,
+  modal = true,
+  children,
+}: DialogProps) {
+  const [uncontrolled, setUncontrolled] = React.useState(defaultOpen);
+  const open = openProp ?? uncontrolled;
+  const setOpen = (next: boolean) => {
+    setUncontrolled(next);
+    onOpenChange?.(next);
+  };
+  return (
+    <DialogContext value={{ open, setOpen, modal }}>{children}</DialogContext>
+  );
+}
+
+interface DialogTriggerProps extends React.ComponentProps<"button"> {
+  asChild?: boolean;
+}
+
+// A button that opens the dialog. The focus comes back to it on close.
+function DialogTrigger({
+  asChild,
+  onClick,
+  onFocus,
+  onPointerEnter,
+  ...props
+}: DialogTriggerProps) {
+  const dialog = useDialog("DialogTrigger");
+  const Comp = asChild ? Slot : "button";
+  return (
+    <Comp
+      type={asChild ? undefined : "button"}
+      aria-haspopup="dialog"
+      aria-expanded={dialog.open}
+      data-state={dialog.open ? "open" : "closed"}
+      {...props}
+      onPointerEnter={(event: React.PointerEvent<HTMLButtonElement>) => {
+        onPointerEnter?.(event);
+        panels.warm();
+      }}
+      onFocus={(event: React.FocusEvent<HTMLButtonElement>) => {
+        onFocus?.(event);
+        panels.warm();
+      }}
+      onClick={(event: React.MouseEvent<HTMLButtonElement>) => {
+        onClick?.(event);
+        if (!event.defaultPrevented) dialog.setOpen(!dialog.open);
+      }}
+    />
+  );
+}
+
+interface DialogContentProps extends React.ComponentProps<"div"> {
   // The close button's name for screen readers, from the app's locale.
   closeLabel?: string;
   // For content without the usual padding, whose title isn't where it expects.
   closeClassName?: string;
+  // Runs as the dialog closes; cancel the event after moving the focus
+  // yourself, and the focus stays there.
+  onCloseAutoFocus?: (event: Event) => void;
 }
 
-const DialogContent = React.forwardRef<
-  React.ElementRef<typeof DialogPrimitive.Content>,
-  DialogContentProps
->(
-  (
-    { className, children, closeLabel = "Închide", closeClassName, ...props },
-    ref,
-  ) => (
-    <DialogPortal>
-      <DialogOverlay />
-      <DialogPrimitive.Content
-        ref={ref}
-        className={cn(
-          "fixed left-[50%] top-[50%] z-50 grid max-h-[calc(100dvh-24px)] w-[calc(100%-24px)] max-w-lg translate-x-[-50%] translate-y-[-50%] gap-4 overflow-y-auto rounded-xl bg-background p-6 shadow-overlay duration-200 data-[state=open]:animate-in data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=open]:fade-in-0 data-[state=closed]:zoom-out-95 data-[state=open]:zoom-in-95 data-[state=closed]:slide-out-to-left-1/2 data-[state=closed]:slide-out-to-top-[48%] data-[state=open]:slide-in-from-left-1/2 data-[state=open]:slide-in-from-top-[48%]",
-          className,
-        )}
-        {...props}
-      >
+function DialogContent(props: DialogContentProps) {
+  const dialog = useDialog("DialogContent");
+  const Panel = panels.useModule(dialog.open)?.DialogPanel;
+  // Mounted from the first open on, so it can animate out and return the
+  // focus when it closes.
+  const [opened, setOpened] = React.useState(dialog.open);
+  if (dialog.open && !opened) setOpened(true);
+  if (!Panel || !opened) return null;
+  return (
+    <Panel
+      {...props}
+      open={dialog.open}
+      onOpenChange={dialog.setOpen}
+      modal={dialog.modal}
+    />
+  );
+}
+
+function DialogHeader({ className, ...props }: React.ComponentProps<"div">) {
+  return (
+    <div
+      className={cn("flex flex-col gap-1 pr-6 text-left", className)}
+      {...props}
+    />
+  );
+}
+
+function DialogFooter({ className, ...props }: React.ComponentProps<"div">) {
+  return (
+    <div
+      className={cn(
+        "flex flex-col-reverse gap-2 sm:flex-row sm:justify-end",
+        className,
+      )}
+      {...props}
+    />
+  );
+}
+
+// Names the dialog. Inside DialogContent.
+function DialogTitle({ className, ...props }: React.ComponentProps<"h2">) {
+  const Title = panels.useModule()?.DialogTitle;
+  if (!Title) return null;
+  return (
+    <Title className={cn("text-title-card text-ink", className)} {...props} />
+  );
+}
+
+// Describes the dialog. Inside DialogContent.
+function DialogDescription({ className, ...props }: React.ComponentProps<"p">) {
+  const Description = panels.useModule()?.DialogDescription;
+  if (!Description) return null;
+  return (
+    <Description className={cn("text-body text-ink-2", className)} {...props} />
+  );
+}
+
+interface DialogCloseProps
+  extends Omit<React.ComponentProps<"button">, "value"> {
+  asChild?: boolean;
+}
+
+// A button that closes the dialog.
+function DialogClose({
+  asChild,
+  children,
+  onClick,
+  ...props
+}: DialogCloseProps) {
+  const dialog = useDialog("DialogClose");
+  const Close = panels.useModule()?.DialogClose;
+  if (Close) {
+    return asChild && React.isValidElement(children) ? (
+      <Close render={children} onClick={onClick} {...props} />
+    ) : (
+      <Close onClick={onClick} {...props}>
         {children}
-        {/* On the title's line, at the content's edge. */}
-        <DialogPrimitive.Close
-          className={cn(
-            "absolute right-6 top-7 rounded-md text-ink-3 ring-offset-background transition-colors hover:text-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:pointer-events-none",
-            closeClassName,
-          )}
-        >
-          <X className="h-4 w-4" />
-          <span className="sr-only">{closeLabel}</span>
-        </DialogPrimitive.Close>
-      </DialogPrimitive.Content>
-    </DialogPortal>
-  ),
-);
-DialogContent.displayName = DialogPrimitive.Content.displayName;
-
-const DialogHeader = ({
-  className,
-  ...props
-}: React.HTMLAttributes<HTMLDivElement>) => (
-  <div
-    className={cn("flex flex-col gap-1 pr-6 text-left", className)}
-    {...props}
-  />
-);
-DialogHeader.displayName = "DialogHeader";
-
-const DialogFooter = ({
-  className,
-  ...props
-}: React.HTMLAttributes<HTMLDivElement>) => (
-  <div
-    className={cn(
-      "flex flex-col-reverse gap-2 sm:flex-row sm:justify-end",
-      className,
-    )}
-    {...props}
-  />
-);
-DialogFooter.displayName = "DialogFooter";
-
-const DialogTitle = React.forwardRef<
-  React.ElementRef<typeof DialogPrimitive.Title>,
-  React.ComponentPropsWithoutRef<typeof DialogPrimitive.Title>
->(({ className, ...props }, ref) => (
-  <DialogPrimitive.Title
-    ref={ref}
-    className={cn("text-title-card text-ink", className)}
-    {...props}
-  />
-));
-DialogTitle.displayName = DialogPrimitive.Title.displayName;
-
-const DialogDescription = React.forwardRef<
-  React.ElementRef<typeof DialogPrimitive.Description>,
-  React.ComponentPropsWithoutRef<typeof DialogPrimitive.Description>
->(({ className, ...props }, ref) => (
-  <DialogPrimitive.Description
-    ref={ref}
-    className={cn("text-body text-ink-2", className)}
-    {...props}
-  />
-));
-DialogDescription.displayName = DialogPrimitive.Description.displayName;
+      </Close>
+    );
+  }
+  const Comp = asChild ? Slot : "button";
+  return (
+    <Comp
+      type={asChild ? undefined : "button"}
+      {...props}
+      onClick={(event: React.MouseEvent<HTMLButtonElement>) => {
+        onClick?.(event);
+        if (!event.defaultPrevented) dialog.setOpen(false);
+      }}
+    >
+      {children}
+    </Comp>
+  );
+}
 
 export {
   Dialog,
@@ -127,8 +201,6 @@ export {
   DialogDescription,
   DialogFooter,
   DialogHeader,
-  DialogOverlay,
-  DialogPortal,
   DialogTitle,
   DialogTrigger,
 };

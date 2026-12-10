@@ -1,10 +1,12 @@
 import { afterEach, beforeEach, describe, expect, test } from "bun:test";
-import { signInRedirect } from "./redirects";
+import { appOrigin, signInRedirect } from "./redirects";
 
-const APP = "https://devize-app.orvibo.workers.dev";
+const SITE = "https://devize-app.orvibo.workers.dev";
+// Another address the app answers at, such as a domain it moves to.
+const APP = "https://app.devize.example";
 
 beforeEach(() => {
-  process.env.SITE_URL = "https://devize-orvibo.vercel.app/";
+  process.env.SITE_URL = `${SITE}/`;
 });
 
 afterEach(() => {
@@ -13,19 +15,15 @@ afterEach(() => {
 });
 
 describe("signInRedirect", () => {
-  test("sends a path or query, as the app on Vercel passes, to SITE_URL", () => {
+  test("sends a path or query to SITE_URL, as Convex Auth does", () => {
     expect(signInRedirect("/estimates?firm=1")).toBe(
-      "https://devize-orvibo.vercel.app/estimates?firm=1",
+      `${SITE}/estimates?firm=1`,
     );
-    expect(signInRedirect("?next=%2F")).toBe(
-      "https://devize-orvibo.vercel.app?next=%2F",
-    );
-    expect(signInRedirect("https://devize-orvibo.vercel.app/invite/x")).toBe(
-      "https://devize-orvibo.vercel.app/invite/x",
-    );
+    expect(signInRedirect("?next=%2F")).toBe(`${SITE}?next=%2F`);
+    expect(signInRedirect(`${SITE}/invite/x`)).toBe(`${SITE}/invite/x`);
   });
 
-  test("sends someone back to the app on Cloudflare once its origin is listed", () => {
+  test("sends someone back to another address once its origin is listed", () => {
     expect(() => signInRedirect(`${APP}/estimates`)).toThrow(/redirectTo/);
     process.env.AUTH_REDIRECT_ORIGINS = ` http://localhost:3000, ${APP}/ `;
     expect(signInRedirect(`${APP}/estimates`)).toBe(`${APP}/estimates`);
@@ -43,9 +41,9 @@ describe("signInRedirect", () => {
       `${APP}.attacker.example/`,
       `${APP}:8443/`,
       `${APP}\\@attacker.example`,
-      "https://devize-orvibo.vercel.app.attacker.example/",
-      "https://attacker.example/?https://devize-orvibo.vercel.app",
-      "http://devize-app.orvibo.workers.dev/",
+      `${SITE}.attacker.example/`,
+      `https://attacker.example/?${SITE}`,
+      "http://app.devize.example/",
     ]) {
       expect(() => signInRedirect(address)).toThrow(/redirectTo/);
     }
@@ -63,5 +61,22 @@ describe("signInRedirect", () => {
   test("names the missing variable instead of sending anyone anywhere", () => {
     delete process.env.SITE_URL;
     expect(() => signInRedirect("/")).toThrow(/SITE_URL/);
+  });
+});
+
+describe("appOrigin", () => {
+  test("is the origin of an address on SITE_URL or a listed origin", () => {
+    expect(appOrigin(`${SITE}/settings/billing`)).toBe(SITE);
+    expect(appOrigin(`${APP}/settings/billing`)).toBeNull();
+    process.env.AUTH_REDIRECT_ORIGINS = `${APP}/`;
+    expect(appOrigin(`${APP}/settings/billing`)).toBe(APP);
+  });
+
+  test("is null for any other site, or no address at all", () => {
+    process.env.AUTH_REDIRECT_ORIGINS = APP;
+    expect(appOrigin(`${APP}.evil.example/settings/billing`)).toBeNull();
+    expect(appOrigin(`${SITE}@evil.example/`)).toBeNull();
+    expect(appOrigin(SITE.replace("https:", "http:"))).toBeNull();
+    expect(appOrigin("/settings/billing")).toBeNull();
   });
 });

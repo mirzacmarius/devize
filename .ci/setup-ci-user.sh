@@ -1,6 +1,6 @@
 #!/bin/sh
 # Runs devize's CI checks as their own macOS account, devize-ci, instead of as
-# you (docs/adr/0059). The PR gate itself stays yours: it reads GitHub and posts
+# you (docs/adr/0064). The PR gate itself stays yours: it reads GitHub and posts
 # ci-cd/gate with your gh login. Only the checks, which run the code of each PR,
 # move to an account that cannot read your files, keys or tokens.
 #

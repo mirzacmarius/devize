@@ -40,7 +40,10 @@ import {
   todayInput,
 } from "@/lib/format";
 import { useCurrentLocale, useScopedI18n } from "@/locales/client";
-import { NewEstimateDialog } from "../estimates/_components/new-estimate-dialog";
+import {
+  NewEstimateDialog,
+  newEstimateIntent,
+} from "../estimates/_components/lazy-new-estimate-dialog";
 
 type Overview = FunctionReturnType<typeof api.home.overview>;
 type Todo = Overview["todo"][number];
@@ -88,7 +91,7 @@ export function HomePage() {
         })}
         actions={
           <FootAction>
-            <Button onClick={() => setCreating(true)}>
+            <Button {...newEstimateIntent} onClick={() => setCreating(true)}>
               <Plus aria-hidden />
               {t("newEstimate")}
             </Button>
@@ -568,7 +571,11 @@ function RecentCard({
         {recent?.length === 0 ? (
           <div className="flex flex-wrap items-center justify-between gap-3">
             <p className="m-0 text-body text-ink-2">{t("empty")}</p>
-            <Button variant="outline" onClick={onNewEstimate}>
+            <Button
+              variant="outline"
+              {...newEstimateIntent}
+              onClick={onNewEstimate}
+            >
               <Plus aria-hidden />
               {th("newEstimate")}
             </Button>
@@ -664,7 +671,12 @@ function SetupCard({
       key: "estimate",
       done: setup.estimates,
       action: (
-        <Button variant="outline" size="sm" onClick={onNewEstimate}>
+        <Button
+          variant="outline"
+          size="sm"
+          {...newEstimateIntent}
+          onClick={onNewEstimate}
+        >
           {t("estimateAction")}
         </Button>
       ),

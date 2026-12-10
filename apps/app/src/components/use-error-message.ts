@@ -12,6 +12,7 @@ const codeKeys: Record<string, ErrorKey> = {
   invalid: "invalid",
   locked: "locked",
   in_use: "inUse",
+  rate_limited: "rateLimited",
 };
 
 // The details people can act on; any other detail falls back to its code.
@@ -95,6 +96,9 @@ const detailKeys: Record<string, Record<string, ErrorKey>> = {
     postalCode: "invalidLength",
     address: "invalidLength",
     terms: "invalidTerms",
+    efacturaConnection: "invalidEfacturaConnection",
+    efacturaEnvironment: "invalidEfacturaEnvironment",
+    origin: "invalidOrigin",
   },
   not_found: {
     invitation: "notFoundInvitation",
@@ -104,6 +108,7 @@ const detailKeys: Record<string, Record<string, ErrorKey>> = {
     guarantee: "notFoundGuarantee",
     release: "notFoundRelease",
     baseCatalog: "notFoundBaseCatalog",
+    efacturaConnection: "invalidEfacturaConnection",
   },
   forbidden: {
     domain: "forbiddenDomain",
@@ -141,6 +146,10 @@ const detailKeys: Record<string, Record<string, ErrorKey>> = {
     invoice: "lockedInvoice",
     storno: "lockedStorno",
     unapproved: "lockedUnapproved",
+    efacturaConnection: "lockedEfacturaConnection",
+  },
+  rate_limited: {
+    efactura: "rateLimitedEfactura",
   },
 };
 

@@ -14,7 +14,7 @@ const CODE_LENGTH = 8;
 const RESEND_AFTER_SECONDS = 30;
 // Set where a code goes only to someone Cloudflare Turnstile let through
 // (ADR 0055). Without it, Convex decides alone: a development deployment
-// with BOTID_CHECK=off sends codes to anyone.
+// with TURNSTILE_CHECK=off sends codes to anyone.
 const TURNSTILE_SITE_KEY = import.meta.env.VITE_TURNSTILE_SITE_KEY || undefined;
 
 /**

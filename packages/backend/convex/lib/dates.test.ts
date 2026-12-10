@@ -4,6 +4,7 @@ import {
   checkMonth,
   monthsUntil,
   romanianDate,
+  romanianDateTime,
   romanianMonth,
 } from "./dates";
 
@@ -23,6 +24,17 @@ describe("romanianDate", () => {
     expect(romanianDate(Date.parse("2026-03-28T21:30:00Z"))).toBe("2026-03-28");
     expect(romanianDate(Date.parse("2026-10-24T21:30:00Z"))).toBe("2026-10-25");
     expect(romanianDate(Date.parse("2026-10-25T21:30:00Z"))).toBe("2026-10-25");
+  });
+});
+
+describe("romanianDateTime", () => {
+  test("is the date and minute in Romania", () => {
+    expect(romanianDateTime(Date.parse("2026-12-10T10:05:30Z"))).toBe(
+      "2026-12-10T12:05",
+    );
+    expect(romanianDateTime(Date.parse("2026-07-01T21:30:00Z"))).toBe(
+      "2026-07-02T00:30",
+    );
   });
 });
 
