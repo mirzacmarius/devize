@@ -31,7 +31,7 @@
             "bun.lock",
             "bunfig.toml",
             "turbo.json",
-            "tsconfig.json",
+            "tsconfig*.json",
             ".node-version",
             ".ci/"
           ]
@@ -49,6 +49,7 @@
             "package.json",
             "bun.lock",
             "bunfig.toml",
+            "test.preload.ts",
             "tsconfig.json",
             ".node-version",
             ".ci/"

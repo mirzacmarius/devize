@@ -8,8 +8,7 @@
   "scripts": {
     "clean": "rm -rf .turbo node_modules",
     "lint": "biome check .",
-    "format": "biome --write .",
-    "typecheck": "tsc --noEmit"
+    "format": "biome --write ."
   },
   "devDependencies": {
     "@types/react": "19.3.0",

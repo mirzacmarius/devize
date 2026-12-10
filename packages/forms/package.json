@@ -17,8 +17,7 @@
   },
   "scripts": {
     "clean": "rm -rf .turbo node_modules",
-    "lint": "biome lint",
-    "typecheck": "tsc --noEmit"
+    "lint": "biome lint"
   },
   "dependencies": {
     "@devize/backend": "workspace:*",
