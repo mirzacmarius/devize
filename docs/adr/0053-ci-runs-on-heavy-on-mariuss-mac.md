@@ -19,7 +19,7 @@ A check runs in a copy of the tree under `~/compute-router.noindex`, with the No
 - CI costs nothing, whether the repository is public or private.
 - CI runs only while the Mac is awake. A PR that an agent opens while it sleeps stays `pending` until it wakes, and nobody merges it on CI's word meanwhile. The Mac should not sleep on power.
 - Agents read `ci-cd/gate`, a commit status (`gh api repos/mirzacmarius/devize/commits/<sha>/status`), not a check run.
-- The Mac runs the code of every PR that Marius's login pushes, with his account's rights. Agents push as that login, so what they push runs there. Heavy runs nothing that anyone else pushed.
+- The Mac runs the code of every PR that Marius's login pushes, with his account's rights. ADR 0059 moves the checks to their own account, `devize-ci`. Agents push as that login, so what they push runs there. Heavy runs nothing that anyone else pushed.
 - Moving `packageManager` to another Bun fails every check ("job requests Bun …, but it is not installed") until `.ci/setup-mac.sh` runs again on the Mac.
 - Heavy is v0, published in December 2026, and its author promises no support. The script pins a commit; moving it is a PR of its own.
 - `check.yml` ran beside the gate until the gate had passed on the Mac, and was then removed: the repository uses no Actions minutes.

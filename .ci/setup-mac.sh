@@ -104,7 +104,14 @@ mkdir -p "$HOME/.local/bin" "$HOME/.local/share/compute-router"
 ln -sfn "$HEAVY_SRC/router/heavy.py" "$HOME/.local/bin/heavy"
 # Heavy starts this after each job to delete the copies nobody used for hours.
 ln -sfn "$HEAVY_SRC/router/cleanup.py" "$HOME/.local/share/compute-router/cleanup.py"
-heavy host add
+# With devize-ci (.ci/setup-ci-user.sh), the host is that account, set at the end.
+ci_user=devize-ci
+if dscl . -read "/Users/$ci_user" >/dev/null 2>&1; then
+  ci_account=yes
+else
+  ci_account=no
+  heavy host add
+fi
 
 # The exact Bun of package.json, where heavy's runner looks for it.
 bun_version=$(sed -n 's/.*"packageManager": *"bun@\([0-9][0-9.]*\)".*/\1/p' package.json)
@@ -174,9 +181,14 @@ EOF
 launchctl bootout "gui/$(id -u)/$LABEL" 2>/dev/null || true
 launchctl bootstrap "gui/$(id -u)" "$plist"
 
+if [ "$ci_account" = yes ]; then
+  sh "$root/.ci/setup-ci-user.sh"
+fi
+
 say ""
 say "The gate runs: open PRs into main get the ci-cd/gate status within a few minutes."
 say "Log: $log"
+[ "$ci_account" = yes ] || say "Checks run as you. To run them as their own account: sh .ci/setup-ci-user.sh (docs/adr/0059)"
 say "Dashboard: python3 $HEAVY_SRC/dashboard/factory/server.py, then http://127.0.0.1:43002/"
 if pmset -g 2>/dev/null | grep -Eq '^ +sleep +[1-9]'; then
   say "This Mac sleeps when idle, and PRs wait while it sleeps: turn on Prevent automatic sleeping (System Settings > Energy)."
