@@ -17,7 +17,8 @@ UI-SDK is heavier than Radix. Measured alone, with Vite and Brotli: its dialog 5
 
 ## Consequences
 
-- Radix's dialog, dropdown menu, tooltip, select and icons are gone; avatar, scroll area, switch and slot remain, one family per PR.
+- Radix is gone from the repository. The popups moved in this PR; the rest followed one family per PR: our own `Slot` (`utils/slot.tsx`) and `Switch` (PR #93), our own `Avatar` (PR #99), and the scroll area, which no page used, was deleted.
+- The switch and the avatar are a few lines of our own, not UI-SDK's: they show on first view, where UI-SDK's would bring its core along (Brotli, alone: switch 16.7 kB against Radix's 4.8, avatar 13.3 against 3.1). Ours keep Radix's markup and behavior: a `button` with `role="switch"`, `aria-checked` and `data-state`; an image shown only once it has loaded, with the initials until then or when it fails. The avatar took about 1.8 kB off every page.
 - Measured on main after the toasts and dialogs began loading on intent (PR #84): every app page lost about 29 kB of cold-entry JS (Acasă 192.3 → 163.5 kB, Brotli), half of it route JS (52.5 → 38.3 kB); six more pages fit the budgets, and `budgets-over.json` was written again.
 - A popup's first open may wait for its chunk on a slow line when the pointer goes straight to it; the press is kept and it opens on arrival.
 - UI-SDK is in beta (0.1.0-beta.25, pinned exactly). A version bump is a deliberate PR that tests the popups in a browser.

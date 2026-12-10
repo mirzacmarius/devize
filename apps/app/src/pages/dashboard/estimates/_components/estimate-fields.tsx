@@ -13,7 +13,7 @@ import { useFirm } from "@/components/firm-provider";
 import { counties } from "@/lib/counties";
 import { useScopedI18n } from "@/locales/client";
 
-// Radix Select keeps "" for "nothing chosen", so "no client" needs a value.
+// The Select keeps "" for "nothing chosen", so "no client" needs a value.
 const NONE = "none";
 
 export type Store = NonNullable<Doc<"estimates">["preferredStore"]>;
