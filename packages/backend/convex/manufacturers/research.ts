@@ -180,6 +180,12 @@ export const save = internalMutation({
     await ctx.scheduler.runAfter(0, internal.manufacturers.retention.review, {
       manufacturerId: manufacturer._id,
     });
+    // What research found changes its priority for the agent (ADR 0058).
+    await ctx.scheduler.runAfter(
+      0,
+      internal.producerAgent.priority.recomputeOne,
+      { manufacturerId: manufacturer._id },
+    );
     return null;
   },
 });

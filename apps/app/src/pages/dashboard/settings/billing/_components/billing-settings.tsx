@@ -31,13 +31,21 @@ import { Textarea } from "@devize/ui/textarea";
 import { useMutation, useQuery } from "convex/react";
 import type { FunctionReturnType } from "convex/server";
 import { Plus } from "lucide-react";
-import { type FormEvent, useState } from "react";
+import { type FormEvent, lazy, Suspense, useState } from "react";
 import { DecimalInput } from "@/components/decimal-input";
 import { Field } from "@/components/field";
 import { useFirm } from "@/components/firm-provider";
 import { useRun } from "@/components/use-run";
 import { formatInputNumber, parseDecimal } from "@/lib/format";
 import { useCurrentLocale, useScopedI18n } from "@/locales/client";
+
+// The firm's connection to SPV comes a moment after the page, at its foot
+// (byte budgets, ADR 0056).
+const EfacturaConnectionCard = lazy(() =>
+  import("./efactura-connection").then((module) => ({
+    default: module.EfacturaConnectionCard,
+  })),
+);
 
 type Settings = FunctionReturnType<typeof api.invoices.settings.get>;
 type Series = Settings["series"][number];
@@ -62,7 +70,9 @@ export function BillingSettings() {
     <>
       <DetailsForm key={firm._id} settings={settings} />
       <SeriesCard settings={settings} />
-      <EfacturaCard />
+      <Suspense fallback={null}>
+        <EfacturaConnectionCard />
+      </Suspense>
     </>
   );
 }
@@ -512,22 +522,5 @@ function RenumberDialog({
         </DialogFooter>
       </DialogContent>
     </Dialog>
-  );
-}
-
-/** Where the firm stands with e-Factura, and what sending from Devize will need. */
-function EfacturaCard() {
-  const t = useScopedI18n("settings.billing");
-  return (
-    <Card>
-      <CardHeader className="grid justify-stretch gap-1">
-        <CardTitle>{t("efacturaTitle")}</CardTitle>
-        <CardDescription>{t("efacturaDescription")}</CardDescription>
-      </CardHeader>
-      <CardContent>
-        <p className="m-0 text-body text-ink-2">{t("efacturaManual")}</p>
-        <p className="m-0 text-meta text-ink-3">{t("efacturaNext")}</p>
-      </CardContent>
-    </Card>
   );
 }

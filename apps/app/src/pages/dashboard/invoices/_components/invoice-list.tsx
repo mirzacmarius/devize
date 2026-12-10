@@ -3,6 +3,7 @@ import { Button } from "@devize/ui/button";
 import { EmptyState } from "@devize/ui/empty-state";
 import { Icons } from "@devize/ui/icons";
 import { PageHeader } from "@devize/ui/page-header";
+import { toast } from "@devize/ui/sonner";
 import { StatusPill } from "@devize/ui/status-pill";
 import {
   Table,
@@ -13,7 +14,7 @@ import {
   TableRow,
 } from "@devize/ui/table";
 import { cn } from "@devize/ui/utils";
-import { usePaginatedQuery, useQuery } from "convex/react";
+import { useMutation, usePaginatedQuery, useQuery } from "convex/react";
 import { useState } from "react";
 import { Figure, FigureStrip } from "@/components/figure-strip";
 import { useFirm } from "@/components/firm-provider";
@@ -28,6 +29,8 @@ import { Link } from "@/components/link";
 import { ListToolbar } from "@/components/list-toolbar";
 import { Nil } from "@/components/nil";
 import { SegmentedControl } from "@/components/segmented-control";
+import { useRun } from "@/components/use-run";
+import { WarningNote } from "@/components/warning-note";
 import {
   formatCalendarDay,
   formatCount,
@@ -69,6 +72,12 @@ export function InvoiceList() {
     organizationId: firm._id,
     today,
   });
+  const run = useRun();
+  const sendAll = useMutation(api.efactura.send.sendAll);
+  const [sending, setSending] = useState(false);
+  // Connected to SPV, the list sends what's due itself.
+  const spv = anaf?.spv;
+  const canSendAll = spv?.status === "active" && spv.sendable > 0;
 
   return (
     <>
@@ -90,14 +99,36 @@ export function InvoiceList() {
                 firmName={firm.name}
                 className="max-sm:[&>svg]:hidden"
               />
-              {anaf?.firstLate && (
+              {canSendAll ? (
                 <FootAction>
-                  <Button asChild>
-                    <Link href={`/invoices/${anaf.firstLate}`}>
-                      {t("lateAction")}
-                    </Link>
+                  <Button
+                    type="button"
+                    variant={anaf?.firstLate ? "default" : "outline"}
+                    disabled={sending}
+                    onClick={async () => {
+                      setSending(true);
+                      const result = await run(() =>
+                        sendAll({ organizationId: firm._id }),
+                      );
+                      setSending(false);
+                      if (result.ok) {
+                        toast.success(t("sentAll", { count: result.value }));
+                      }
+                    }}
+                  >
+                    {t("sendAll", { count: Math.min(spv.sendable, 25) })}
                   </Button>
                 </FootAction>
+              ) : (
+                anaf?.firstLate && (
+                  <FootAction>
+                    <Button asChild>
+                      <Link href={`/invoices/${anaf.firstLate}`}>
+                        {t("lateAction")}
+                      </Link>
+                    </Button>
+                  </FootAction>
+                )
               )}
             </>
           )
@@ -164,6 +195,17 @@ export function InvoiceList() {
               }
             />
           </FigureStrip>
+          {spv && spv.status !== "active" && (
+            <WarningNote role="alert" className="-mt-1 mb-1">
+              {t("spvProblem")}{" "}
+              <Link
+                href="/settings/billing"
+                className="text-ink underline underline-offset-2"
+              >
+                {t("efactura.settings")}
+              </Link>
+            </WarningNote>
+          )}
           <ListToolbar>
             <SegmentedControl
               label={t("filterLabel")}
@@ -303,6 +345,7 @@ export function InvoiceList() {
                       {live && (
                         <EfacturaPill
                           status={row.efactura.status}
+                          environment={row.efactura.environment}
                           late={row.efactura.deadline < today}
                           deadline={formatCalendarDay(
                             row.efactura.deadline,

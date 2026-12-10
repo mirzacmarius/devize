@@ -4,6 +4,7 @@ import { v } from "convex/values";
 import { accountTables } from "./accounts/tables";
 import { aiTables } from "./ai/tables";
 import { catalogTables } from "./catalog/tables";
+import { efacturaTables } from "./efactura/tables";
 import { estimateTables } from "./estimates/tables";
 import { exchangeTables } from "./exchange/tables";
 import { invoiceTables } from "./invoices/tables";
@@ -11,6 +12,7 @@ import { manufacturerTables } from "./manufacturers/tables";
 import { materialTables } from "./materials/tables";
 import { offerTables } from "./offers/tables";
 import { priceTables } from "./prices/tables";
+import { producerAgentTables } from "./producerAgent/tables";
 import { producerTables } from "./producers/tables";
 import { progressTables } from "./progress/tables";
 import { proposalTables } from "./proposals/tables";
@@ -56,12 +58,14 @@ export default defineSchema({
   ...aiTables,
   ...manufacturerTables,
   ...producerTables,
+  ...producerAgentTables,
   ...proposalTables,
   ...materialTables,
   ...systemTables,
   ...takeoffTables,
   ...progressTables,
   ...invoiceTables,
+  ...efacturaTables,
   ...templateTables,
   ...exchangeTables,
 });

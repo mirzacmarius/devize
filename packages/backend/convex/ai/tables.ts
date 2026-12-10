@@ -30,5 +30,7 @@ export const aiTables = {
     .index("by_organizationId", ["organizationId"])
     .index("by_manufacturerId", ["manufacturerId"])
     .index("by_normImportId", ["normImportId"])
-    .index("by_createdBy_and_kind", ["createdBy", "kind"]),
+    .index("by_createdBy_and_kind", ["createdBy", "kind"])
+    // What the Agentul de producători spent this month (producerAgent/).
+    .index("by_kind", ["kind"]),
 };
