@@ -120,7 +120,7 @@ cd apps/app && bun run e2e
 - `E2E_THROTTLE=1` replays the timings of `e2e/performance.e2e.ts` on a slow phone; `E2E_TRACE=on` records traces; `E2E_VERBOSE=1` shows the servers' output. The report is in `apps/app/e2e/.output/report`.
 - A test signs in without email: it makes the person, the firm and the session through the backend (`e2e/support/backend.ts`), and the `test` of `e2e/support/test.ts` gives each test its own (`test.use({ account: "none" | "new" | "firm" })`).
 
-CI is [heavy](https://github.com/pnkfluffy/heavy), on Marius's Mac (`docs/adr/0053`). It runs the checks of `.ci/factory.json` on each open pull request and posts the `ci-cd/gate` status. To make a Mac the CI machine, turn on Remote Login (System Settings → General → Sharing), then run `sh .ci/setup-mac.sh` from an up-to-date checkout of `main`. Run it again after `package.json` moves to another Bun, with heavy's other machines switched on: it puts that Bun on them too.
+CI is [heavy](https://github.com/pnkfluffy/heavy), on Marius's Mac (`docs/adr/0053`). It runs the checks of `.ci/factory.json` on each open pull request and posts the `ci-cd/gate` status. The checks share one Turbo cache on the Mac and run only for the parts a change touches (`docs/adr/0067`). To make a Mac the CI machine, turn on Remote Login (System Settings → General → Sharing), then run `sh .ci/setup-mac.sh` from an up-to-date checkout of `main`. Run it again after `package.json` moves to another Bun, with heavy's other machines switched on: it puts that Bun on them too.
 
 ## Deployment
 
