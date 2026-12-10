@@ -257,7 +257,12 @@ function UsernameForm({ username }: { username: string }) {
               )}
             />
             {error && (
-              <p id="username-error" className="m-0 text-meta text-danger">
+              // Announced when it shows, and read with the field after.
+              <p
+                id="username-error"
+                role="alert"
+                className="m-0 text-meta text-danger"
+              >
                 {error}
               </p>
             )}

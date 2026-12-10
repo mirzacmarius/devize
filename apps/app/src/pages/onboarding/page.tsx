@@ -84,7 +84,12 @@ export default function OnboardingUsername() {
               )}
             />
             {error && (
-              <span id="username-error" className="text-meta text-danger">
+              // Announced when it shows, and read with the field after.
+              <span
+                id="username-error"
+                role="alert"
+                className="text-meta text-danger"
+              >
                 {error}
               </span>
             )}
