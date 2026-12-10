@@ -1,0 +1,19 @@
+# The agent follows up, and Claude sorts the replies
+
+Stage 2 of the Agentul de producători (ADR 0058). Marius asked on 10 December 2026 for a module that also keeps in touch with Producători once they are written to. This stage does it without Devize sending email: every email is still a draft a super admin approves and sends from their own mailbox (ADR 0006).
+
+## What changes
+
+- **The dossier goes in the email.** The first email and its follow-ups say how many firms put the Producător's products in their devize in the last three months and how many searched for its norms without finding them, each only from three firms up, so a count never points at one firm. For a Producător without norms (variant B), they add that a sample norm is ready from its public data sheet and offer to send it. The counts come from Devize's own tables and the product's name from the dossier, never from the model's prose. A draft nobody edited is rendered again when its dossier is ready.
+- **Two follow-ups, then none.** While the agent is on, its hourly run drafts a first follow-up 7 days after the first email and a second 21 days after it (and at least 10 after the first follow-up), in the same thread (`Re:`), with the same opt-out and the same note on where the address was found. The second says it is the last. None is drafted for a firm that answered, declined, was excluded or claimed its profile, whose address or domain asked us to stop, or whose first email lost its recipient to erasure; one a super admin rejected or undid from the journal is never drafted again. Follow-ups cost no AI, so they go on when the month's budget is spent.
+- **Replies are pasted and sorted.** On the Producător's page a super admin pastes a reply from their mailbox, with the address it came from if they want the answer to go there. Claude sorts it (interested, question, later, declined, stop, norms sent, someone else, automatic answer, other), writes a summary without names, addresses or phone numbers (any left are replaced), a day to come back on for "later", and, for the kinds that need one, an answer. Then Devize acts: any answer but an automatic one takes back the follow-ups not sent; the firm moves to replied, as a status set by hand does (ADR 0043, 0049); "declined" declines it; "stop" puts the address on the suppression list, takes back every email not sent, declines the firm and starts its erasure at once.
+- **Claude's answers are drafts too.** Unlike the first email, an answer to someone who wrote to us is written by the model, between the template's greeting and its signature with the opt-out. It is marked as written by Claude, a person approves it like every email, and the prompt keeps it to what Devize is and does: no deadlines, prices, contracts or partnerships. When money, contracts or legal terms come up, the reply is marked for Marius, and the answer only says he will write back.
+- **The relationship on one panel.** The Producător's page shows where the firm stands (found, researched, email drafted, contacted, in conversation, profile claimed, norms received, stopped), the next step and its date, the follow-ups and answers waiting for approval, and a history of emails sent, replies as sorted and norms received.
+
+## What is kept
+
+The reply's text and the address it came from are arguments of one action and its mutations, never of the scheduler or a table: only its kind, the summary, a day to come back, whether Marius answers, and the drafted answer stay (`producerReplies`). The answer is an email like the others and follows their retention; an answer whose recipient is erased is deleted, since it was written for them. Replies go when their Producător is deleted.
+
+## Later
+
+Reading replies from a connected company mailbox, and sending approved segments on their own, wait for Devize's domain (stage 3 in ADR 0058).

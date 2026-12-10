@@ -5,10 +5,12 @@ import { getController, namesController, privacyPageUrl } from "../privacy";
 import { createClaimLink } from "../producers/claimLinks";
 import { isSuppressed } from "./admin";
 import {
+  type DossierVars,
   type EmailIssue,
   type EmailVariant,
   lintEmail,
   renderInitialEmail,
+  renderOutreachEmail,
   renderThanksEmail,
   type Sender,
   type TemplateVars,
@@ -55,6 +57,9 @@ export async function checkEmail(
   },
 ): Promise<EmailIssue[]> {
   const issues = lintEmail(email);
+  if (email.step === "reply") {
+    issues.push({ code: "ai_written", level: "warning" });
+  }
   const privacyPage = privacyPageUrl();
   if (
     privacyPage &&
@@ -148,6 +153,43 @@ export function emailVariantFor(
     : "B";
 }
 
+/**
+ * What the agent's dossier on the manufacturer adds to its emails (ADR 0062):
+ * the demand counted for its last priority and the product of its sample
+ * norm, if one is ready.
+ */
+export async function dossierVarsFor(
+  ctx: QueryCtx,
+  manufacturerId: Id<"manufacturers">,
+): Promise<DossierVars | undefined> {
+  const [score, dossier] = await Promise.all([
+    ctx.db
+      .query("agentScores")
+      .withIndex("by_manufacturerId", (q) =>
+        q.eq("manufacturerId", manufacturerId),
+      )
+      .first(),
+    ctx.db
+      .query("agentDossiers")
+      .withIndex("by_manufacturerId", (q) =>
+        q.eq("manufacturerId", manufacturerId),
+      )
+      .first(),
+  ]);
+  const firms = score?.demand.resourceFirms ?? 0;
+  const searchers = score?.demand.searchFirms ?? 0;
+  const sample =
+    dossier?.status === "ready" ? dossier.norm?.product.name.trim() : undefined;
+  if (!firms && !searchers && !sample) {
+    return undefined;
+  }
+  return {
+    ...(firms ? { firms } : {}),
+    ...(searchers ? { searchers } : {}),
+    ...(sample ? { sample } : {}),
+  };
+}
+
 async function templateVarsFor(
   ctx: QueryCtx,
   manufacturer: Doc<"manufacturers">,
@@ -160,6 +202,7 @@ async function templateVarsFor(
     )
     .take(50);
   const recipient = await chooseRecipient(ctx, contacts, recommended);
+  const dossier = await dossierVarsFor(ctx, manufacturer._id);
   return {
     to: recipient?.email,
     vars: {
@@ -170,6 +213,7 @@ async function templateVarsFor(
       addressSourceUrl: recipient?.email
         ? recipient.sourceUrl
         : (recipient?.url ?? recipient?.sourceUrl),
+      ...(dossier ? { dossier } : {}),
     },
   };
 }
@@ -374,8 +418,14 @@ export async function redirectDraft(
   manufacturer: Doc<"manufacturers">,
   message: Doc<"outreachMessages">,
 ) {
-  const { vars, to } = await templateVarsFor(ctx, manufacturer, undefined);
-  const email = renderInitialEmail(
+  const fresh = await templateVarsFor(ctx, manufacturer, undefined);
+  const { to } = fresh;
+  const vars: TemplateVars = {
+    ...fresh.vars,
+    followup: message.vars.followup,
+  };
+  const email = renderOutreachEmail(
+    message.step === "thanks" ? "initial" : message.step,
     message.variant ?? emailVariantFor(manufacturer),
     vars,
     await getSender(ctx),
@@ -428,7 +478,8 @@ export async function rerenderDraft(
     }
     email = renderThanksEmail(vars, sender);
   } else {
-    email = renderInitialEmail(
+    email = renderOutreachEmail(
+      message.step,
       message.variant ?? "A",
       { ...vars, address: message.to ?? vars.address },
       sender,
@@ -446,4 +497,150 @@ export async function rerenderDraft(
     edited: false,
     updatedAt: Date.now(),
   });
+}
+
+/**
+ * Drafts a follow-up to the first email `first`, to the same recipient and in
+ * its thread, with the dossier as it stands now (ADR 0062). Like every email,
+ * it waits for a super admin's approval.
+ */
+export async function draftFollowup(
+  ctx: MutationCtx,
+  manufacturer: Doc<"manufacturers">,
+  step: "followup_1" | "followup_2",
+  first: Doc<"outreachMessages">,
+): Promise<Id<"outreachMessages">> {
+  const dossier = await dossierVarsFor(ctx, manufacturer._id);
+  const vars: TemplateVars = {
+    ...first.vars,
+    dossier,
+    followup: {
+      firstSentAt: first.sentAt ?? first._creationTime,
+      subject: first.subject,
+    },
+  };
+  const variant = first.variant ?? emailVariantFor(manufacturer);
+  const email = renderOutreachEmail(step, variant, vars, await getSender(ctx));
+  const now = Date.now();
+  return await ctx.db.insert("outreachMessages", {
+    manufacturerId: manufacturer._id,
+    step,
+    variant,
+    status: "draft",
+    to: first.to,
+    vars,
+    ...email,
+    issues: await checkEmail(ctx, manufacturer._id, {
+      ...email,
+      to: first.to,
+      step,
+      vars,
+    }),
+    edited: false,
+    updatedAt: now,
+    toSetAt: now,
+  });
+}
+
+/**
+ * Drafts the answer Claude wrote to a firm's reply, to the address the reply
+ * came from, in the thread of the first email when there is one. An answer
+ * still open for the firm is replaced.
+ */
+export async function draftAnswer(
+  ctx: MutationCtx,
+  manufacturer: Doc<"manufacturers">,
+  fields: { to?: string; answer: string },
+): Promise<Id<"outreachMessages">> {
+  const messages = await ctx.db
+    .query("outreachMessages")
+    .withIndex("by_manufacturerId", (q) =>
+      q.eq("manufacturerId", manufacturer._id),
+    )
+    .order("desc")
+    .take(50);
+  const first = messages.find(
+    (message) => message.step === "initial" && message.status === "sent",
+  );
+  const to =
+    fields.to && isEmail(fields.to) ? normalizeEmail(fields.to) : first?.to;
+  const vars: TemplateVars = {
+    firm: manufacturer.displayName ?? manufacturer.name,
+    address: to,
+    answer: fields.answer,
+    ...(first
+      ? {
+          followup: {
+            firstSentAt: first.sentAt ?? first._creationTime,
+            subject: first.subject,
+          },
+        }
+      : {}),
+  };
+  const email = renderOutreachEmail("reply", "A", vars, await getSender(ctx));
+  const now = Date.now();
+  const draft = {
+    to,
+    vars,
+    ...email,
+    issues: await checkEmail(ctx, manufacturer._id, {
+      ...email,
+      to,
+      step: "reply",
+      vars,
+    }),
+    status: "draft" as const,
+    edited: false,
+    approvedBy: undefined,
+    approvedAt: undefined,
+    updatedAt: now,
+    toSetAt: now,
+  };
+  const open = messages.find(
+    (message) =>
+      message.step === "reply" &&
+      (message.status === "draft" || message.status === "approved"),
+  );
+  if (open) {
+    await ctx.db.patch("outreachMessages", open._id, draft);
+    return open._id;
+  }
+  return await ctx.db.insert("outreachMessages", {
+    manufacturerId: manufacturer._id,
+    step: "reply",
+    ...draft,
+  });
+}
+
+/**
+ * Renders again the drafts nobody edited, the first email and its
+ * follow-ups, with the manufacturer's dossier as it now stands: once its
+ * sample norm is ready, the email can say so.
+ */
+export async function refreshDossierDrafts(
+  ctx: MutationCtx,
+  manufacturerId: Id<"manufacturers">,
+) {
+  const dossier = await dossierVarsFor(ctx, manufacturerId);
+  const messages = await ctx.db
+    .query("outreachMessages")
+    .withIndex("by_manufacturerId", (q) =>
+      q.eq("manufacturerId", manufacturerId),
+    )
+    .order("desc")
+    .take(50);
+  for (const message of messages) {
+    if (
+      message.status === "draft" &&
+      !message.edited &&
+      (message.step === "initial" ||
+        message.step === "followup_1" ||
+        message.step === "followup_2")
+    ) {
+      await rerenderDraft(ctx, {
+        ...message,
+        vars: { ...message.vars, dossier },
+      });
+    }
+  }
 }

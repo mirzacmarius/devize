@@ -266,7 +266,7 @@ function MessageRow({
           >
             {message.manufacturerName}
           </Link>
-          {message.step === "thanks" && <Pill>{t("thanks")}</Pill>}
+          {message.step !== "initial" && <Pill>{t(message.step)}</Pill>}
           <Pill tone={messageTone[message.status]}>
             {tAdmin(`status.message.${message.status}`)}
           </Pill>

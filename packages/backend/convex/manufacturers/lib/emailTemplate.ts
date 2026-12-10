@@ -18,7 +18,7 @@ Sunt {Prenume}, fondatorul Devize, o aplicație web în care constructorii și p
 
 {Fraza personalizată}
 
-{Cererea}
+{Dosarul}{Cererea}
 
 În schimb, {Firma} primește gratuit un profil de producător: își administrează normele și produsele și vede în câte devize sunt folosite.
 
@@ -48,6 +48,21 @@ export type ThanksVars = {
   consentRecorded: boolean;
 };
 
+// What the agent's dossier adds to an email (ADR 0062): how many firms put
+// the producer's products in their devize, how many searched for its norms,
+// and the product its sample norm was written for.
+export type DossierVars = {
+  firms?: number;
+  searchers?: number;
+  sample?: string;
+};
+
+// The first email a follow-up comes back to.
+export type FollowupVars = {
+  firstSentAt: number;
+  subject: string;
+};
+
 export type TemplateVars = {
   firm: string;
   personalization?: string;
@@ -55,6 +70,11 @@ export type TemplateVars = {
   address?: string;
   addressSourceUrl?: string;
   thanks?: ThanksVars;
+  dossier?: DossierVars;
+  followup?: FollowupVars;
+  // The answer Claude drafted to a firm's reply, without greeting or
+  // signature, which the template adds.
+  answer?: string;
 };
 
 export type Sender = {
@@ -82,15 +102,26 @@ export function renderInitialEmail(
   vars: TemplateVars,
   sender: Sender,
 ): { subject: string; body: string } {
-  const note =
-    !vars.address && vars.addressSourceUrl ? noteForForm : noteForAddress;
   const body = bodyTemplate
+    .replace("{Dosarul}", dossierParagraph(variant, vars))
     .replace(
       "{Cererea}",
       variant === "A" ? requestWithNorms : requestWithoutNorms,
     )
-    .replace("{Nota}", note);
-  const values = {
+    .replace("{Nota}", noteFor(vars));
+  const values = templateValues(vars, sender);
+  return {
+    subject: fill(subjectTemplate, values),
+    body: fill(body, values),
+  };
+}
+
+function noteFor(vars: TemplateVars) {
+  return !vars.address && vars.addressSourceUrl ? noteForForm : noteForAddress;
+}
+
+function templateValues(vars: TemplateVars, sender: Sender) {
+  return {
     Firma: vars.firm,
     "Fraza personalizată": vars.personalization,
     "produsele principale": vars.mainProducts,
@@ -101,10 +132,175 @@ export function renderInitialEmail(
     telefon: sender.phone,
     "link politica de confidențialitate": sender.privacyUrl,
   };
+}
+
+// Counts below this stay out of an email: they say little and could point
+// at a single firm.
+export const DEMAND_SHOWN_FROM = 3;
+
+/**
+ * What the dossier tells the firm, as a paragraph that ends in a blank line,
+ * or nothing: how many firms use or look for its products in Devize, and for
+ * a firm without norms, that a sample norm is ready. Values come from
+ * Devize's own counts and the firm's public data sheet, never from the
+ * model's prose.
+ */
+export function dossierParagraph(
+  variant: EmailVariant,
+  vars: Pick<TemplateVars, "firm" | "dossier">,
+): string {
+  const dossier = vars.dossier;
+  if (!dossier) {
+    return "";
+  }
+  const sentences: string[] = [];
+  const firms = (dossier.firms ?? 0) >= DEMAND_SHOWN_FROM ? dossier.firms : 0;
+  const searchers =
+    (dossier.searchers ?? 0) >= DEMAND_SHOWN_FROM ? dossier.searchers : 0;
+  if (firms && searchers) {
+    sentences.push(
+      `În ultimele trei luni, ${countOf(firms, "firmă", "firme")} au pus produse ${vars.firm} în devizele lor din Devize, iar ${searchers} au căutat norme pentru ele.`,
+    );
+  } else if (firms) {
+    sentences.push(
+      `În ultimele trei luni, ${countOf(firms, "firmă", "firme")} au pus produse ${vars.firm} în devizele lor din Devize.`,
+    );
+  } else if (searchers) {
+    sentences.push(
+      `În ultimele trei luni, ${countOf(searchers, "firmă", "firme")} au căutat în Devize norme pentru produse ${vars.firm} și nu le-au găsit.`,
+    );
+  }
+  if (variant === "B" && dossier.sample?.trim()) {
+    sentences.push(
+      `Ca să vedeți cum ar arăta, am scris deja, din fișa tehnică publică, o normă-exemplu pentru ${dossier.sample.trim()}; v-o trimit dacă vă interesează.`,
+    );
+  }
+  return sentences.length > 0 ? `${sentences.join(" ")}\n\n` : "";
+}
+
+// The two follow-ups, 7 and 21 days after the first email (ADR 0062). Short,
+// in the same thread, with the same opt-out; the second says it is the last.
+const followupRequest = {
+  A: "Dacă ne trimiteți normele de deviz pe care le aveți deja (PDF, Word sau Excel), le digitizăm noi și vi le arătăm spre verificare înainte să apară în Devize.",
+  B: "Dacă aveți norme sau consumuri specifice pentru {produsele principale}, ne ajută mult să le primim. Dacă nu, vi le propunem noi din fișele tehnice publice, iar echipa voastră doar le validează.",
+} as const;
+
+const followupBodies = {
+  followup_1: `Bună ziua,
+
+Revin la mesajul meu din {data primului email} despre normele de deviz {Firma}. {Cererea}
+
+{Dosarul}Dacă nu sunteți persoana potrivită, vă rog să-mi spuneți cui să scriu.
+
+Mulțumesc,
+{Prenume} {Nume}
+Fondator, Devize · {telefon}
+
+{Nota}`,
+  followup_2: `Bună ziua,
+
+Vă scriu ultima dată despre normele de deviz {Firma}, după mesajul din {data primului email}. {Cererea}
+
+{Dosarul}Dacă acum nu e momentul, nu vă mai scriu pe această temă; ne găsiți oricând răspunzând la acest mesaj.
+
+Mulțumesc,
+{Prenume} {Nume}
+Fondator, Devize · {telefon}
+
+{Nota}`,
+} as const;
+
+/** "Re: " before a subject that doesn't have it yet. */
+export function replySubject(subject: string): string {
+  return /^re:/i.test(subject.trim())
+    ? subject.trim()
+    : `Re: ${subject.trim()}`;
+}
+
+/**
+ * Renders a follow-up to the first email, in its thread: the same request,
+ * shorter, the dossier's counts, and the same note on the address.
+ */
+export function renderFollowupEmail(
+  step: "followup_1" | "followup_2",
+  variant: EmailVariant,
+  vars: TemplateVars,
+  sender: Sender,
+): { subject: string; body: string } {
+  const body = followupBodies[step]
+    .replace("{Cererea}", followupRequest[variant])
+    .replace("{Dosarul}", dossierParagraph(variant, vars))
+    .replace("{Nota}", noteFor(vars));
+  const values = {
+    ...templateValues(vars, sender),
+    "data primului email": vars.followup
+      ? letterDate(vars.followup.firstSentAt)
+      : undefined,
+  };
   return {
-    subject: fill(subjectTemplate, values),
+    subject: vars.followup
+      ? replySubject(vars.followup.subject)
+      : fill(subjectTemplate, values),
     body: fill(body, values),
   };
+}
+
+const answerBodyTemplate = `Bună ziua,
+
+{Răspunsul}
+
+Mulțumesc,
+{Prenume} {Nume}
+Fondator, Devize · {telefon}
+
+Dacă nu doriți alte mesaje de la Devize, răspundeți „stop” și nu vă mai scriem. Cum folosim datele de contact: {link politica de confidențialitate}.`;
+
+/**
+ * Renders the answer to a firm's reply: the text Claude drafted, between the
+ * fixed greeting and the signature with the opt-out. A person reads and
+ * approves it like every other email.
+ */
+export function renderReplyEmail(
+  vars: TemplateVars,
+  sender: Sender,
+): { subject: string; body: string } {
+  const answer = vars.answer?.trim();
+  const values = templateValues(vars, sender);
+  return {
+    subject: vars.followup
+      ? replySubject(vars.followup.subject)
+      : fill(subjectTemplate, values),
+    // The answer goes in after filling, so braces in it stay as written.
+    body: fill(answerBodyTemplate, values).replace(
+      "{Răspunsul}",
+      answer || "{Răspunsul}",
+    ),
+  };
+}
+
+export type MessageStep =
+  | "initial"
+  | "followup_1"
+  | "followup_2"
+  | "thanks"
+  | "reply";
+
+/** Renders an email of any step but the thank-you from its saved values. */
+export function renderOutreachEmail(
+  step: Exclude<MessageStep, "thanks">,
+  variant: EmailVariant,
+  vars: TemplateVars,
+  sender: Sender,
+): { subject: string; body: string } {
+  switch (step) {
+    case "initial":
+      return renderInitialEmail(variant, vars, sender);
+    case "followup_1":
+    case "followup_2":
+      return renderFollowupEmail(step, variant, vars, sender);
+    case "reply":
+      return renderReplyEmail(vars, sender);
+  }
 }
 
 // The answer to a Producător that sent its norms, with the link that lets
@@ -231,7 +427,8 @@ export type EmailIssue = {
     | "claim_link_mismatch"
     | "already_claimed"
     | "missing_controller"
-    | "recipient_erased";
+    | "recipient_erased"
+    | "ai_written";
   level: "error" | "warning";
   detail?: string;
 };

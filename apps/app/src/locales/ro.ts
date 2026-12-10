@@ -2622,6 +2622,7 @@ export default {
       norm_draft: "Normă din descriere",
       producer_discovery: "Descoperire producători",
       producer_sample_norm: "Normă-exemplu pentru dosar",
+      producer_reply: "Răspuns de la producător",
     },
     confidence: {
       high: "Încredere mare",
@@ -2711,6 +2712,8 @@ export default {
         "Pagina de confidențialitate nu spune încă cine răspunde de date. Completează operatorul în Setări.",
       recipient_erased:
         "Adresa destinatarului s-a șters, cum promite pagina de confidențialitate. Alege alt contact.",
+      ai_written:
+        "Textul e scris de Claude: citește-l cu atenție înainte să-l aprobi.",
     },
     erasures: {
       title: "Date șterse",
@@ -2995,6 +2998,80 @@ export default {
         claimed: "Profilul e deja revendicat, așa că nu mai trimitem link.",
         excluded: "Producătorul a cerut să nu mai fie contactat.",
       },
+      relationship: {
+        title: "Relația cu firma",
+        description:
+          "Unde a ajuns firma, ce urmează și ce s-a întâmplat până acum. Agentul pregătește revenirile la 7 și 21 de zile după primul email; răspunsurile firmei le lipești aici, iar Claude le sortează și scrie o ciornă de răspuns, pe care o aprobi ca pe orice email.",
+        stage: {
+          found: "Găsită",
+          researched: "Cercetată",
+          drafted: "Email pregătit",
+          contacted: "Contactată",
+          talking: "În discuție",
+          claimed: "Profil revendicat",
+          norms: "Norme primite",
+          stopped: "Oprită",
+        },
+        next: {
+          research: "Urmează cercetarea firmei.",
+          find_contact:
+            "Cercetarea n-a găsit o adresă de contact: adaug-o la „Contacte”.",
+          approve_email: "Aprobă emailul care așteaptă.",
+          send_email: "Trimite emailul aprobat, apoi marchează-l trimis.",
+          approve_answer: "Citește și aprobă răspunsul scris de Claude.",
+          owner_answers:
+            "Răspunde tu: firma întreabă despre bani, contracte sau condiții.",
+          wait_last: "Așteptăm răspunsul; nu mai urmează reveniri.",
+          come_back_open: "Firma a cerut să revenim mai târziu.",
+          import_norms:
+            "Firma a trimis normele: încarcă-le la „Norme primite”.",
+          send_thanks: "Pregătește mulțumirea cu linkul de revendicare.",
+          none: "Nimic de făcut acum.",
+        },
+        waitReply:
+          "Așteptăm răspunsul; agentul pregătește revenirea pe {date}.",
+        comeBack: "Firma a cerut să revenim pe {date}.",
+        step: {
+          initial: "Primul email",
+          followup_1: "Prima revenire",
+          followup_2: "A doua revenire",
+          thanks: "Mulțumire",
+          reply: "Răspuns scris de Claude",
+        },
+        pasteToggle: "Lipește răspunsul firmei",
+        history: "Istoric",
+      },
+      replies: {
+        form: {
+          text: "Textul răspunsului",
+          from: "Adresa care a scris (opțional)",
+          fromHint:
+            "Răspunsul lui Claude merge la această adresă; fără ea, la adresa primului email.",
+          submit: "Sortează cu Claude",
+          privacy:
+            "Textul și adresa nu se păstrează: rămân doar tipul răspunsului și un rezumat fără date personale.",
+          done: "Răspuns sortat: {kind}.",
+        },
+        replyKind: {
+          interested: "Interesați",
+          question: "Întrebare",
+          later: "Mai târziu",
+          declined: "Refuz",
+          stop: "Cer să nu le mai scriem",
+          norms_sent: "Au trimis normele",
+          wrong_person: "Altă persoană",
+          auto_reply: "Răspuns automat",
+          other: "Altceva",
+        },
+        needsOwner: "De răspuns de tine",
+        comeBackOn: "Revenim pe {date}",
+        timeline: {
+          email: "Email trimis",
+          found: "Găsită",
+          researched: "Cercetată",
+          norms: "Norme primite: {file}",
+        },
+      },
       imports: {
         title: "Norme primite",
         description:
@@ -3089,6 +3166,9 @@ export default {
       open: "Deschide",
       problems: "Probleme: {count}",
       thanks: "Mulțumire",
+      followup_1: "Revenirea 1",
+      followup_2: "Revenirea 2",
+      reply: "Răspuns",
       mailbox: {
         title: "De șters și din căsuța de email",
         description:

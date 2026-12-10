@@ -244,6 +244,14 @@ _Avoid_: Bot, crawler, outreach robot
 What the Agentul de producători prepares before a Producător is written to: how many firms use its products in their devize or searched for them, and a Normă-exemplu written by Claude from one of its public data sheets, marked as a draft for the Producător to confirm. A Normă-exemplu is never published. In code: `agentDossiers`. See `docs/adr/0058`.
 _Avoid_: File, case, lead
 
+**Revenire** (follow-up):
+One of the two emails the Agentul de producători drafts when a Producător doesn't answer the first: 7 and 21 days after it, in the same thread, after which nobody writes again. A super admin approves and sends it like the first email. In code: steps `followup_1` and `followup_2` of `outreachMessages`, `producerAgent/followups.ts`. See `docs/adr/0062`.
+_Avoid_: Reminder, nudge, chaser
+
+**Răspunsul producătorului** (producer reply):
+What a Producător wrote back, pasted by a super admin and sorted by Claude: its kind, a summary without names or addresses, and a draft answer for a super admin to approve. The text itself is not kept. In code: `producerReplies`, the step `reply` of `outreachMessages`. See `docs/adr/0062`.
+_Avoid_: Lead, response ticket
+
 **Furnizor** (supplier):
 A company that sells construction products and publishes price lists or answers requests for quotation.
 _Avoid_: Distributor (unless it only distributes), vendor

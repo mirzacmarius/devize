@@ -5,6 +5,7 @@ import { env, internalMutation } from "../_generated/server";
 import { activeResearchJob, queueResearch } from "../manufacturers/admin";
 import { activeDiscovery, startDiscovery } from "./discovery";
 import { startDossier } from "./dossiers";
+import { draftDueFollowups } from "./followups";
 import { logEvent } from "./journal";
 import { nextCategory } from "./lib/categories";
 import { pickDatasheet } from "./lib/datasheets";
@@ -53,20 +54,26 @@ async function byPriority(
 }
 
 /**
- * The agent's hourly run, while it is on and within its budget: one
- * discovery when the week's are not used up, then research and dossiers for
- * the best-ranked Producători, within each day's allowance. Research ends in
- * a first email draft that waits for a person's approval, as always.
+ * The agent's hourly run, while it is on: the follow-ups that are due, then,
+ * within its budget, one discovery when the week's are not used up, and
+ * research and dossiers for the best-ranked Producători, within each day's
+ * allowance. Research ends in a first email draft and follow-ups are drafts
+ * too: each waits for a person's approval, as always.
  */
 export const tick = internalMutation({
   args: {},
   returns: v.null(),
   handler: async (ctx) => {
     const settings = await getSettingsRow(ctx);
-    if (!settings?.enabled || !env.ANTHROPIC_API_KEY?.trim()) {
+    if (!settings?.enabled) {
       return null;
     }
     const now = Date.now();
+    // Follow-ups cost no AI, so they go on when the budget is spent.
+    await draftDueFollowups(ctx, now);
+    if (!env.ANTHROPIC_API_KEY?.trim()) {
+      return null;
+    }
     const spent = await monthSpendUsd(ctx, now);
     if (spent >= settings.monthlyBudgetUsd) {
       const noted = await ctx.db
