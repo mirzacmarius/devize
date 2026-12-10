@@ -3675,7 +3675,8 @@ export default {
         "Nu vindem date personale și nu le folosim pentru reclame. Le primesc furnizorii care ne ajută să rulăm Devize, fiecare pentru partea lui:",
       convex: "Convex: baza de date și funcțiile aplicației",
       cloudflare:
-        "Cloudflare: găzduirea site-ului de prezentare și a aplicației, cu jurnalele tehnice ale vizitelor, și verificarea anti-robot (Turnstile) de pe pagina de intrare, care deosebește oamenii de programele automate înainte să trimitem un cod pe email; pentru ea folosește adresa IP și câteva date tehnice ale browserului",
+        "Cloudflare: găzduirea site-ului de prezentare și a aplicației, cu jurnalele tehnice ale vizitelor, și verificarea anti-robot (Turnstile) de pe pagina de intrare, care deosebește oamenii de programele automate înainte să trimitem un cod pe email; pentru ea folosește adresa IP și câteva date tehnice ale browserului, după cum arată {turnstilePrivacy}",
+      turnstilePrivacy: "anexa de confidențialitate Turnstile a Cloudflare",
       vercel:
         "Vercel: găzduirea aplicației, până o mutăm complet la Cloudflare, cu jurnalele tehnice ale vizitelor, și verificarea anti-robot (BotID) de pe pagina de intrare, care deosebește oamenii de programele automate înainte să trimitem un cod pe email; pentru ea folosește adresa IP și câteva date tehnice ale browserului",
       anthropic:

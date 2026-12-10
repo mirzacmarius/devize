@@ -79,7 +79,20 @@ export default function Page() {
         <p className="m-0">{t("processors.intro")}</p>
         <ul className="m-0 flex list-disc flex-col gap-1 pl-5">
           <li>{t("processors.convex")}</li>
-          <li>{t("processors.cloudflare")}</li>
+          <li>
+            {t("processors.cloudflare", {
+              // Invisible Turnstile widgets must point to it (Cloudflare's
+              // condition for the mode, docs/adr/0055).
+              turnstilePrivacy: (
+                <a
+                  href="https://www.cloudflare.com/turnstile-privacy-policy/"
+                  className="text-ink underline decoration-ink-3/50 underline-offset-[4px] hover:decoration-current"
+                >
+                  {t("processors.turnstilePrivacy")}
+                </a>
+              ),
+            })}
+          </li>
           <li>{t("processors.vercel")}</li>
           <li>{t("processors.anthropic")}</li>
           <li>{t("processors.resend")}</li>

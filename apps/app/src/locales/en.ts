@@ -3676,7 +3676,8 @@ export default {
         "We don't sell personal data or use it for advertising. The providers that help us run Devize get it, each for its own part:",
       convex: "Convex: the app's database and functions",
       cloudflare:
-        "Cloudflare: hosting the website and the app, with the technical logs of visits, and the anti-bot check (Turnstile) on the sign-in page, which tells people from automated programs before we email a code; for it, Cloudflare uses the IP address and some technical details of the browser",
+        "Cloudflare: hosting the website and the app, with the technical logs of visits, and the anti-bot check (Turnstile) on the sign-in page, which tells people from automated programs before we email a code; for it, Cloudflare uses the IP address and some technical details of the browser, as {turnstilePrivacy} describes",
+      turnstilePrivacy: "Cloudflare's Turnstile Privacy Addendum",
       vercel:
         "Vercel: hosting the app until it has fully moved to Cloudflare, with the technical logs of visits, and the anti-bot check (BotID) on the sign-in page, which tells people from automated programs before we email a code; for it, Vercel uses the IP address and some technical details of the browser",
       anthropic: "Anthropic: Claude, for the AI features",

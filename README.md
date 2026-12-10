@@ -115,8 +115,9 @@ CI is [heavy](https://github.com/pnkfluffy/heavy), on Marius's Mac (`docs/adr/00
 
 ## Deployment
 
-The app is static files on Cloudflare plus a small Worker for Ofertă links, the Worker `devize-app` (`apps/app/wrangler.jsonc`, `docs/adr/0056`). Workers Builds builds and deploys it from GitHub: in the Worker's Settings → Build, connect the repository with `apps/app` as the root directory, `cd ../../packages/backend && npx convex deploy --cmd 'cd ../../apps/app && bun run build' --cmd-url-env-var-name VITE_CONVEX_URL` as the build command, `npx wrangler@4.172.1 deploy` as the deploy command and `npx wrangler@4.172.1 preview` as the Preview command. Its build variables, set for production and for previews separately:
+The app is static files on Cloudflare plus a small Worker for Ofertă links, the Worker `devize-app` (`apps/app/wrangler.jsonc`, `docs/adr/0056`). Workers Builds builds and deploys it from GitHub: in the Worker's Settings → Build, connect the repository with `apps/app` as the root directory, `cd ../.. && bun install --frozen-lockfile && cd packages/backend && npx convex deploy --cmd 'cd ../../apps/app && bun run build' --cmd-url-env-var-name VITE_CONVEX_URL` as the build command, `npx wrangler@4.172.1 deploy` as the deploy command and `npx wrangler@4.172.1 preview` as the Preview command. Its build variables, set for production and for previews separately:
 
+- `SKIP_DEPENDENCY_INSTALL`: `true`. Cloudflare's own install would run in `apps/app`, away from `bun.lock` at the root; the build command installs from the root instead.
 - `CONVEX_DEPLOY_KEY`: production's deploy key for production, a preview deploy key for previews, never production's there. `convex deploy` pushes the Convex functions first, then builds the app against the deployment's address.
 - `VITE_TURNSTILE_SITE_KEY`: the Turnstile widget's site key, so sign-in codes go out (below).
 - `VITE_SENTRY_DSN`: where error reports go; without it, none are sent.
@@ -144,8 +145,9 @@ While the copy on Vercel still runs, Convex serves both (`docs/adr/0055`): `SITE
 
 ### Marketing site
 
-The marketing site is static files on Cloudflare, the Worker `devize-web` (`apps/web/wrangler.jsonc`, `docs/adr/0054`). Workers Builds builds and deploys it from GitHub: in the Worker's Settings → Build, connect the repository with `apps/web` as the root directory, `bun run build` as the build command, `npx wrangler@4.172.1 deploy` as the deploy command and `npx wrangler@4.172.1 preview` as the Preview command, and watch the paths `apps/web/*`, `packages/ui/*`, `tooling/*`, `package.json` and `bun.lock`. Its build variables, set for production and for previews separately:
+The marketing site is static files on Cloudflare, the Worker `devize-web` (`apps/web/wrangler.jsonc`, `docs/adr/0054`). Workers Builds builds and deploys it from GitHub: in the Worker's Settings → Build, connect the repository with `apps/web` as the root directory, `cd ../.. && bun install --frozen-lockfile && cd apps/web && bun run build` as the build command, `npx wrangler@4.172.1 deploy` as the deploy command and `npx wrangler@4.172.1 preview` as the Preview command, and watch the paths `apps/web/*`, `packages/ui/*`, `tooling/*`, `package.json` and `bun.lock`. Its build variables, set for production and for previews separately:
 
+- `SKIP_DEPENDENCY_INSTALL`: `true`, as for the app.
 - `VITE_APP_URL`: the app's address, for the sign-in buttons.
 - `VITE_SITE_URL`: the site's own address, for canonical links, the sitemap and the picture a shared link shows. A build without it, or with a `localhost` or `workers.dev` address, asks search engines to keep out, so the site can be checked before it has its domain.
 
