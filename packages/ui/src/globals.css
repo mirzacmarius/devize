@@ -1,3 +1,7 @@
+/* UI-SDK's cascade layer first, so every style here wins over its few rules
+   (keeping closed popups hidden). */
+@import "@ui-sdk/core/layer.css";
+
 @tailwind base;
 
 /*
