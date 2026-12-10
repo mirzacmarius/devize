@@ -148,6 +148,6 @@ The app first ran on Vercel, in the projects `devize` and `devize-web` of the te
 
 ### Website
 
-The website (`apps/web`) is built with the app and served by `devize-app` (above). It was first its own Worker, `devize-web` (`docs/adr/0054`), which is switched off: no address, no builds. On its own, `bun run build` in `apps/web` reads `VITE_APP_URL`, the app's address for the sign-in buttons, when the app is elsewhere; without it, those links stay on the site's own address.
+The website (`apps/web`) is built with the app and served by `devize-app` (above). It was first its own Worker, `devize-web` (`docs/adr/0054`), which is being switched off (no address, no builds) but not deleted (`docs/adr/0058`). On its own, `bun run build` in `apps/web` reads `VITE_APP_URL`, the app's address for the sign-in buttons, when the app is elsewhere; without it, those links stay on the site's own address.
 
 `RENDERER=react-dom bun run build` builds it with React DOM instead of TanStack Redact, and `bun run build` fails when a page passes its byte budget.
