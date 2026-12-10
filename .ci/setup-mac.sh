@@ -27,6 +27,8 @@ fail() {
 [ "$(uname -s)" = Darwin ] || fail "this script sets up a Mac"
 root=$(git rev-parse --show-toplevel 2>/dev/null) || fail "run it from a checkout of devize"
 cd "$root"
+# Heavy enrolls the repository only from a tree that has the gate's file.
+[ -f .ci/factory.json ] || fail "this checkout has no .ci/factory.json: run it from an up-to-date checkout of main"
 
 # Tools: Homebrew's rsync (macOS's is too old), Git and gh; Apple's python3.
 brew=
