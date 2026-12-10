@@ -134,6 +134,8 @@ export default {
     description: "Alege un nume de utilizator ca să începem.",
     continue: "Continuă",
     hint: "Îl poți schimba oricând din setări.",
+    signedInAs: "Ai intrat ca {email}.",
+    signOut: "Ieși din cont",
   },
   home: {
     title: "Acasă",
