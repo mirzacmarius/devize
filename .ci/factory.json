@@ -15,7 +15,7 @@
         "id": "lint",
         "run": ["sh", "-c", "bun install --frozen-lockfile && bun run lint"],
         "when": "always",
-        "seconds": 40
+        "seconds": 30
       },
       {
         "id": "format",
@@ -25,7 +25,7 @@
           "bun install --frozen-lockfile && bun run format:check"
         ],
         "when": "always",
-        "seconds": 20
+        "seconds": 15
       },
       {
         "id": "typecheck",
@@ -35,13 +35,13 @@
           "bun install --frozen-lockfile && bun run typecheck"
         ],
         "when": "always",
-        "seconds": 70
+        "seconds": 55
       },
       {
         "id": "test",
         "run": ["sh", "-c", "bun install --frozen-lockfile && bun run test"],
         "when": "always",
-        "seconds": 70
+        "seconds": 50
       },
       {
         "id": "build",
@@ -51,8 +51,18 @@
           "bun install --frozen-lockfile && bun run build --filter=@devize/app --filter=@devize/web"
         ],
         "when": "always",
-        "seconds": 100,
+        "seconds": 60,
         "env": { "VITE_CONVEX_URL": "http://127.0.0.1:3210" }
+      },
+      {
+        "id": "e2e",
+        "run": [
+          "sh",
+          "-c",
+          "bun install --frozen-lockfile && cd apps/app && bun x playwright install chromium --only-shell && bun run e2e"
+        ],
+        "when": "always",
+        "seconds": 90
       }
     ]
   },

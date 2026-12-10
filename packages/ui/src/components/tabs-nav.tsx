@@ -1,7 +1,6 @@
-import { Slot } from "@radix-ui/react-slot";
 import * as React from "react";
-
 import { cn } from "../utils";
+import { Slot } from "../utils/slot";
 
 // The sections of a page when each is its own route: a deviz's "Prezentare",
 // "Articole", "Probleme"; the settings' "General". 3–7 tabs of 1–3 words, in

@@ -7,6 +7,8 @@ node_modules
 
 # testing
 coverage
+# the end-to-end tests' backend, build, results and report (apps/app/e2e)
+.output
 
 # production
 build

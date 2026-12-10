@@ -24,10 +24,11 @@ import {
   formatTime,
 } from "@/lib/format";
 import { useCurrentLocale, useScopedI18n } from "@/locales/client";
+import { panelIntent } from "../_components/panels";
 import type { Estimate } from "../_components/types";
 import { copyText, offerUrl, useOrigin, whatsappNumber } from "./offer-link";
 import { OfferQuestions } from "./offer-questions";
-import { OfferVariants } from "./variants-sheet";
+import { OfferVariants } from "./offer-variants";
 
 type Offer = NonNullable<
   FunctionReturnType<typeof api.offers.offers.forEstimate>
@@ -74,6 +75,7 @@ export function OfferCard({
           variant="outline"
           size="sm"
           disabled={empty}
+          {...panelIntent("offer")}
           onClick={onCreate}
           className="justify-self-start"
         >

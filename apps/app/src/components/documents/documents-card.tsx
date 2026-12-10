@@ -4,14 +4,21 @@ import { Icons } from "@devize/ui/icons";
 import { useQuery } from "convex/react";
 import { type ReactNode, useState } from "react";
 import { FoldCard } from "@/components/fold-card";
+import { onIntentDialog } from "@/components/on-intent";
 import { useScopedI18n } from "@/locales/client";
 import type { Estimate } from "./export-data";
-import { FormsSheet } from "./forms-sheet";
-import { TenderListSheet } from "./tender-list-sheet";
 import {
   type DocumentsFormat,
   useDownloadDocuments,
 } from "./use-download-documents";
+
+// The official forms and the authority's list load as they're about to open.
+const FormsSheet = onIntentDialog(() =>
+  import("./forms-sheet").then((module) => module.FormsSheet),
+);
+const TenderListSheet = onIntentDialog(() =>
+  import("./tender-list-sheet").then((module) => module.TenderListSheet),
+);
 
 /**
  * A Deviz as documents: the PDF or the Excel for its client, a tender's
@@ -109,6 +116,7 @@ export function DocumentsCard({ estimate }: { estimate: Estimate }) {
             variant="outline"
             size="sm"
             disabled={empty}
+            {...FormsSheet.intent}
             onClick={() => setFormsOpen(true)}
           >
             {t("forms.open")}
@@ -124,6 +132,7 @@ export function DocumentsCard({ estimate }: { estimate: Estimate }) {
               type="button"
               variant="outline"
               size="sm"
+              {...TenderListSheet.intent}
               onClick={() => setListOpen(true)}
             >
               {t("list.open")}
@@ -132,13 +141,13 @@ export function DocumentsCard({ estimate }: { estimate: Estimate }) {
         )}
       </ul>
       {empty && <p className="m-0 pt-1 text-meta text-ink-3">{t("empty")}</p>}
-      <FormsSheet
+      <FormsSheet.Component
         estimate={estimate}
         open={formsOpen}
         onClose={() => setFormsOpen(false)}
       />
       {tender && (
-        <TenderListSheet
+        <TenderListSheet.Component
           estimate={estimate}
           open={listOpen}
           onClose={() => setListOpen(false)}

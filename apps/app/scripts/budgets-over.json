@@ -1,116 +1,115 @@
 {
   "/_app/admin/catalog/index.tsx": {
-    "coldJs": 168600
+    "coldJs": 158900
   },
   "/_app/admin/claims/index.tsx": {
-    "coldJs": 172600
+    "coldJs": 163100
   },
   "/_app/admin/manufacturers/$manufacturerId/imports/$normImportId/index.tsx": {
-    "coldJs": 172600
+    "coldJs": 163700
   },
   "/_app/admin/manufacturers/$manufacturerId/index.tsx": {
-    "coldJs": 183700,
-    "routeJs": 58500
+    "coldJs": 177500,
+    "routeJs": 56300
   },
   "/_app/admin/manufacturers/index.tsx": {
-    "coldJs": 173600
+    "coldJs": 164200
   },
   "/_app/admin/outreach/index.tsx": {
-    "coldJs": 171300
+    "coldJs": 162500
   },
   "/_app/admin/review/index.tsx": {
-    "coldJs": 167700
+    "coldJs": 157600
   },
   "/_app/admin/settings/index.tsx": {
-    "coldJs": 171800
+    "coldJs": 163100
   },
   "/_app/catalog/$normId/edit/index.tsx": {
-    "coldJs": 173100
+    "coldJs": 167100
   },
   "/_app/catalog/$normId/index.tsx": {
-    "coldJs": 174800
+    "coldJs": 169100
   },
   "/_app/catalog/index.tsx": {
-    "coldJs": 169400
+    "coldJs": 165200
   },
   "/_app/catalog/new/index.tsx": {
-    "coldJs": 172600
+    "coldJs": 166500
   },
   "/_app/clients/index.tsx": {
-    "coldJs": 161300
+    "coldJs": 157000
   },
   "/_app/estimates/$estimateId/basket/index.tsx": {
-    "coldJs": 202200,
-    "routeJs": 76900
+    "coldJs": 179000,
+    "routeJs": 57800
   },
   "/_app/estimates/$estimateId/compare/index.tsx": {
-    "coldJs": 172000
+    "coldJs": 162700
   },
   "/_app/estimates/$estimateId/index.tsx": {
-    "coldJs": 334700,
-    "routeJs": 209400
+    "coldJs": 223700,
+    "routeJs": 102600
   },
   "/_app/estimates/$estimateId/materials/index.tsx": {
-    "coldJs": 182200,
-    "routeJs": 57000
+    "coldJs": 170600
   },
   "/_app/estimates/$estimateId/progress/index.tsx": {
-    "coldJs": 214300,
-    "routeJs": 89000
+    "coldJs": 195800,
+    "routeJs": 74600
   },
   "/_app/estimates/$estimateId/takeoff/index.tsx": {
-    "coldJs": 202300,
-    "routeJs": 77000
+    "coldJs": 187100,
+    "routeJs": 65900
   },
   "/_app/estimates/index.tsx": {
-    "coldJs": 165700
+    "coldJs": 159700
   },
   "/_app/index.tsx": {
-    "coldJs": 165600
+    "coldJs": 161500
   },
   "/_app/invoices/$invoiceId/index.tsx": {
-    "coldJs": 202200,
-    "routeJs": 76900
+    "coldJs": 192000,
+    "routeJs": 70800
   },
   "/_app/invoices/index.tsx": {
-    "coldJs": 174500
+    "coldJs": 164600
   },
   "/_app/prices/index.tsx": {
-    "coldJs": 170000
+    "coldJs": 164500
   },
   "/_app/producers/$manufacturerId/index.tsx": {
-    "coldJs": 184400,
-    "routeJs": 59200
+    "coldJs": 176400,
+    "routeJs": 55200
   },
   "/_app/producers/$manufacturerId/stats/index.tsx": {
-    "coldJs": 170100
+    "coldJs": 163200
   },
   "/_app/producers/$manufacturerId/systems/index.tsx": {
-    "coldJs": 176200
+    "coldJs": 166400
   },
   "/_app/producers/index.tsx": {
-    "coldJs": 164300
+    "coldJs": 156400
   },
   "/_app/rates/index.tsx": {
-    "coldJs": 171800
+    "coldJs": 167800
   },
   "/_app/settings/billing/index.tsx": {
-    "coldJs": 170700
+    "coldJs": 162900
   },
   "/_app/settings/firm/index.tsx": {
-    "coldJs": 171200
+    "coldJs": 163200
   },
   "/_app/settings/index.tsx": {
-    "coldJs": 208700,
-    "routeJs": 83500
+    "coldJs": 190200,
+    "routeJs": 69000
   },
   "/_app/settings/members/index.tsx": {
-    "coldJs": 170400
+    "coldJs": 164400
   },
   "/o/$token/index.tsx": {
-    "coldJs": 172000
+    "coldJs": 163900
   },
   "/onboarding/index.tsx": {
-    "coldJs": 165900
+    "coldJs": 156900
   }
 }
