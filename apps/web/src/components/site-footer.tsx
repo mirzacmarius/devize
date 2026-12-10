@@ -1,6 +1,6 @@
-import Link from "next/link";
-import { works } from "@/content/works";
+import { footerWorks } from "@/content/work-links";
 import { appLinks } from "@/lib/links";
+import { SiteLink } from "./site-link";
 import { Wordmark } from "./wordmark";
 
 const groups = [
@@ -15,7 +15,7 @@ const groups = [
   },
   {
     title: "Devize pe lucrări",
-    links: works.slice(0, 6).map((work) => ({
+    links: footerWorks.map((work) => ({
       href: `/lucrari/${work.slug}`,
       label: work.short,
     })),
@@ -72,12 +72,12 @@ export function SiteFooter() {
                       {link.label}
                     </a>
                   ) : (
-                    <Link
+                    <SiteLink
                       href={link.href}
                       className="text-body text-ink-2 hover:text-ink"
                     >
                       {link.label}
-                    </Link>
+                    </SiteLink>
                   )}
                 </li>
               ))}

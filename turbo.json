@@ -13,11 +13,13 @@
         "SENTRY_ORG",
         "SENTRY_PROJECT",
         "VERCEL_ENV",
-        "VERCEL_PROJECT_PRODUCTION_URL"
+        "VERCEL_PROJECT_PRODUCTION_URL",
+        "VITE_*",
+        "RENDERER"
       ],
       "inputs": ["$TURBO_DEFAULT$", ".env"],
       "dependsOn": ["^build"],
-      "outputs": [".next/**", "!.next/cache/**", "next-env.d.ts"]
+      "outputs": [".next/**", "!.next/cache/**", "next-env.d.ts", "dist/**"]
     },
     "start": {
       "cache": false

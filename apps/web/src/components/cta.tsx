@@ -1,9 +1,9 @@
 import { buttonVariants } from "@devize/ui/button";
 import { cn } from "@devize/ui/utils";
 import { ArrowRight } from "lucide-react";
-import Link from "next/link";
 import { appLinks } from "@/lib/links";
 import { Container } from "./section";
+import { SiteLink } from "./site-link";
 
 /** "Începe gratuit" and a second button, side by side. */
 export function Actions({
@@ -22,13 +22,13 @@ export function Actions({
       </a>
       {secondary &&
         (secondary.internal ? (
-          <Link
+          <SiteLink
             href={secondary.href}
             className={buttonVariants({ variant: "outline", size: "lg" })}
           >
             {secondary.label}
             <ArrowRight aria-hidden />
-          </Link>
+          </SiteLink>
         ) : (
           <a
             href={secondary.href}

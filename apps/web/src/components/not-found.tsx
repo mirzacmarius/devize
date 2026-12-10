@@ -1,8 +1,9 @@
 import { buttonVariants } from "@devize/ui/button";
-import Link from "next/link";
-import { Container } from "@/components/section";
+import { Container } from "./section";
+import { SiteLink } from "./site-link";
 
-export default function NotFound() {
+/** The page for an address that has no page. */
+export function NotFound() {
   return (
     <Container className="flex flex-col items-start gap-6 py-24 md:py-32">
       <p className="m-0 text-label uppercase text-ink-3">Pagină negăsită</p>
@@ -13,15 +14,15 @@ export default function NotFound() {
         Pornește de la început sau vezi devizele pe tipuri de lucrări.
       </p>
       <div className="flex flex-wrap gap-3">
-        <Link href="/" className={buttonVariants()}>
+        <SiteLink href="/" className={buttonVariants()}>
           Pagina de început
-        </Link>
-        <Link
+        </SiteLink>
+        <SiteLink
           href="/lucrari"
           className={buttonVariants({ variant: "outline" })}
         >
           Lucrări
-        </Link>
+        </SiteLink>
       </div>
     </Container>
   );

@@ -1,23 +1,22 @@
+import { createFileRoute } from "@tanstack/react-router";
 import { ArrowRight } from "lucide-react";
-import type { Metadata } from "next";
-import Link from "next/link";
 import { CtaBand } from "@/components/cta";
 import { PageHero } from "@/components/page-hero";
 import { Section } from "@/components/section";
+import { SiteLink } from "@/components/site-link";
 import { works } from "@/content/works";
+import { pageHead } from "@/lib/head";
 
 const title = "Devize pe tipuri de lucrări";
 const description =
   "Ce cuprinde devizul pentru fiecare tip de lucrare, de la renovarea băii la casa la roșu: capitole, articole cu unități de măsură, ce influențează prețul și ce se uită cel mai des.";
 
-export const metadata: Metadata = {
-  title,
-  description,
-  alternates: { canonical: "/lucrari" },
-  openGraph: { title, description, url: "/lucrari" },
-};
+export const Route = createFileRoute("/lucrari/")({
+  head: () => pageHead({ title, description, path: "/lucrari" }),
+  component: Page,
+});
 
-export default function Page() {
+function Page() {
   return (
     <>
       <PageHero
@@ -30,7 +29,7 @@ export default function Page() {
         <ul className="m-0 grid gap-4 p-0 sm:grid-cols-2 lg:grid-cols-3">
           {works.map((work) => (
             <li key={work.slug} className="list-none">
-              <Link
+              <SiteLink
                 href={`/lucrari/${work.slug}`}
                 className="group flex h-full flex-col gap-3 rounded-lg border border-card-border bg-card p-5 shadow-card transition-colors hover:bg-tile"
               >
@@ -45,7 +44,7 @@ export default function Page() {
                     className="size-3.5 transition-transform group-hover:translate-x-0.5"
                   />
                 </span>
-              </Link>
+              </SiteLink>
             </li>
           ))}
         </ul>

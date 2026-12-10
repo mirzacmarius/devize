@@ -1,0 +1,17 @@
+// The presentation site on Cloudflare: static files only, no Worker code, so
+// every request is free (ADR 0054). Workers Builds runs `bun run build` and
+// then deploys this from apps/web.
+{
+  "name": "devize-web",
+  "compatibility_date": "2026-12-10",
+  "assets": {
+    "directory": "./dist/client",
+    // An address with no page gets 404.html with a 404 status.
+    "not_found_handling": "404-page",
+    // constructori.html answers /constructori; /constructori/ redirects there.
+    "html_handling": "auto-trailing-slash"
+  },
+  "workers_dev": true,
+  // Each branch gets its own preview address on workers.dev.
+  "preview_urls": true
+}

@@ -1,7 +1,7 @@
 import { env } from "@/env";
 
 /** Where the site's buttons lead in the product app. Safe in client code. */
-export const appUrl = env.NEXT_PUBLIC_APP_URL;
+export const appUrl = env.VITE_APP_URL;
 
 export const appLinks = {
   /** "Intră în aplicație": the app, which asks to sign in when needed. */

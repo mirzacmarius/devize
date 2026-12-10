@@ -1,22 +1,21 @@
+import { createFileRoute } from "@tanstack/react-router";
 import { Check, Info } from "lucide-react";
-import type { Metadata } from "next";
 import { CtaBand } from "@/components/cta";
 import { FaqList } from "@/components/faq-list";
 import { PageHero } from "@/components/page-hero";
 import { PricingCards, ProducerPlanCard } from "@/components/pricing-cards";
 import { Section, SectionHeader } from "@/components/section";
 import { pricingFaq } from "@/content/pricing";
+import { pageHead } from "@/lib/head";
 
 const title = "Prețuri: un preț pe firmă, utilizatori nelimitați";
 const description =
   "Planurile propuse pentru Devize: Gratuit, Pro și Echipă, pe firmă, cu utilizatori nelimitați. Producătorii publică gratuit. Aplicația nu are încă limite sau plăți.";
 
-export const metadata: Metadata = {
-  title,
-  description,
-  alternates: { canonical: "/preturi" },
-  openGraph: { title, description, url: "/preturi" },
-};
+export const Route = createFileRoute("/preturi")({
+  head: () => pageHead({ title, description, path: "/preturi" }),
+  component: Page,
+});
 
 const included = [
   "Norme de bază și norme de producător, cu versiuni",
@@ -27,7 +26,7 @@ const included = [
   "Utilizatori nelimitați, pe firmă",
 ];
 
-export default function Page() {
+function Page() {
   return (
     <>
       <PageHero

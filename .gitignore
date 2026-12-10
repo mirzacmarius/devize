@@ -36,6 +36,10 @@ yarn-error.log*
 # vercel
 .vercel
 
+# local Cloudflare state (wrangler dev) and TanStack Start's build scratch
+.wrangler
+.tanstack
+
 # typescript
 *.tsbuildinfo
 

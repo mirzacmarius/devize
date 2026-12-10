@@ -1,7 +1,6 @@
 import { buttonVariants } from "@devize/ui/button";
+import { createFileRoute } from "@tanstack/react-router";
 import { ArrowRight, Check } from "lucide-react";
-import type { Metadata } from "next";
-import Link from "next/link";
 import { Actions, CtaBand } from "@/components/cta";
 import { DevizPreview } from "@/components/deviz-preview";
 import { FaqList } from "@/components/faq-list";
@@ -16,17 +15,20 @@ import {
   Section,
   SectionHeader,
 } from "@/components/section";
+import { SiteLink } from "@/components/site-link";
 import { Steps } from "@/components/steps";
 import { faqGroups } from "@/content/faq";
 import { features, pillars, steps } from "@/content/features";
 import { plans } from "@/content/pricing";
 import { siteDescription, siteName } from "@/content/site";
+import { pageHead } from "@/lib/head";
 import { appLinks, appUrl } from "@/lib/links";
 import { siteUrl } from "@/lib/site-url";
 
-export const metadata: Metadata = {
-  alternates: { canonical: "/" },
-};
+export const Route = createFileRoute("/")({
+  head: () => pageHead({ description: siteDescription, path: "/" }),
+  component: Page,
+});
 
 const lei = new Intl.NumberFormat("ro-RO");
 
@@ -101,7 +103,7 @@ const structuredData = {
   ],
 };
 
-export default function Page() {
+function Page() {
   return (
     <>
       <JsonLd data={structuredData} />
@@ -155,7 +157,7 @@ export default function Page() {
         />
         <div className="mt-10 grid gap-4 md:grid-cols-2">
           {audiences.map((audience) => (
-            <Link
+            <SiteLink
               key={audience.href}
               href={audience.href}
               className="group flex flex-col gap-5 rounded-lg border border-card-border bg-card p-6 shadow-card transition-colors hover:bg-tile"
@@ -185,7 +187,7 @@ export default function Page() {
                   className="size-4 transition-transform group-hover:translate-x-0.5"
                 />
               </span>
-            </Link>
+            </SiteLink>
           ))}
         </div>
       </Section>
@@ -234,13 +236,13 @@ export default function Page() {
                 </li>
               ))}
             </ul>
-            <Link
+            <SiteLink
               href="/constructori#licitatii"
               className="inline-flex items-center gap-1 text-body font-medium text-ink hover:underline"
             >
               Cum merge o licitație în Devize
               <ArrowRight aria-hidden className="size-4" />
-            </Link>
+            </SiteLink>
           </div>
         </div>
       </Section>
@@ -269,13 +271,13 @@ export default function Page() {
           ))}
         </ul>
         <div className="mt-6">
-          <Link
+          <SiteLink
             href="/preturi"
             className={buttonVariants({ variant: "outline" })}
           >
             Vezi toate planurile
             <ArrowRight aria-hidden />
-          </Link>
+          </SiteLink>
         </div>
       </Section>
 
@@ -297,13 +299,13 @@ export default function Page() {
               eyebrow="Întrebări"
               title="Pe scurt, ce întreabă toată lumea"
             />
-            <Link
+            <SiteLink
               href="/intrebari-frecvente"
               className={buttonVariants({ variant: "outline" })}
             >
               Toate întrebările
               <ArrowRight aria-hidden />
-            </Link>
+            </SiteLink>
           </div>
           <FaqList items={faqTeaser} />
         </div>

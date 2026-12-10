@@ -1,5 +1,3 @@
-"use client";
-
 import { buttonVariants } from "@devize/ui/button";
 import { cn } from "@devize/ui/utils";
 import { Moon, Sun } from "lucide-react";
