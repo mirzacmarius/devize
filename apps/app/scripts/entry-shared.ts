@@ -15,8 +15,10 @@ const resolvedId = `\0${id}`;
  * a module few pages use grows every page.
  */
 const modules = [
+  "@/components/field",
   "@/components/on-intent",
   "@/components/use-error-message",
+  "@/components/use-route-param",
   "@/components/use-run",
   "@/components/wordmark",
   "@/lib/format",
@@ -24,6 +26,7 @@ const modules = [
   "@devize/ui/badge",
   "@devize/ui/card",
   "@devize/ui/input",
+  "@devize/ui/label",
   "@devize/ui/page-header",
   "@devize/ui/status-pill",
   // The select's and the menus' trigger, which packages/ui doesn't export.
@@ -33,6 +36,7 @@ const modules = [
   "lucide-react/dist/esm/icons/chevrons-up-down.mjs",
   "lucide-react/dist/esm/icons/file-text.mjs",
   "lucide-react/dist/esm/icons/loader-circle.mjs",
+  "lucide-react/dist/esm/icons/plus.mjs",
   "lucide-react/dist/esm/icons/store.mjs",
 ];
 
