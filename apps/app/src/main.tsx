@@ -8,7 +8,7 @@ import { createRoot } from "react-dom/client";
 import { AppToaster } from "@/components/app-toaster";
 import { ThemeProvider } from "@/components/theme-provider";
 import { setAuthState } from "@/lib/auth-state";
-import { locationOf } from "@/lib/navigation";
+import { replaceAddress } from "@/lib/navigation";
 import { startErrorReports } from "@/lib/report-error";
 import { LocaleProvider, storedLocale } from "@/locales/client";
 import { createAppRouter } from "./router";
@@ -51,9 +51,7 @@ createRoot(root).render(
           <ConvexAuthProvider
             client={convex}
             // After Google, the code in the address goes through the router.
-            replaceURL={(url) =>
-              router.navigate({ ...locationOf(url), replace: true })
-            }
+            replaceURL={(url) => replaceAddress(router, url)}
           >
             <AuthBridge />
             <RouterProvider router={router} />
