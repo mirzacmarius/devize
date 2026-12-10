@@ -71,7 +71,7 @@ You need [Bun](https://bun.sh/docs/installation) 1.4.2, a [Convex](https://dashb
 
    Until you verify a domain in Resend, codes only reach the address of your Resend account. Once one is verified, set the sender, for example `bunx convex env set AUTH_EMAIL_FROM 'Devize <cont@devize.ro>'`.
 
-   On Vercel, a code goes out only for a request Vercel BotID let through, and Convex checks the token Vercel gave the request (`docs/adr/0052`). On Cloudflare, it goes out only with a token from an invisible Cloudflare Turnstile widget, which Convex checks with `TURNSTILE_SECRET_KEY` (`docs/adr/0055`). Your laptop has neither, so turn the checks off on your development deployment: `bunx convex env set BOTID_CHECK off`.
+   A code goes out only with a token from an invisible Cloudflare Turnstile widget, which Convex checks with `TURNSTILE_SECRET_KEY` (`docs/adr/0055`). Your laptop has none, so turn the check off on your development deployment: `bunx convex env set TURNSTILE_CHECK off`.
 
 5. Optionally, set up Google sign-in. In the Google Cloud console, create an OAuth client with `http://localhost:3000` as an authorized JavaScript origin and your deployment's HTTP Actions URL plus `/api/auth/callback/google` as the redirect URI, for example `https://happy-animal-123.convex.site/api/auth/callback/google`. Then store its credentials on the deployment:
 
@@ -142,10 +142,12 @@ Defaults only reach preview backends created afterwards. For one that already ex
 
 Sign-in codes go out only with a token from an invisible Cloudflare Turnstile widget, which Convex checks (`docs/adr/0055`): create one in Cloudflare's dashboard (Turnstile → Add widget, mode Invisible) for the app's workers.dev address and its previews, give the app its site key as `VITE_TURNSTILE_SITE_KEY`, then store its secret key on production with `bunx convex env set --prod TURNSTILE_SECRET_KEY` and on new previews with `bunx convex env default set --type preview TURNSTILE_SECRET_KEY` (both ask for the key).
 
-While the copy on Vercel still runs, Convex serves both (`docs/adr/0055`): `SITE_URL` names the Vercel one, so for Google sign-in to send people back to the app on Cloudflare, list its origin: `bunx convex env set --prod AUTH_REDIRECT_ORIGINS https://devize-app.<account>.workers.dev`, several separated by commas. On Vercel, sign-in codes go out after a Vercel BotID check instead (`docs/adr/0052`).
+`SITE_URL` on production is the app's address, where Google sign-in sends people back. To have it send them back to a second address too, such as the workers.dev one while the app moves to a domain of its own, list that origin: `bunx convex env set --prod AUTH_REDIRECT_ORIGINS https://devize-app.<account>.workers.dev`, several separated by commas.
+
+The app first ran on Vercel, in the projects `devize` and `devize-web` of the team `orvibo`. They are paused since 10 December 2026 (`docs/adr/0058`), and nothing in this repository deploys to them.
 
 ### Website
 
-The website (`apps/web`) is built with the app and served by `devize-app` (above). It was first its own Worker, `devize-web` (`docs/adr/0054`), which still serves its last copy until it is removed. On its own, `bun run build` in `apps/web` reads `VITE_APP_URL`, the app's address for the sign-in buttons, when the app is elsewhere; without it, those links stay on the site's own address.
+The website (`apps/web`) is built with the app and served by `devize-app` (above). It was first its own Worker, `devize-web` (`docs/adr/0054`), which is switched off: no address, no builds. On its own, `bun run build` in `apps/web` reads `VITE_APP_URL`, the app's address for the sign-in buttons, when the app is elsewhere; without it, those links stay on the site's own address.
 
 `RENDERER=react-dom bun run build` builds it with React DOM instead of TanStack Redact, and `bun run build` fails when a page passes its byte budget.

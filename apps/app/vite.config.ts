@@ -14,12 +14,11 @@ import { dictionaryScopes } from "./scripts/dictionary-scopes.ts";
 const redactRenderer = process.env.RENDERER === "redact";
 
 /**
- * The Convex deployment the build talks to. `convex deploy` passes it as
- * VITE_CONVEX_URL; CI still names it NEXT_PUBLIC_CONVEX_URL until its checks
- * on main change.
+ * The Convex deployment the build talks to, which `convex deploy` passes as
+ * VITE_CONVEX_URL.
  */
 function convexUrl(env: Record<string, string>): string {
-  const value = env.VITE_CONVEX_URL || process.env.NEXT_PUBLIC_CONVEX_URL;
+  const value = env.VITE_CONVEX_URL;
   if (!value || !/^https?:$/.test(URL.parse(value)?.protocol ?? "")) {
     throw new Error(
       `VITE_CONVEX_URL must be the Convex deployment's address, such as https://happy-animal-123.convex.cloud, not "${value ?? ""}". bun run setup writes it to apps/app/.env.local.`,
