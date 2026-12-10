@@ -12,6 +12,7 @@ import { EstimateStatusPill } from "@/components/estimate-status";
 import { useFirm } from "@/components/firm-provider";
 import { RailGroup, RailLabel } from "@/components/fold-card";
 import { Link } from "@/components/link";
+import { OnceShown } from "@/components/on-intent";
 import { Rail, RailList, RailSummary } from "@/components/rail-stat";
 import { TotalHero } from "@/components/total-hero";
 import { useRouteParam } from "@/components/use-route-param";
@@ -27,27 +28,29 @@ import { useCurrentLocale, useScopedI18n } from "@/locales/client";
 import { InvoicesCard, InvoicesRow } from "../_invoices/invoices-card";
 import { PackagingCard } from "../_materials/packaging-card";
 import { OfferCard } from "../_offer/offer-card";
-import { OfferDialog } from "../_offer/offer-dialog";
 import { ProgressCard } from "../_progress/progress-card";
-import { OmissionsSheet } from "../_proposal/omissions-sheet";
 import { ProposalBanner } from "../_proposal/proposal-banner";
-import { ProposalSheet } from "../_proposal/proposal-sheet";
 import { CompatibilityCard } from "../_systems/compatibility-card";
 import { TakeoffCard } from "../_takeoff/takeoff-card";
-import { AddNormSheet } from "./add-norm-sheet";
 import { runChecks } from "./checks";
 import { ChecksCard } from "./checks-card";
-import { CustomItemDialog } from "./custom-item-dialog";
 import { DetailsCard } from "./details-card";
-import { DetailsSheet } from "./details-sheet";
 import { EstimateActions } from "./estimate-actions";
-import { ItemDialog } from "./item-dialog";
 import { LineItemsCard } from "./line-items-card";
-import { MarkupsDialog } from "./markups-dialog";
+import {
+  AddNormSheet,
+  CustomItemDialog,
+  DetailsSheet,
+  ItemDialog,
+  MarkupsDialog,
+  OfferDialog,
+  OmissionsSheet,
+  ProposalSheet,
+  SectionDialog,
+  TargetPriceDialog,
+} from "./panels";
 import { RecapCard } from "./recap-card";
 import { RevisionsCard } from "./revisions-card";
-import { SectionDialog } from "./section-dialog";
-import { TargetPriceDialog } from "./target-dialog";
 import type { Estimate, Panel } from "./types";
 
 /**
@@ -309,62 +312,68 @@ export function EstimatePage() {
         </Rail>
       </div>
 
-      <DetailsSheet
+      <DetailsSheet.Component
         estimate={estimate}
         open={panel?.kind === "details"}
         onClose={close}
       />
-      <OfferDialog
+      <OfferDialog.Component
         estimate={estimate}
         open={panel?.kind === "offer"}
         onClose={close}
       />
-      <MarkupsDialog
+      <MarkupsDialog.Component
         estimate={estimate}
         open={panel?.kind === "markups"}
         onClose={close}
       />
-      <TargetPriceDialog
+      <TargetPriceDialog.Component
         estimate={estimate}
         open={panel?.kind === "target"}
         onClose={close}
       />
-      <ProposalSheet
+      <ProposalSheet.Component
         estimate={estimate}
         open={panel?.kind === "proposal"}
         onClose={close}
       />
-      <OmissionsSheet
+      <OmissionsSheet.Component
         estimate={estimate}
         open={panel?.kind === "omissions"}
         onClose={close}
       />
-      <AddNormSheet
+      <AddNormSheet.Component
         estimate={estimate}
         open={panel?.kind === "addNorm"}
         sectionId={panel?.kind === "addNorm" ? panel.sectionId : undefined}
         onClose={close}
         onCustom={(sectionId) => setPanel({ kind: "custom", sectionId })}
       />
-      <CustomItemDialog
+      <CustomItemDialog.Component
         estimate={estimate}
         open={panel?.kind === "custom"}
         sectionId={panel?.kind === "custom" ? panel.sectionId : undefined}
         onClose={close}
       />
-      <ItemDialog
-        item={panel?.kind === "item" ? panel.item : null}
-        onClose={close}
-      />
-      <SectionDialog
-        estimate={estimate}
-        panel={
-          panel?.kind === "section" || panel?.kind === "newSection"
-            ? panel
-            : null
-        }
-        onClose={close}
-      />
+      <OnceShown when={panel?.kind === "item"}>
+        <ItemDialog.Component
+          item={panel?.kind === "item" ? panel.item : null}
+          onClose={close}
+        />
+      </OnceShown>
+      <OnceShown
+        when={panel?.kind === "section" || panel?.kind === "newSection"}
+      >
+        <SectionDialog.Component
+          estimate={estimate}
+          panel={
+            panel?.kind === "section" || panel?.kind === "newSection"
+              ? panel
+              : null
+          }
+          onClose={close}
+        />
+      </OnceShown>
     </>
   );
 }

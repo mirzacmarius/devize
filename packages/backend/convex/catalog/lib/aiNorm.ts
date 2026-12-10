@@ -12,8 +12,7 @@ const categoryNames = baseCategories
   .map((category) => category.name)
   .join(", ");
 
-/** Characters a description may have: a few sentences about the work. */
-export const MAX_DESCRIPTION = 600;
+export { MAX_DESCRIPTION } from "./aiNormLimits";
 
 const MAX_RESOURCES = 40;
 const MAX_NOTES = 10;

@@ -144,6 +144,8 @@ if [ ! -x "$bun" ]; then
   mkdir -p "$(dirname "$bun")"
   install -m 0755 "$tmp/$asset/bun" "$bun"
 fi
+# The release zip has no bunx: link it, also where an earlier run left it out.
+[ -e "$(dirname "$bun")/bunx" ] || ln -s bun "$(dirname "$bun")/bunx"
 "$bun" --version
 EOF
 }

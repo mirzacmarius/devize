@@ -4,7 +4,7 @@ import {
   type BaseCategoryKey,
   baseCategoryByKey,
 } from "@devize/backend/convex/catalog/baseCategories";
-import { MAX_DESCRIPTION } from "@devize/backend/convex/catalog/lib/aiNorm";
+import { MAX_DESCRIPTION } from "@devize/backend/convex/catalog/lib/aiNormLimits";
 import { normalizeText } from "@devize/backend/convex/lib/text";
 import { AISuggestion } from "@devize/ui/ai-suggestion";
 import { Badge } from "@devize/ui/badge";
@@ -51,6 +51,7 @@ import {
 } from "@/lib/format";
 import { resourceKinds } from "@/lib/resource-values";
 import { useCurrentLocale, useScopedI18n } from "@/locales/client";
+import { panelIntent } from "./panels";
 import { SectionSelect } from "./section-select";
 import type { Estimate } from "./types";
 
@@ -363,6 +364,7 @@ function AddNorm({
             <Button
               type="button"
               variant="link"
+              {...panelIntent("custom")}
               onClick={() => onCustom(sectionId)}
             >
               {t("addNorm.custom")}
