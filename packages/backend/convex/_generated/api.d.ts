@@ -194,6 +194,7 @@ import type * as producerAgent_dossierAi from "../producerAgent/dossierAi.js";
 import type * as producerAgent_dossiers from "../producerAgent/dossiers.js";
 import type * as producerAgent_events from "../producerAgent/events.js";
 import type * as producerAgent_followups from "../producerAgent/followups.js";
+import type * as producerAgent_funnel from "../producerAgent/funnel.js";
 import type * as producerAgent_journal from "../producerAgent/journal.js";
 import type * as producerAgent_lib_brands from "../producerAgent/lib/brands.js";
 import type * as producerAgent_lib_categories from "../producerAgent/lib/categories.js";
@@ -473,6 +474,7 @@ declare const fullApi: ApiFromModules<{
   "producerAgent/dossiers": typeof producerAgent_dossiers;
   "producerAgent/events": typeof producerAgent_events;
   "producerAgent/followups": typeof producerAgent_followups;
+  "producerAgent/funnel": typeof producerAgent_funnel;
   "producerAgent/journal": typeof producerAgent_journal;
   "producerAgent/lib/brands": typeof producerAgent_lib_brands;
   "producerAgent/lib/categories": typeof producerAgent_lib_categories;

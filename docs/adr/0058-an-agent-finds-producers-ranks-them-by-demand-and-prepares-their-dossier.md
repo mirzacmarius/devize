@@ -26,6 +26,12 @@ Research the agent starts ends as before, in a first email drafted from the fixe
 3. Onboarding (claim, import, a tour of the producer portal, monthly statistics), the presentation, the funnel from found to published norms, subject tests and a weekly report.
 4. The Admin pages for all of this, at the address the site and the app now share (ADR 0057).
 
+## The Admin panel
+
+Every Admin page already weighs more than the 150 kB a new page may load (ADR 0056), so the agent has no page of its own: its panel sits at the top of Admin → Producători and loads after the list. A super admin turns the agent on or off there, sees what it spent this month against its budget, and opens its limits, the order it works in (each firm's priority with its reasons), its journal with undo, and a search by category started by hand.
+
+The panel's funnel counts the Producători found, researched, contacted (a first email sent), answered, claimed and with published norms, and how many firms answered each email: the first, by variant, and each follow-up. A firm's answer counts for the last email it got before it answered, so a reply rate per email doesn't count the same answer twice.
+
 ## Consequences
 
 - With the defaults, the agent spends at most 30 US dollars a month on Claude; a research job costs about one dollar.
