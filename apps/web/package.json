@@ -9,8 +9,7 @@
     "start": "vite preview",
     "clean": "git clean -xdf dist .tanstack .turbo node_modules",
     "lint": "biome lint",
-    "format": "biome format --write .",
-    "typecheck": "tsc --noEmit"
+    "format": "biome format --write ."
   },
   "dependencies": {
     "@devize/ui": "workspace:*",

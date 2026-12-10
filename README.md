@@ -106,7 +106,7 @@ CI runs these on every pull request into `main`; run them before you push:
 ```bash
 bun run lint
 bun run format:check
-bun run typecheck
+bun check
 bun run test
 bun run build
 cd apps/app && bun run e2e

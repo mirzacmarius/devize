@@ -18,7 +18,8 @@
     "lint": "turbo lint && bun lint:repo",
     "lint:repo": "sherif --fail-on-warnings",
     "lint:repo:fix": "sherif --fix --fail-on-warnings",
-    "typecheck": "turbo typecheck",
+    "check": "bun check --no-script -b -p tsconfig.check.json",
+    "typecheck": "bun run check",
     "test": "bun test --parallel",
     "prepare": "sh .githooks/install.sh"
   },

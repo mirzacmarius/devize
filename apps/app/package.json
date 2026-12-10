@@ -10,7 +10,6 @@
     "clean": "git clean -xdf dist .turbo node_modules",
     "lint": "biome lint",
     "format": "biome format --write .",
-    "typecheck": "tsc --noEmit",
     "e2e": "bun e2e/run.ts"
   },
   "dependencies": {
