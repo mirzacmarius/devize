@@ -6,10 +6,10 @@ import { api } from "../_generated/api";
 import { isKnownUnit, isPercentUnit, normalizeUnit } from "../lib/text";
 import {
   firmOwner,
+  normWithCode,
   publishBaseCatalog,
   setup,
   signIn,
-  type TestConvex,
 } from "../test.helper";
 import { BASE_EDITION, baseCategories, baseNorms } from "./baseNorms";
 import { validateResources } from "./resourceRows";
@@ -17,6 +17,8 @@ import { validateResources } from "./resourceRows";
 // Publishing six hundred norms in batches, then reading their status, takes
 // convex-test longer than bun's five seconds.
 setDefaultTimeout(60_000);
+// The tests that publish it are spread over the baseCatalog*.test.ts files,
+// each under about ten seconds, so the test runner's workers share them.
 
 // Each category's codes share a prefix, so a code says where its norm sits.
 const prefixes = new Map(
@@ -133,16 +135,6 @@ describe("the base catalog's data", () => {
   });
 });
 
-async function normWithCode(t: TestConvex, code: string) {
-  return await t.run(
-    async (ctx) =>
-      await ctx.db
-        .query("norms")
-        .withIndex("by_code", (q) => q.eq("code", code))
-        .collect(),
-  );
-}
-
 describe("publishing the base catalog", () => {
   test("publishes every norm as a verified base norm of this edition", async () => {
     const t = setup();
@@ -186,188 +178,6 @@ describe("publishing the base catalog", () => {
         row.referencePrice,
       ]),
     );
-  });
-
-  test("shares one catalog resource among the norms that consume it", async () => {
-    const t = setup();
-    await publishBaseCatalog(t);
-    const resources = await t.run(
-      async (ctx) =>
-        await ctx.db
-          .query("resources")
-          .withIndex("by_organizationId_and_kind_and_nameKey", (q) =>
-            q
-              .eq("organizationId", undefined)
-              .eq("kind", "labor")
-              .eq("nameKey", "muncitor necalificat"),
-          )
-          .collect(),
-    );
-    expect(resources).toHaveLength(1);
-    expect(resources[0]).toMatchObject({
-      unit: "ora",
-      referencePrice: 28,
-      visibility: "public",
-    });
-  });
-
-  test("lets firms find the base norms and price them in a Deviz", async () => {
-    const t = setup();
-    await publishBaseCatalog(t);
-    const ana = await firmOwner(t, "Ana");
-    const found = await ana.as.query(api.catalog.norms.search, {
-      organizationId: ana.organizationId,
-      text: "faianta",
-      limit: 50,
-    });
-    const tiling = found.find((norm) => norm.code === "DV-PLC-01");
-    if (!tiling) {
-      throw new Error("The search did not find DV-PLC-01");
-    }
-    expect(tiling).toMatchObject({ source: "base", verified: true });
-
-    const estimateId = await ana.as.mutation(api.estimates.estimates.create, {
-      organizationId: ana.organizationId,
-      title: "Baie",
-    });
-    const lineItemId = await ana.as.mutation(
-      api.estimates.lineItems.addFromNorm,
-      { estimateId, normId: tiling._id, quantity: 20 },
-    );
-    const lineItem = await t.run(
-      async (ctx) => await ctx.db.get("lineItems", lineItemId),
-    );
-    expect(
-      lineItem?.resources.every((row) => row.priceSource === "reference"),
-    ).toBe(true);
-    // 1.07 mp of tiles at 45 lei, 4.5 kg of adhesive at 1.6, 0.4 kg of grout
-    // at 6 and 0.3 m of trim at 4, plus 2% small materials.
-    expect(lineItem?.unitCost.material).toBe(60.13);
-    expect(lineItem?.laborHours).toBe(1.25);
-  });
-
-  test("lists one category's published norms by code, from the codes alone", async () => {
-    const t = setup();
-    await publishBaseCatalog(t);
-    const ana = await firmOwner(t, "Ana");
-    const masonry = await ana.as.query(api.catalog.norms.listBaseCategory, {
-      category: "zid",
-    });
-    expect(masonry.length).toBe(
-      baseNorms.filter((norm) => norm.category === "Zidărie").length,
-    );
-    expect(masonry.map((norm) => norm.code)).toEqual(
-      baseNorms
-        .filter((norm) => norm.category === "Zidărie")
-        .map((norm) => norm.code),
-    );
-    expect(masonry.every((norm) => norm.source === "base")).toBe(true);
-    const byName = await ana.as.query(api.catalog.norms.listBaseCategory, {
-      category: "Schele",
-    });
-    expect(byName.map((norm) => norm.code)).toContain("DV-SCH-01");
-    await expect(
-      ana.as.query(api.catalog.norms.listBaseCategory, { category: "nope" }),
-    ).rejects.toThrow();
-  });
-
-  test("leaves unchanged norms alone when published again", async () => {
-    const t = setup();
-    const admin = await publishBaseCatalog(t);
-    await publishBaseCatalog(t, admin);
-
-    const norms = await t.run(
-      async (ctx) => await ctx.db.query("norms").collect(),
-    );
-    expect(norms).toHaveLength(baseNorms.length);
-    expect(norms.every((norm) => norm.version === 1)).toBe(true);
-  });
-
-  test("publishes a changed norm as a new version that supersedes the old one", async () => {
-    const t = setup();
-    const admin = await publishBaseCatalog(t);
-    // Someone changed the published version, so the code now differs from it.
-    const [published] = await normWithCode(t, "DV-ZUG-01");
-    await t.run(async (ctx) => {
-      if (!published) {
-        throw new Error("DV-ZUG-01 was not published");
-      }
-      await ctx.db.patch("norms", published._id, { title: "Zugrăveli" });
-    });
-    const status = await admin.as.query(api.catalog.baseCatalog.status, {});
-    expect(
-      status.norms.filter((norm) => norm.state !== "unchanged"),
-    ).toMatchObject([{ code: "DV-ZUG-01", state: "changed", version: 1 }]);
-
-    await publishBaseCatalog(t, admin);
-
-    const versions = await normWithCode(t, "DV-ZUG-01");
-    expect(
-      versions.map((norm) => [norm.version, norm.status, norm.lineageId]),
-    ).toEqual([
-      [1, "superseded", published?._id],
-      [2, "published", published?._id],
-    ]);
-    const painting = baseNorms.find((norm) => norm.code === "DV-ZUG-01");
-    expect(versions[1]?.title).toBe(painting?.title ?? "");
-  });
-
-  test("brings back a norm archived in the app while the code still has it", async () => {
-    const t = setup();
-    const admin = await publishBaseCatalog(t);
-    const [scaffolding] = await normWithCode(t, "DV-SCH-01");
-    if (!scaffolding) {
-      throw new Error("DV-SCH-01 was not published");
-    }
-    await admin.as.mutation(api.catalog.norms.archive, {
-      normId: scaffolding._id,
-    });
-    const status = await admin.as.query(api.catalog.baseCatalog.status, {});
-    expect(
-      status.norms.filter((norm) => norm.state !== "unchanged"),
-    ).toMatchObject([{ code: "DV-SCH-01", state: "new" }]);
-
-    await publishBaseCatalog(t, admin);
-
-    const versions = await normWithCode(t, "DV-SCH-01");
-    expect(
-      versions.map((norm) => [norm.version, norm.status, norm.lineageId]),
-    ).toEqual([
-      [1, "archived", scaffolding._id],
-      [2, "published", scaffolding._id],
-    ]);
-  });
-
-  test("keeps the reference price a shared resource already has", async () => {
-    const t = setup();
-    await t.run(async (ctx) => {
-      await ctx.db.insert("resources", {
-        kind: "labor",
-        name: "Zidar",
-        nameKey: "zidar",
-        unit: "ora",
-        visibility: "public",
-      });
-      await ctx.db.insert("resources", {
-        kind: "labor",
-        name: "Faianțar",
-        nameKey: "faiantar",
-        unit: "ora",
-        visibility: "public",
-        referencePrice: 45,
-      });
-    });
-    await publishBaseCatalog(t);
-    const prices = await t.run(async (ctx) => {
-      const rows = await ctx.db.query("resources").collect();
-      return rows
-        .filter((row) => row.name === "Zidar" || row.name === "Faianțar")
-        .map((row) => [row.name, row.referencePrice]);
-    });
-    expect(prices).toEqual([
-      ["Zidar", 35],
-      ["Faianțar", 45],
-    ]);
   });
 
   test("is for super admins only", async () => {
