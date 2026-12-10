@@ -11,17 +11,21 @@ import { Icons } from "@devize/ui/icons";
 import { PageHeader } from "@devize/ui/page-header";
 import { useQuery } from "convex/react";
 import { ShoppingCart } from "lucide-react";
-import { useState } from "react";
+import { Suspense, useState } from "react";
 import { Link } from "@/components/link";
 import { OnceShown, onIntent, useIdlePreload } from "@/components/on-intent";
 import { useRouteParam } from "@/components/use-route-param";
 import { estimateCode } from "@/lib/format";
 import { useScopedI18n } from "@/locales/client";
-import { LayoutCard } from "./layout-card";
 import { ShoppingListCard } from "./shopping-list-card";
 import { SummaryCard } from "./summary-card";
 import type { ListRow } from "./types";
 
+// Under the shopping list, only for Articole that lay a covering: it loads
+// after the page shows.
+const LayoutCard = onIntent(() =>
+  import("./layout-card").then((module) => module.LayoutCard),
+);
 // Opens from each material's pencil.
 const PackageDialog = onIntent(() =>
   import("./package-dialog").then((module) => module.PackageDialog),
@@ -90,7 +94,12 @@ export function MaterialsPage() {
           <SummaryCard list={list} />
           <ShoppingListCard list={list} onEdit={setEditing} />
           {list.layouts.length > 0 && (
-            <LayoutCard layouts={list.layouts} locked={estimate.locked} />
+            <Suspense fallback={null}>
+              <LayoutCard.Component
+                layouts={list.layouts}
+                locked={estimate.locked}
+              />
+            </Suspense>
           )}
         </div>
       )}

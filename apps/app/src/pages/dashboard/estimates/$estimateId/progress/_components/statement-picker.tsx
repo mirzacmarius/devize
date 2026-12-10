@@ -1,18 +1,17 @@
 import type { Id } from "@devize/backend/convex/_generated/dataModel";
 import { Button } from "@devize/ui/button";
 import { CardTitle } from "@devize/ui/card";
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from "@devize/ui/select";
-import { useState } from "react";
-import { formatCalendarDate } from "@/lib/format";
-import { useCurrentLocale, useScopedI18n } from "@/locales/client";
+import { Suspense, useState } from "react";
+import { onIntent } from "@/components/on-intent";
+import { useScopedI18n } from "@/locales/client";
 import { StatementDialog } from "./lazy-dialogs";
 import type { ListedStatement, Overview } from "./types";
+
+// A list to pick from only once there are two Situații: it loads then, and
+// the title shows until it's here.
+const StatementSelect = onIntent(() =>
+  import("./statement-select").then((module) => module.StatementSelect),
+);
 
 /** The open Situație's title, and the way to the others once there are more. */
 export function StatementPicker({
@@ -25,8 +24,6 @@ export function StatementPicker({
   onSelect: (statementId: Id<"workStatements">) => void;
 }) {
   const t = useScopedI18n("progress.list");
-  const tStatus = useScopedI18n("progress.status");
-  const locale = useCurrentLocale();
   const current = statements.find((statement) => statement._id === selected);
   const title = t("number", { number: current?.number ?? 1 });
 
@@ -35,32 +32,14 @@ export function StatementPicker({
   }
 
   return (
-    <Select
-      value={selected}
-      onValueChange={(value) => onSelect(value as Id<"workStatements">)}
-    >
-      <SelectTrigger
-        aria-label={t("pick")}
-        // A title that opens, so it starts where the card's other titles do.
-        className="-ml-[9px] h-8 w-auto gap-1.5 border-transparent bg-transparent px-2 text-title-card hover:border-transparent hover:bg-tile"
-      >
-        <SelectValue>{title}</SelectValue>
-      </SelectTrigger>
-      <SelectContent>
-        {statements.map((statement) => (
-          <SelectItem key={statement._id} value={statement._id}>
-            {[
-              t("number", { number: statement.number }),
-              t("period", {
-                start: formatCalendarDate(statement.periodStart, locale),
-                end: formatCalendarDate(statement.periodEnd, locale),
-              }),
-              tStatus(statement.status),
-            ].join(" · ")}
-          </SelectItem>
-        ))}
-      </SelectContent>
-    </Select>
+    <Suspense fallback={<CardTitle>{title}</CardTitle>}>
+      <StatementSelect.Component
+        statements={statements}
+        selected={selected}
+        title={title}
+        onSelect={onSelect}
+      />
+    </Suspense>
   );
 }
 
