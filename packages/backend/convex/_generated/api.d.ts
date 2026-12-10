@@ -110,6 +110,7 @@ import type * as lib_dates from "../lib/dates.js";
 import type * as lib_email from "../lib/email.js";
 import type * as lib_errors from "../lib/errors.js";
 import type * as lib_labor from "../lib/labor.js";
+import type * as lib_redirects from "../lib/redirects.js";
 import type * as lib_roles from "../lib/roles.js";
 import type * as lib_sha256 from "../lib/sha256.js";
 import type * as lib_text from "../lib/text.js";
@@ -351,6 +352,7 @@ declare const fullApi: ApiFromModules<{
   "lib/email": typeof lib_email;
   "lib/errors": typeof lib_errors;
   "lib/labor": typeof lib_labor;
+  "lib/redirects": typeof lib_redirects;
   "lib/roles": typeof lib_roles;
   "lib/sha256": typeof lib_sha256;
   "lib/text": typeof lib_text;

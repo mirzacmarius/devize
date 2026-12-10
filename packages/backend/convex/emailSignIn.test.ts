@@ -9,7 +9,12 @@ import {
 import { generateKeyPairSync, type KeyObject } from "node:crypto";
 import { type JWTPayload, SignJWT } from "jose";
 import { api, internal } from "./_generated/api";
-import { CODE_LENGTH, codeEmail, randomDigits } from "./emailSignIn";
+import {
+  CODE_LENGTH,
+  codeEmail,
+  randomDigits,
+  TURNSTILE_ACTION,
+} from "./emailSignIn";
 import { setup, type TestConvex } from "./test.helper";
 
 type SentEmail = { from: string; to: string[]; subject: string; text: string };
@@ -24,6 +29,7 @@ const variables = [
   "AUTH_RESEND_KEY",
   "AUTH_EMAIL_FROM",
   "BOTID_CHECK",
+  "TURNSTILE_SECRET_KEY",
 ] as const;
 // Vercel's OIDC issuer for the team, its keys, and the key it signs with.
 const VERCEL_ISSUER = "https://oidc.vercel.com/orvibo";
@@ -40,6 +46,13 @@ const vercelKeys = {
   ],
 };
 const PRODUCTION = "owner:orvibo:project:devize:environment:production";
+const TURNSTILE_VERIFY_URL =
+  "https://challenges.cloudflare.com/turnstile/v0/siteverify";
+// What Cloudflare's siteverify answers for each token; any other token is one
+// it never issued.
+let turnstileAnswers: Record<string, object> = {};
+// What siteverify was asked.
+let turnstileChecks: { secret: string | null; response: string | null }[] = [];
 let sent: SentEmail[] = [];
 // Every address asked for, besides Resend's.
 let requested: string[] = [];
@@ -72,6 +85,8 @@ async function vercelToken(
 beforeEach(() => {
   sent = [];
   requested = [];
+  turnstileAnswers = {};
+  turnstileChecks = [];
   process.env.AUTH_LOG_LEVEL = "ERROR";
   process.env.SITE_URL = "http://localhost:3000";
   process.env.CONVEX_SITE_URL = "https://test-123.convex.site";
@@ -79,11 +94,22 @@ beforeEach(() => {
     .export({ type: "pkcs8", format: "pem" })
     .toString();
   process.env.AUTH_RESEND_KEY = "re_test";
-  // Resend and Vercel answer in memory; nothing leaves the test.
+  // Resend, Vercel and Cloudflare answer in memory; nothing leaves the test.
   globalThis.fetch = (async (input: RequestInfo | URL, init?: RequestInit) => {
     const url = String(input);
     if (url !== "https://api.resend.com/emails") {
       requested.push(url);
+      if (url === TURNSTILE_VERIFY_URL) {
+        const form = new URLSearchParams(String(init?.body));
+        const response = form.get("response");
+        turnstileChecks.push({ secret: form.get("secret"), response });
+        return Response.json(
+          turnstileAnswers[response ?? ""] ?? {
+            success: false,
+            "error-codes": ["invalid-input-response"],
+          },
+        );
+      }
       if (
         url === `${VERCEL_ISSUER}/.well-known/jwks` ||
         url === "https://oidc.vercel.com/.well-known/jwks"
@@ -427,6 +453,109 @@ describe("email sign-in behind Vercel BotID", () => {
       }),
     ).rejects.toThrow(/not configured/);
     expect(sent).toHaveLength(0);
+  });
+});
+
+describe("email sign-in behind Cloudflare Turnstile", () => {
+  const SECRET = "turnstile-test-secret";
+  // A token the sign-in page's widget got, as Cloudflare answers for it.
+  const passed = {
+    success: true,
+    action: TURNSTILE_ACTION,
+    hostname: "devize-app.orvibo.workers.dev",
+    challenge_ts: "2026-12-10T10:00:00.000Z",
+  };
+
+  async function requestWithTurnstile(
+    t: TestConvex,
+    email: string,
+    turnstileToken: unknown,
+  ) {
+    return await t.action(api.auth.signIn, {
+      provider: "email-code",
+      params: { email, turnstileToken },
+    });
+  }
+
+  async function refused(t: TestConvex, turnstileToken: unknown) {
+    await expect(
+      requestWithTurnstile(t, "ana@example.com", turnstileToken),
+    ).rejects.toThrow(/forbidden/);
+  }
+
+  test("sends a code only for a token Cloudflare confirms for the sign-in page", async () => {
+    process.env.TURNSTILE_SECRET_KEY = SECRET;
+    turnstileAnswers = {
+      good: passed,
+      // A widget elsewhere on the same site key, such as a future form.
+      "other-form": { ...passed, action: "contact" },
+      spent: { success: false, "error-codes": ["timeout-or-duplicate"] },
+    };
+    const t = setup();
+    await refused(t, "spent");
+    await refused(t, "other-form");
+    await refused(t, "never-issued");
+    // Not worth asking Cloudflare about.
+    await refused(t, "");
+    await refused(t, 42);
+    await refused(t, "x".repeat(2049));
+    expect(turnstileChecks).toEqual([
+      { secret: SECRET, response: "spent" },
+      { secret: SECRET, response: "other-form" },
+      { secret: SECRET, response: "never-issued" },
+    ]);
+    // Nothing is sent or stored for a refused request.
+    expect(sent).toHaveLength(0);
+    expect(await t.run(async (ctx) => ctx.db.query("users").collect())).toEqual(
+      [],
+    );
+
+    await requestWithTurnstile(t, "ana@example.com", "good");
+    expect(sent.map((email) => email.to[0])).toEqual(["ana@example.com"]);
+    const result = await t.action(api.auth.signIn, {
+      provider: "email-code",
+      params: { email: "ana@example.com", code: codeIn(sent[0]) },
+    });
+    expect(result.tokens?.token).toBeString();
+  });
+
+  test("passes no token while TURNSTILE_SECRET_KEY is missing", async () => {
+    turnstileAnswers = { good: passed };
+    const t = setup();
+    await refused(t, "good");
+    expect(turnstileChecks).toHaveLength(0);
+    expect(sent).toHaveLength(0);
+  });
+
+  test("sends no code while Cloudflare is out of reach or failing", async () => {
+    process.env.TURNSTILE_SECRET_KEY = SECRET;
+    const t = setup();
+    const answering = globalThis.fetch;
+    let failure: "network" | "error page" = "network";
+    globalThis.fetch = (async (
+      input: RequestInfo | URL,
+      init?: RequestInit,
+    ) => {
+      if (String(input).startsWith("https://challenges.cloudflare.com/")) {
+        if (failure === "network") {
+          throw new TypeError("fetch failed");
+        }
+        return new Response("<html>Bad gateway</html>", { status: 502 });
+      }
+      return answering(input, init);
+    }) as typeof fetch;
+    await refused(t, "good");
+    failure = "error page";
+    await refused(t, "good");
+    expect(sent).toHaveLength(0);
+  });
+
+  test("leaves BotID's tokens working while the app moves", async () => {
+    process.env.TURNSTILE_SECRET_KEY = SECRET;
+    const t = setup();
+    await requestCode(t, "ana@example.com");
+    expect(sent).toHaveLength(1);
+    expect(turnstileChecks).toHaveLength(0);
   });
 });
 

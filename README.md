@@ -70,7 +70,7 @@ You need [Bun](https://bun.sh/docs/installation) 1.4.2, a [Convex](https://dashb
 
    Until you verify a domain in Resend, codes only reach the address of your Resend account. Once one is verified, set the sender, for example `bunx convex env set AUTH_EMAIL_FROM 'Devize <cont@devize.ro>'`.
 
-   On Vercel, a code goes out only for a request Vercel BotID let through, and Convex checks the token Vercel gave the request (`docs/adr/0052`). Your laptop has no such token, so turn the check off on your development deployment: `bunx convex env set BOTID_CHECK off`.
+   On Vercel, a code goes out only for a request Vercel BotID let through, and Convex checks the token Vercel gave the request (`docs/adr/0052`). On Cloudflare, it goes out only with a token from an invisible Cloudflare Turnstile widget, which Convex checks with `TURNSTILE_SECRET_KEY` (`docs/adr/0055`). Your laptop has neither, so turn the checks off on your development deployment: `bunx convex env set BOTID_CHECK off`.
 
 5. Optionally, set up Google sign-in. In the Google Cloud console, create an OAuth client with `http://localhost:3000` as an authorized JavaScript origin and your deployment's HTTP Actions URL plus `/api/auth/callback/google` as the redirect URI, for example `https://happy-animal-123.convex.site/api/auth/callback/google`. Then store its credentials on the deployment:
 
@@ -114,17 +114,7 @@ CI is [heavy](https://github.com/pnkfluffy/heavy), on Marius's Mac (`docs/adr/00
 
 ## Deployment
 
-The app is the `devize` Vercel project, with `apps/app` as the root directory. Its `vercel.json` deploys the Convex functions first (it needs a `CONVEX_DEPLOY_KEY`) and builds against the deployed URL. Set `SITE_URL`, the Convex Auth keys, `AUTH_RESEND_KEY` (and `AUTH_EMAIL_FROM`), `AUTH_GOOGLE_ID`, `AUTH_GOOGLE_SECRET` and `ANTHROPIC_API_KEY` on the production Convex deployment,. For error reports, set `NEXT_PUBLIC_SENTRY_DSN`, `SENTRY_AUTH_TOKEN`, `SENTRY_ORG` and `SENTRY_PROJECT` on the app. Sign-in codes go out only after a Vercel BotID check (`docs/adr/0052`), which needs nothing set: it relies on the app project's OIDC Federation, which Vercel turns on for new projects (Settings → Security). On a Pro plan, BotID Deep Analysis can be turned on under the project's Firewall → Configure. In `packages/backend`, `bunx @convex-dev/auth --prod --web-server-url <app URL>` sets `SITE_URL` and the keys, and `bunx convex env set --prod AUTH_RESEND_KEY` the Resend key.
-
-### Marketing site
-
-The marketing site is static files on Cloudflare, the Worker `devize-web` (`apps/web/wrangler.jsonc`, `docs/adr/0054`). Workers Builds builds and deploys it from GitHub: in the Worker's Settings → Build, connect the repository with `apps/web` as the root directory, `bun run build` as the build command, `npx wrangler@4.172.1 deploy` as the deploy command and `npx wrangler@4.172.1 preview` as the Preview command, and watch the paths `apps/web/*`, `packages/ui/*`, `tooling/*`, `package.json` and `bun.lock`. Its build variables, set for production and for previews separately:
-
-- `VITE_APP_URL`: the app's address, for the sign-in buttons.
-- `VITE_SITE_URL`: the site's own address, for canonical links, the sitemap and the picture a shared link shows. A build without it, or with a `localhost` or `workers.dev` address, asks search engines to keep out, so the site can be checked before it has its domain.
-
-`RENDERER=react-dom bun run build` builds it with React DOM instead of TanStack Redact, and `bun run build` fails when a page passes its byte budget.
-
+The app is the `devize` Vercel project, with `apps/app` as the root directory. Its `vercel.json` deploys the Convex functions first (it needs a `CONVEX_DEPLOY_KEY`) and builds against the deployed URL. Set `SITE_URL`, the Convex Auth keys, `AUTH_RESEND_KEY` (and `AUTH_EMAIL_FROM`), `AUTH_GOOGLE_ID`, `AUTH_GOOGLE_SECRET` and `ANTHROPIC_API_KEY` on the production Convex deployment. For error reports, set `NEXT_PUBLIC_SENTRY_DSN`, `SENTRY_AUTH_TOKEN`, `SENTRY_ORG` and `SENTRY_PROJECT` on the app. Sign-in codes go out only after a Vercel BotID check (`docs/adr/0052`), which needs nothing set: it relies on the app project's OIDC Federation, which Vercel turns on for new projects (Settings → Security). On a Pro plan, BotID Deep Analysis can be turned on under the project's Firewall → Configure. In `packages/backend`, `bunx @convex-dev/auth --prod --web-server-url <app URL>` sets `SITE_URL` and the keys, and `bunx convex env set --prod AUTH_RESEND_KEY` the Resend key.
 
 With a preview deploy key as `CONVEX_DEPLOY_KEY` for Vercel's Preview environment, each branch gets its own Convex backend, with its own address. Google needs one fixed address to send people back to, so previews offer only the emailed code and the sign-in page hides Google there.
 
@@ -140,3 +130,14 @@ rm preview.env
 ```
 
 Defaults only reach preview backends created afterwards. For one that already exists, set the same variables on it in the Convex dashboard.
+
+While the app moves to Cloudflare, Convex serves both copies (`docs/adr/0055`). On Cloudflare, sign-in codes need an invisible Cloudflare Turnstile widget: create one in Cloudflare's dashboard (Turnstile → Add widget, mode Invisible) for the app's workers.dev address, then store its secret key on production with `bunx convex env set --prod TURNSTILE_SECRET_KEY` and on new previews with `bunx convex env default set --type preview TURNSTILE_SECRET_KEY` (both ask for the key). For Google sign-in to send people back to the app on Cloudflare, list its origin: `bunx convex env set --prod AUTH_REDIRECT_ORIGINS https://devize-app.<account>.workers.dev`, several separated by commas.
+
+### Marketing site
+
+The marketing site is static files on Cloudflare, the Worker `devize-web` (`apps/web/wrangler.jsonc`, `docs/adr/0054`). Workers Builds builds and deploys it from GitHub: in the Worker's Settings → Build, connect the repository with `apps/web` as the root directory, `bun run build` as the build command, `npx wrangler@4.172.1 deploy` as the deploy command and `npx wrangler@4.172.1 preview` as the Preview command, and watch the paths `apps/web/*`, `packages/ui/*`, `tooling/*`, `package.json` and `bun.lock`. Its build variables, set for production and for previews separately:
+
+- `VITE_APP_URL`: the app's address, for the sign-in buttons.
+- `VITE_SITE_URL`: the site's own address, for canonical links, the sitemap and the picture a shared link shows. A build without it, or with a `localhost` or `workers.dev` address, asks search engines to keep out, so the site can be checked before it has its domain.
+
+`RENDERER=react-dom bun run build` builds it with React DOM instead of TanStack Redact, and `bun run build` fails when a page passes its byte budget.
