@@ -18,7 +18,7 @@ import { spawn } from "node:child_process";
 import { mkdir } from "node:fs/promises";
 import path from "node:path";
 import { buildApp, serveApp } from "./start/app";
-import { startConvex } from "./start/convex";
+import { setVariable, startConvex } from "./start/convex";
 import { bunx, freePort, stopAll } from "./start/processes";
 
 const app = path.resolve(import.meta.dirname, "..");
@@ -45,11 +45,28 @@ async function main(): Promise<number> {
       console.info(`App built (${seconds()})`),
     ),
   ]);
-  await serveApp(output, appPort);
-  console.info(`App served at ${appUrl} (${seconds()})`);
+  // Another run can still take the port during the build: then another one,
+  // which the backend's links must then name.
+  let servedUrl = appUrl;
+  for (let attempt = 1; ; attempt++) {
+    const port = attempt === 1 ? appPort : await freePort();
+    try {
+      servedUrl = await serveApp(output, port);
+      break;
+    } catch (error) {
+      if (attempt === 3 || !String(error).includes("Address already in use")) {
+        throw error;
+      }
+      console.info(`Port ${port} was taken meanwhile; trying another.`);
+    }
+  }
+  if (servedUrl !== appUrl) {
+    await setVariable(output, "SITE_URL", servedUrl);
+  }
+  console.info(`App served at ${servedUrl} (${seconds()})`);
 
   const addresses = {
-    E2E_BASE_URL: appUrl,
+    E2E_BASE_URL: servedUrl,
     E2E_CONVEX_URL: backend.url,
     E2E_CONVEX_ADMIN_KEY: backend.adminKey,
   };

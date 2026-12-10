@@ -1,5 +1,5 @@
 import { cn } from "@devize/ui/utils";
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { formatInputNumber, parseDecimal } from "@/lib/format";
 import { useCurrentLocale } from "@/locales/client";
 
@@ -32,6 +32,10 @@ export function InlineNumber({
 }) {
   const locale = useCurrentLocale();
   const [draft, setDraft] = useState<string | null>(null);
+  // The text the field showed when it got the focus. Left as it was, it saves
+  // nothing: the value can be older than a save still on its way, as when the
+  // field is entered again right after Enter.
+  const focused = useRef<string | null>(null);
 
   if (disabled) {
     return (
@@ -47,6 +51,9 @@ export function InlineNumber({
     }
     const parsed = parseDecimal(draft);
     setDraft(null);
+    if (draft === focused.current) {
+      return;
+    }
     if (parsed !== undefined && parsed >= min && parsed !== value) {
       onCommit(parsed);
     }
@@ -66,10 +73,17 @@ export function InlineNumber({
           : { width: `calc(${Math.max(shown.length, 4)}ch + 18px)` }
       }
       onFocus={(event) => {
-        setDraft(formatInputNumber(value, locale));
-        // Select after React puts the raw number in.
+        const text = formatInputNumber(value, locale);
+        focused.current = text;
+        setDraft(text);
+        // Select after React puts the raw number in, unless the field was
+        // left meanwhile: select() would focus it again, with the old value.
         const input = event.currentTarget;
-        requestAnimationFrame(() => input.select());
+        requestAnimationFrame(() => {
+          if (document.activeElement === input) {
+            input.select();
+          }
+        });
       }}
       onChange={(event) => setDraft(event.target.value)}
       onBlur={commit}
