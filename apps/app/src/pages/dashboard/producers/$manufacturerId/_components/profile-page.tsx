@@ -28,17 +28,28 @@ import { type ReactNode, useState } from "react";
 import { useFirm } from "@/components/firm-provider";
 import { Link } from "@/components/link";
 import { NormStatusPill } from "@/components/norm-status";
+import { onIntentDialog } from "@/components/on-intent";
 import { useRouteParam } from "@/components/use-route-param";
 import { useRun } from "@/components/use-run";
 import { WarningNote } from "@/components/warning-note";
 import { formatDay, formatUnit } from "@/lib/format";
 import { useCurrentLocale, useScopedI18n } from "@/locales/client";
-import { ClaimDialog } from "./claim-dialog";
-import { DatasheetDialog } from "./datasheet-dialog";
-import { DetailsDialog } from "./details-dialog";
 import { ProducerHeader } from "./producer-header";
-import { RemovalDialog } from "./removal-dialog";
 import type { Profile, Reading } from "./types";
+
+// Each opens from one button, loaded once a pointer or the focus reaches it.
+const ClaimDialog = onIntentDialog(() =>
+  import("./claim-dialog").then((module) => module.ClaimDialog),
+);
+const DatasheetDialog = onIntentDialog(() =>
+  import("./datasheet-dialog").then((module) => module.DatasheetDialog),
+);
+const DetailsDialog = onIntentDialog(() =>
+  import("./details-dialog").then((module) => module.DetailsDialog),
+);
+const RemovalDialog = onIntentDialog(() =>
+  import("./removal-dialog").then((module) => module.RemovalDialog),
+);
 
 /**
  * A Producător's profile: what it says about itself, and the norms and
@@ -106,7 +117,11 @@ export function ProfilePage() {
         actions={
           writesNorms && (
             <>
-              <Button variant="ai" onClick={() => setDialog("datasheet")}>
+              <Button
+                variant="ai"
+                {...DatasheetDialog.intent}
+                onClick={() => setDialog("datasheet")}
+              >
                 <Icons.AI aria-hidden />
                 {t("profile.fromDatasheet")}
               </Button>
@@ -124,7 +139,11 @@ export function ProfilePage() {
       {canAskToClaim && (
         <Notice
           action={
-            <Button size="sm" onClick={() => setDialog("claim")}>
+            <Button
+              size="sm"
+              {...ClaimDialog.intent}
+              onClick={() => setDialog("claim")}
+            >
               {t("profile.claimAction")}
             </Button>
           }
@@ -163,31 +182,32 @@ export function ProfilePage() {
           <Button
             variant="ghost"
             size="sm"
+            {...RemovalDialog.intent}
             onClick={() => setDialog("removal")}
           >
             {t("profile.removal")}
           </Button>
         </div>
       )}
-      <ClaimDialog
+      <ClaimDialog.Component
         profile={profile}
         open={dialog === "claim"}
         onClose={() => setDialog(null)}
       />
-      <RemovalDialog
+      <RemovalDialog.Component
         profile={profile}
         open={dialog === "removal"}
         onClose={() => setDialog(null)}
       />
       {viewer.canEditDetails && (
-        <DetailsDialog
+        <DetailsDialog.Component
           profile={profile}
           open={dialog === "details"}
           onClose={() => setDialog(null)}
         />
       )}
       {writesNorms && (
-        <DatasheetDialog
+        <DatasheetDialog.Component
           open={dialog === "datasheet"}
           onClose={() => setDialog(null)}
         />
@@ -336,7 +356,12 @@ function DetailsCard({
       <CardHeader>
         <CardTitle>{t("profile.about")}</CardTitle>
         {onEdit && (
-          <Button variant="outline" size="sm" onClick={onEdit}>
+          <Button
+            variant="outline"
+            size="sm"
+            {...DetailsDialog.intent}
+            onClick={onEdit}
+          >
             <Pencil aria-hidden />
             {t("profile.editDetails")}
           </Button>

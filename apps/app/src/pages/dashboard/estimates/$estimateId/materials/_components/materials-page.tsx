@@ -13,14 +13,19 @@ import { useQuery } from "convex/react";
 import { ShoppingCart } from "lucide-react";
 import { useState } from "react";
 import { Link } from "@/components/link";
+import { OnceShown, onIntent, useIdlePreload } from "@/components/on-intent";
 import { useRouteParam } from "@/components/use-route-param";
 import { estimateCode } from "@/lib/format";
 import { useScopedI18n } from "@/locales/client";
 import { LayoutCard } from "./layout-card";
-import { PackageDialog } from "./package-dialog";
 import { ShoppingListCard } from "./shopping-list-card";
 import { SummaryCard } from "./summary-card";
 import type { ListRow } from "./types";
+
+// Opens from each material's pencil.
+const PackageDialog = onIntent(() =>
+  import("./package-dialog").then((module) => module.PackageDialog),
+);
 
 /**
  * Ambalaje și pierderi: a Deviz's Lista de cumpărături in whole bags, boxes
@@ -35,6 +40,7 @@ export function MaterialsPage() {
   const tc = useScopedI18n("common");
   const list = useQuery(api.materials.list.forEstimate, { estimateId });
   const [editing, setEditing] = useState<ListRow | null>(null);
+  useIdlePreload(PackageDialog.preload);
 
   if (list === undefined) {
     return <p className="m-0 text-body text-ink-3">{tc("loading")}</p>;
@@ -88,11 +94,13 @@ export function MaterialsPage() {
           )}
         </div>
       )}
-      <PackageDialog
-        organizationId={estimate.organizationId}
-        row={editing}
-        onClose={() => setEditing(null)}
-      />
+      <OnceShown when={editing !== null}>
+        <PackageDialog.Component
+          organizationId={estimate.organizationId}
+          row={editing}
+          onClose={() => setEditing(null)}
+        />
+      </OnceShown>
     </>
   );
 }
