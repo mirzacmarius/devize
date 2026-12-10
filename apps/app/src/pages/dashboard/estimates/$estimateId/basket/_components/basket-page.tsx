@@ -18,17 +18,27 @@ import { PageHeader } from "@devize/ui/page-header";
 import { useQuery } from "convex/react";
 import { useMemo, useState } from "react";
 import { Link } from "@/components/link";
+import { OnceShown, onIntent, useIdlePreload } from "@/components/on-intent";
 import { useRouteParam } from "@/components/use-route-param";
 import { estimateCode } from "@/lib/format";
 import { useScopedI18n } from "@/locales/client";
 import { linesOf } from "./basket-view";
-import { FeeDialog } from "./fee-dialog";
-import { LinkDialog } from "./link-dialog";
 import { MaterialsCard } from "./materials-card";
-import { OfferDialog } from "./offer-dialog";
 import { PlanCard } from "./plan-card";
 import { StoresCard } from "./stores-card";
 import type { BasketPanel } from "./types";
+
+// The dialogs load once the page is idle, or when one opens first (byte
+// budgets, ADR 0063).
+const FeeDialog = onIntent(() =>
+  import("./fee-dialog").then((module) => module.FeeDialog),
+);
+const LinkDialog = onIntent(() =>
+  import("./link-dialog").then((module) => module.LinkDialog),
+);
+const OfferDialog = onIntent(() =>
+  import("./offer-dialog").then((module) => module.OfferDialog),
+);
 
 /**
  * The Coș: a Deviz's materials with each store's price, and the cheapest way
@@ -36,6 +46,7 @@ import type { BasketPanel } from "./types";
  */
 export function BasketPage() {
   const estimateId = useRouteParam("estimateId") as Id<"estimates">;
+  useIdlePreload(FeeDialog.preload, LinkDialog.preload, OfferDialog.preload);
   const t = useScopedI18n("prices.basket");
   const tEstimate = useScopedI18n("estimate");
   const tc = useScopedI18n("common");
@@ -125,28 +136,36 @@ export function BasketPage() {
         </div>
       )}
 
-      <LinkDialog
-        organizationId={estimate.organizationId}
-        panel={panel?.kind === "link" || panel?.kind === "typed" ? panel : null}
-        onClose={close}
-        onTypePrice={(material, store) =>
-          setPanel({ kind: "typed", material, store })
-        }
-      />
-      <OfferDialog
-        organizationId={estimate.organizationId}
-        panel={panel?.kind === "offer" ? panel : null}
-        onClose={close}
-        onReplace={(material, store) =>
-          setPanel({ kind: "link", material, store })
-        }
-      />
-      <FeeDialog
-        organizationId={estimate.organizationId}
-        store={panel?.kind === "fee" ? panel.store : null}
-        current={panel?.kind === "fee" ? plans.fees[panel.store] : undefined}
-        onClose={close}
-      />
+      <OnceShown when={panel?.kind === "link" || panel?.kind === "typed"}>
+        <LinkDialog.Component
+          organizationId={estimate.organizationId}
+          panel={
+            panel?.kind === "link" || panel?.kind === "typed" ? panel : null
+          }
+          onClose={close}
+          onTypePrice={(material, store) =>
+            setPanel({ kind: "typed", material, store })
+          }
+        />
+      </OnceShown>
+      <OnceShown when={panel?.kind === "offer"}>
+        <OfferDialog.Component
+          organizationId={estimate.organizationId}
+          panel={panel?.kind === "offer" ? panel : null}
+          onClose={close}
+          onReplace={(material, store) =>
+            setPanel({ kind: "link", material, store })
+          }
+        />
+      </OnceShown>
+      <OnceShown when={panel?.kind === "fee"}>
+        <FeeDialog.Component
+          organizationId={estimate.organizationId}
+          store={panel?.kind === "fee" ? panel.store : null}
+          current={panel?.kind === "fee" ? plans.fees[panel.store] : undefined}
+          onClose={close}
+        />
+      </OnceShown>
     </>
   );
 }

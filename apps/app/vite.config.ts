@@ -3,6 +3,7 @@ import { redact } from "@tanstack/redact/vite";
 import { tanstackRouter } from "@tanstack/router-plugin/vite";
 import viteReact, { reactCompilerPreset } from "@vitejs/plugin-react";
 import { defineConfig, loadEnv } from "vite";
+import { appFrameImport } from "./scripts/app-frame-import.ts";
 import { cloudflareHeaders } from "./scripts/cloudflare-headers.ts";
 import { dictionaryScopes } from "./scripts/dictionary-scopes.ts";
 
@@ -68,6 +69,7 @@ export default defineConfig(({ mode, command }) => {
       babel({ presets: [reactCompilerPreset()] }),
       ...(redactRenderer ? [redact()] : []),
       cloudflareHeaders(),
+      appFrameImport(),
       {
         // The Worker reads which Convex deployment to ask about an Ofertă
         // from the page it serves (worker/index.ts).

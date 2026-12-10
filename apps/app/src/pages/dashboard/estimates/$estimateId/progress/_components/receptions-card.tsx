@@ -14,11 +14,12 @@ import { useMutation, useQuery } from "convex/react";
 import { Download } from "lucide-react";
 import { useState } from "react";
 import { ConfirmDialog } from "@/components/confirm-dialog";
+import { OnceShown } from "@/components/on-intent";
 import { useRun } from "@/components/use-run";
 import { WarningNote } from "@/components/warning-note";
 import { formatCalendarDate } from "@/lib/format";
 import { useCurrentLocale, useScopedI18n } from "@/locales/client";
-import { ReceptionSheet } from "./reception-sheet";
+import { ReceptionSheet } from "./lazy-dialogs";
 import type { Reception, ReceptionKind, Receptions, Works } from "./types";
 import { useDownloadProgress } from "./use-download-progress";
 
@@ -73,12 +74,14 @@ export function ReceptionsCard({ works }: { works: Works }) {
           )}
         <p className="m-0 text-meta text-ink-3">{t("hint")}</p>
       </CardContent>
-      <ReceptionSheet
-        works={works}
-        receptions={receptions}
-        kind={editing}
-        onClose={() => setEditing(null)}
-      />
+      <OnceShown when={editing !== null}>
+        <ReceptionSheet.Component
+          works={works}
+          receptions={receptions}
+          kind={editing}
+          onClose={() => setEditing(null)}
+        />
+      </OnceShown>
     </Card>
   );
 }
@@ -160,6 +163,7 @@ function ReceptionRow({
             variant="outline"
             size="sm"
             disabled={locked || blocked}
+            {...ReceptionSheet.intent}
             onClick={onEdit}
           >
             {t("fill")}
@@ -171,6 +175,7 @@ function ReceptionRow({
                 type="button"
                 variant="outline"
                 size="sm"
+                {...ReceptionSheet.intent}
                 onClick={onEdit}
               >
                 {t("edit")}

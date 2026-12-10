@@ -1,46 +1,24 @@
-import { api } from "@devize/backend/convex/_generated/api";
 import type { Id } from "@devize/backend/convex/_generated/dataModel";
 import { Button } from "@devize/ui/button";
 import { toast } from "@devize/ui/sonner";
 import { useConvex } from "convex/react";
-import type { FunctionReturnType } from "convex/server";
 import { Download } from "lucide-react";
 import { type ComponentProps, useCallback, useState } from "react";
-import {
-  fontFile,
-  saveFile,
-} from "@/components/documents/use-download-documents";
+import { intentProps } from "@/components/on-intent";
 import { useErrorMessage } from "@/components/use-error-message";
-import { appErrorOf } from "@/lib/errors";
-import { formatCount, todayInput } from "@/lib/format";
+import { formatCount } from "@/lib/format";
 import { reportError } from "@/lib/report-error";
 import { useCurrentLocale, useScopedI18n } from "@/locales/client";
+import type { Progress } from "./invoice-archive-download";
 
-type ArchivedInvoice = FunctionReturnType<
-  typeof api.invoices.archive.page
->["page"][number];
-
-type Progress =
-  | { stage: "reading"; done: number }
-  | { stage: "drawing"; done: number; total: number };
-
-/** The firm's name as a file name keeps it: "Ana-Construct-SRL". */
-function fileSafe(name: string): string {
-  return (
-    name
-      .normalize("NFD")
-      .replace(/[̀-ͯ]/g, "")
-      .replace(/[^A-Za-z0-9]+/g, "-")
-      .replace(/^-+|-+$/g, "")
-      .slice(0, 60) || "firma"
-  );
-}
+// What the download needs (the invoices' PDFs, the register, the .zip) loads
+// when someone reaches for the button (byte budgets, ADR 0063).
+const loadDownload = () => import("./invoice-archive-download");
+const intent = intentProps(loadDownload);
 
 /**
- * Downloads a firm's numbered invoices as one .zip: each invoice's PDF and
- * e-Factura XML in a folder for the year it was issued, and the register of
- * all of them as an Excel workbook. The browser draws the PDFs, as for one
- * invoice; the libraries load on the first download.
+ * Downloads a firm's numbered invoices as one .zip
+ * (invoice-archive-download.ts), and says how far it got.
  */
 export function useInvoiceArchive() {
   const convex = useConvex();
@@ -55,72 +33,23 @@ export function useInvoiceArchive() {
     ): Promise<boolean> => {
       setProgress({ stage: "reading", done: 0 });
       try {
-        const invoices: ArchivedInvoice[] = [];
-        let cursor: string | null = null;
-        do {
-          const result: FunctionReturnType<typeof api.invoices.archive.page> =
-            await convex.query(api.invoices.archive.page, {
-              organizationId,
-              paginationOpts: { numItems: 10, cursor },
-            });
-          invoices.push(...result.page);
-          setProgress({ stage: "reading", done: invoices.length });
-          cursor = result.isDone ? null : result.continueCursor;
-        } while (cursor !== null);
-        if (invoices.length === 0) {
-          toast.info(t("empty"));
-          return false;
-        }
-
-        const [forms, pdfLib, xlsx, zip, regular, bold] = await Promise.all([
-          import("@devize/forms/invoice"),
-          import("@devize/forms/pdf"),
-          import("@devize/forms/xlsx"),
-          import("@devize/forms/zip"),
-          fontFile("/fonts/Geist-Regular.ttf"),
-          fontFile("/fonts/Geist-SemiBold.ttf"),
-        ]);
-        const today = todayInput();
-        const files: Record<string, Uint8Array> = {};
-        const encoder = new TextEncoder();
-        for (const [index, invoice] of invoices.entries()) {
-          setProgress({
-            stage: "drawing",
-            done: index,
-            total: invoices.length,
-          });
-          const name = `Factura-${invoice.code ?? invoice._id}`;
-          const folder = invoice.issueDate.slice(0, 4);
-          files[`${folder}/${name}.pdf`] = await pdfLib.renderPdf(
-            [forms.invoiceDocument(invoice)],
-            {
-              fonts: { regular, bold },
-              title: name.replace("-", " "),
-              author: invoice.seller.name,
-            },
-          );
-          if (invoice.xml) {
-            files[`${folder}/${name}.xml`] = encoder.encode(invoice.xml);
-          }
-        }
-        files["Registrul facturilor.xlsx"] = xlsx.renderXlsx(
-          [forms.invoiceRegister(invoices, firmName, today)],
-          { title: "Registrul facturilor", author: firmName },
-        );
-        saveFile(
-          zip.zipFiles(files),
-          `Facturi-${fileSafe(firmName)}-${today}.zip`,
-          "application/zip",
-        );
-        toast.success(t("done", { count: invoices.length }));
-        return true;
+        const { downloadInvoiceArchive } = await loadDownload();
+        return await downloadInvoiceArchive({
+          convex,
+          organizationId,
+          firmName,
+          texts: {
+            empty: t("empty"),
+            failed: t("failed"),
+            done: (count) => t("done", { count }),
+            error: errorMessage,
+          },
+          onProgress: setProgress,
+        });
       } catch (error) {
-        if (appErrorOf(error)) {
-          toast.error(errorMessage(error));
-        } else {
-          reportError(error);
-          toast.error(t("failed"));
-        }
+        // The download's own code didn't load.
+        reportError(error);
+        toast.error(t("failed"));
         return false;
       } finally {
         setProgress(null);
@@ -157,6 +86,7 @@ export function InvoiceArchiveButton({
     <Button
       type="button"
       variant="outline"
+      {...intent}
       {...props}
       disabled={props.disabled || progress !== null}
       aria-live="polite"

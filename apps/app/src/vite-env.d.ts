@@ -22,3 +22,6 @@ declare module "virtual:dictionary-scopes" {
     Record<string, () => Promise<unknown>>
   >;
 }
+
+/** One scope of a language's dictionary, which registers it as it loads. */
+declare module "virtual:dictionary/*" {}

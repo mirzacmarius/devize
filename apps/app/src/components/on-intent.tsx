@@ -3,6 +3,7 @@ import {
   lazy,
   type ReactNode,
   Suspense,
+  useEffect,
   useState,
 } from "react";
 
@@ -74,4 +75,29 @@ export function onIntentDialog<Props extends { open: boolean }>(
     );
   }
   return { Component, preload, intent: intentProps(preload) };
+}
+
+/**
+ * Starts loading what a page opens later once the browser is idle after the
+ * page shows, for the pages whose dialogs open from many places: they are
+ * usually there before anyone reaches for them, and still not in the page's
+ * first download. Give it module-level preloads, which never change.
+ */
+export function useIdlePreload(...preloads: (() => Promise<unknown>)[]) {
+  useEffect(() => {
+    const run = () => {
+      for (const preload of preloads) {
+        // A failure shows when the component renders, which loads it again.
+        preload().catch(() => {});
+      }
+    };
+    if (typeof requestIdleCallback === "function") {
+      const id = requestIdleCallback(run, { timeout: 4000 });
+      return () => cancelIdleCallback(id);
+    }
+    // Safari before 18.
+    const id = setTimeout(run, 1500);
+    return () => clearTimeout(id);
+    // The preloads are module-level and never change: once per page.
+  }, []);
 }
