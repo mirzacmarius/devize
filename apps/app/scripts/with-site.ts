@@ -11,6 +11,9 @@
  * - The website's 404.html stays out: an address that is no file reaches the
  *   Worker, which gives it the app, whose router shows what isn't there.
  * - The website's cache rules for its named files join the app's _headers.
+ *
+ * Takes the built app's directory as an argument when it isn't dist, as for
+ * the end-to-end tests' build (e2e/start/app.ts).
  */
 import {
   copyFileSync,
@@ -21,10 +24,12 @@ import {
   renameSync,
   writeFileSync,
 } from "node:fs";
-import { dirname, join, relative } from "node:path";
+import { dirname, join, relative, resolve } from "node:path";
 import { appShellPath } from "../worker/app-shell.ts";
 
-const appDir = join(import.meta.dirname, "..", "dist");
+const appDir = process.argv[2]
+  ? resolve(process.argv[2])
+  : join(import.meta.dirname, "..", "dist");
 const siteDir = join(import.meta.dirname, "..", "..", "web", "dist", "client");
 
 /** Cloudflare reads at most this many rules from _headers. */
