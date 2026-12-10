@@ -175,7 +175,25 @@ done
 # Enroll the repository: its ID, main, and the logins whose PRs the gate runs.
 heavy project add
 
-# The gate: a launchd agent that checks the open PRs every minute.
+# Replace a launchd agent: launchd refuses a bootstrap ("5: Input/output
+# error") while the old process is still exiting, and the gate lets the checks
+# it started post before it exits, so wait for it to be gone first.
+restart_agent() {
+  launchctl bootout "gui/$(id -u)/$1" 2>/dev/null || true
+  waited=0
+  while launchctl print "gui/$(id -u)/$1" >/dev/null 2>&1 && [ "$waited" -lt 300 ]; do
+    sleep 1
+    waited=$((waited + 1))
+  done
+  tries=0
+  until launchctl bootstrap "gui/$(id -u)" "$2"; do
+    tries=$((tries + 1))
+    [ "$tries" -lt 5 ] || return 1
+    sleep 3
+  done
+}
+
+# The gate: a launchd agent that checks the open PRs every minute, and seconds after a push.
 plist=$HOME/Library/LaunchAgents/$LABEL.plist
 log=$HOME/Library/Logs/heavy-pr-gate.log
 mkdir -p "$HOME/Library/LaunchAgents" "$HOME/Library/Logs"
@@ -215,8 +233,7 @@ cat >"$plist" <<EOF
 </dict>
 </plist>
 EOF
-launchctl bootout "gui/$(id -u)/$LABEL" 2>/dev/null || true
-launchctl bootstrap "gui/$(id -u)" "$plist"
+restart_agent "$LABEL" "$plist"
 
 # The dashboard, kept running by launchd too: it pushes jobs, gate checks and
 # logs to the page as they happen, so it needs no terminal and no restart.
@@ -256,8 +273,7 @@ cat >"$dash_plist" <<EOF
 </dict>
 </plist>
 EOF
-launchctl bootout "gui/$(id -u)/$DASH_LABEL" 2>/dev/null || true
-launchctl bootstrap "gui/$(id -u)" "$dash_plist"
+restart_agent "$DASH_LABEL" "$dash_plist"
 
 if [ "$ci_account" = yes ]; then
   sh "$root/.ci/setup-ci-user.sh"
