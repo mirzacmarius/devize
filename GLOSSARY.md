@@ -165,11 +165,11 @@ The invoice that cancels an issued one, with its lines negated and a reference t
 _Avoid_: Credit note (the EN 16931 name; Romanian invoices use a negative invoice), deletion
 
 **e-Factura**:
-ANAF's system every invoice between Romanian firms, and to consumers, must reach within five working days of issue (OUG 89/2025), as UBL 2.1 XML in the CIUS-RO 1.0.1 format. Devize writes the XML, checks it against the rules ANAF checks and against ANAF's public validator, and keeps the deadline in sight. A firm connected to SPV (Spațiul Privat Virtual) sends it from Devize, which follows ANAF's answer and keeps ANAF's .zip; otherwise the firm uploads the XML in SPV by hand. In code: `invoices/ubl.ts`, `invoices/rules.ts`, `invoices/anaf.ts`, `efactura/`. See `docs/adr/0037`, `docs/adr/0060`.
+ANAF's system every invoice between Romanian firms, and to consumers, must reach within five working days of issue (OUG 89/2025), as UBL 2.1 XML in the CIUS-RO 1.0.1 format. Devize writes the XML, checks it against the rules ANAF checks and against ANAF's public validator, and keeps the deadline in sight. A firm connected to SPV (Spațiul Privat Virtual) sends it from Devize, which follows ANAF's answer and keeps ANAF's .zip; otherwise the firm uploads the XML in SPV by hand. In code: `invoices/ubl.ts`, `invoices/rules.ts`, `invoices/anaf.ts`, `efactura/`. See `docs/adr/0037`, `docs/adr/0062`.
 _Avoid_: E-invoice (generic), SPV (the portal, not the format)
 
 **Conexiune SPV** (SPV connection):
-A Firmă's authorization for Devize to send its invoices to ANAF: made once by an owner or admin with the qualified certificate of a person with SPV rights for the firm's CUI, to ANAF, ANAF's test system or the simulator. Devize keeps only ANAF's tokens, sealed, and renews them; after a year ANAF asks for the certificate again. In code: `efactura/connection.ts`, `efacturaConnections`. See `docs/adr/0060`.
+A Firmă's authorization for Devize to send its invoices to ANAF: made once by an owner or admin with the qualified certificate of a person with SPV rights for the firm's CUI, to ANAF, ANAF's test system or the simulator. Devize keeps only ANAF's tokens, sealed, and renews them; after a year ANAF asks for the certificate again. In code: `efactura/connection.ts`, `efacturaConnections`. See `docs/adr/0062`.
 _Avoid_: SPV account, ANAF login
 
 **Trimitere** (sending):
