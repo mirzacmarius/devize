@@ -94,6 +94,7 @@ fi
 if [ -d "$HEAVY_SRC/.git" ]; then
   git -C "$HEAVY_SRC" fetch -q origin
 else
+  mkdir -p "$(dirname "$HEAVY_SRC")"
   git clone -q "$HEAVY_REPO" "$HEAVY_SRC"
 fi
 git -C "$HEAVY_SRC" -c advice.detachedHead=false checkout -q "$HEAVY_REF"
