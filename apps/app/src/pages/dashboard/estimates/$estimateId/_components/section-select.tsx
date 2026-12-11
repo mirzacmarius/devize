@@ -8,32 +8,11 @@ import {
   SelectValue,
 } from "@devize/ui/select";
 import { useScopedI18n } from "@/locales/client";
+import { orderedSections } from "./groups";
 import type { Section } from "./types";
 
 // The Select keeps "" for "nothing chosen", so "no section" needs a value.
 const NONE = "none";
-
-/** Sections in the order they print, each chapter right after its object. */
-export function orderedSections(sections: readonly Section[]) {
-  const objects = new Set(
-    sections
-      .filter((section) => section.kind === "object")
-      .map((section) => section._id),
-  );
-  const result: { section: Section; nested: boolean }[] = [];
-  for (const section of sections) {
-    if (section.parentId && objects.has(section.parentId)) {
-      continue;
-    }
-    result.push({ section, nested: false });
-    for (const child of sections) {
-      if (child.parentId === section._id) {
-        result.push({ section: child, nested: true });
-      }
-    }
-  }
-  return result;
-}
 
 /** Picks a Deviz's Obiect or Capitol, or none. */
 export function SectionSelect({
