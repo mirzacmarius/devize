@@ -15,28 +15,9 @@
     "checks": [
       {
         "id": "lint",
-        "run": ["sh", ".ci/run.sh", "lint", "format:check"],
+        "run": ["sh", ".ci/run.sh", "lint", "format:check", "typecheck"],
         "when": "always",
-        "seconds": 45
-      },
-      {
-        "id": "typecheck",
-        "run": ["sh", ".ci/run.sh", "typecheck"],
-        "when": {
-          "changed": [
-            "apps/",
-            "packages/",
-            "tooling/",
-            "package.json",
-            "bun.lock",
-            "bunfig.toml",
-            "turbo.json",
-            "tsconfig*.json",
-            ".node-version",
-            ".ci/"
-          ]
-        },
-        "seconds": 55
+        "seconds": 60
       },
       {
         "id": "test",
