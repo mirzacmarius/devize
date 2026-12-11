@@ -2900,6 +2900,7 @@ export default {
             candidate_rejected: "Turned down for good:",
             followup_drafted: "Wrote a follow-up for",
             reply_logged: "Sorted the reply from",
+            sample_used: "Used the prepared norm:",
           },
         },
         discovery: {
@@ -3573,6 +3574,41 @@ export default {
       removal: "Ask to remove the profile",
       removalPending:
         "You asked to remove the profile. The Devize team will answer soon.",
+    },
+    firstSteps: {
+      title: "First steps in Devize",
+      description:
+        "Until contractors find your norms in the catalog and put them in their estimates.",
+      done: "done",
+      details: {
+        title: "Say who you are",
+        hint: "A short introduction, your website and whom contractors can ask about your products.",
+        action: "Fill in the profile",
+      },
+      firstNorm: {
+        title: "Add your first norm",
+        hint: "Write it from scratch or let Devize AI read it from a product's data sheet.",
+        fromDatasheet: "Norm from a data sheet",
+        newNorm: "New norm",
+      },
+      sample: {
+        title: "We already prepared one: {title}",
+        fromSheet: "Devize AI wrote it from the public data sheet",
+        fromAnySheet: "Devize AI wrote it from one of your public data sheets.",
+        check:
+          "It isn't published: check it, correct it where needed and send it for review.",
+        action: "Start from it",
+      },
+      review: {
+        title: "Send it for review",
+        hint: "From the norm's page. The Devize team checks it and publishes it in the catalog.",
+        openSample: "Open the prepared norm",
+      },
+      published: {
+        title: "Your norms appear in the catalog",
+        hint: "Contractors find them when they search for the work and put them in estimates. The statistics show how much they are used, month by month.",
+        stats: "See the statistics",
+      },
     },
     claimDialog: {
       title: "Claim {name}'s profile",

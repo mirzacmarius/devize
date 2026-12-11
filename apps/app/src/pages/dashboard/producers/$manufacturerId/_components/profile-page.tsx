@@ -24,7 +24,7 @@ import {
 import { cn } from "@devize/ui/utils";
 import { useMutation, useQuery } from "convex/react";
 import { FileText, Pencil, Plus } from "lucide-react";
-import { type ReactNode, useState } from "react";
+import { lazy, type ReactNode, Suspense, useState } from "react";
 import { useFirm } from "@/components/firm-provider";
 import { Link } from "@/components/link";
 import { NormStatusPill } from "@/components/norm-status";
@@ -49,6 +49,11 @@ const DetailsDialog = onIntentDialog(() =>
 );
 const RemovalDialog = onIntentDialog(() =>
   import("./removal-dialog").then((module) => module.RemovalDialog),
+);
+
+// The producer's first steps, for its own firm only, after the page shows.
+const FirstSteps = lazy(() =>
+  import("./first-steps").then((module) => ({ default: module.FirstSteps })),
 );
 
 /**
@@ -155,6 +160,19 @@ export function ProfilePage() {
             {t("profile.claimDescription")}
           </p>
         </Notice>
+      )}
+      {writesNorms && (
+        <Suspense fallback={null}>
+          <FirstSteps
+            profile={profile}
+            onDetails={
+              viewer.canEditDetails ? () => setDialog("details") : undefined
+            }
+            onDatasheet={() => setDialog("datasheet")}
+            detailsIntent={DetailsDialog.intent}
+            datasheetIntent={DatasheetDialog.intent}
+          />
+        </Suspense>
       )}
       {(details || viewer.canEditDetails) && (
         <DetailsCard

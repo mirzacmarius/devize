@@ -38,6 +38,12 @@ Below the funnel, the week in figures compares the last 7 days with the 7 before
 
 The catalog page and the Deviz sheet that adds norms tell the agent about a search once its words stay unchanged for a second and a half and the results show no Producător's norm (`apps/app/src/lib/search-demand.ts`). Each set of words counts once per page, and a failed count changes nothing the person sees. The server keeps only the monthly count described above, never the words.
 
+## After a claim
+
+Once a Producător claims its profile, its own firm sees „Primii pași în Devize” on the profile: say who it is, add a first norm, send it for review, see its norms in the catalog. The card goes when every step is done, and loads after the page, for that firm only.
+
+When the agent prepared a dossier with a sample norm, the first-norm step offers it: the producer's people, and only they, start a draft norm of their own from it (`producerAgent/onboarding.startFromSample`), under a code the producer has free, and check it against the data sheet before sending it for review like any other. Devize staff can't start it for them. The dossier keeps the draft's id, so the offer turns into a link to that draft, and the journal notes `sample_used`. Nothing reaches the catalog without the producer sending it for review and Devize publishing it.
+
 ## Consequences
 
 - With the defaults, the agent spends at most 30 US dollars a month on Claude; a research job costs about one dollar.
