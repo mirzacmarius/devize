@@ -1,15 +1,6 @@
 {
   "/_app/estimates/$estimateId/index.tsx": {
-    "coldJs": 192100,
-    "routeJs": 66900
-  },
-  "/_app/estimates/$estimateId/progress/index.tsx": {
-    "coldJs": 154900
-  },
-  "/_app/estimates/$estimateId/takeoff/index.tsx": {
-    "coldJs": 154900
-  },
-  "/_app/invoices/$invoiceId/index.tsx": {
-    "coldJs": 175000
+    "coldJs": 191400,
+    "routeJs": 66800
   }
 }

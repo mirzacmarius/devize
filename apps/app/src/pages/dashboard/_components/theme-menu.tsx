@@ -6,18 +6,17 @@ import {
   DropdownMenuSubTrigger,
 } from "@devize/ui/dropdown-menu";
 import { Monitor, Moon, Sun } from "lucide-react";
-import { useTheme } from "next-themes";
+import { type Theme, useTheme } from "@/components/theme-provider";
 import { useScopedI18n } from "@/locales/client";
 
-const themes = ["light", "dark", "system"] as const;
-type Theme = (typeof themes)[number];
+const themes = ["light", "dark", "system"] as const satisfies Theme[];
 
 const icons = { light: Sun, dark: Moon, system: Monitor } satisfies Record<
   Theme,
   unknown
 >;
 
-function isTheme(value: string | undefined): value is Theme {
+function isTheme(value: string): value is Theme {
   return themes.some((theme) => theme === value);
 }
 
@@ -26,8 +25,7 @@ export function ThemeMenu() {
   const t = useScopedI18n("theme");
   const tNavigation = useScopedI18n("navigation");
   const { theme, setTheme } = useTheme();
-  const current = isTheme(theme) ? theme : "system";
-  const Icon = icons[current];
+  const Icon = icons[theme];
   return (
     <DropdownMenuSub>
       <DropdownMenuSubTrigger>
@@ -35,7 +33,10 @@ export function ThemeMenu() {
         {tNavigation("theme")}
       </DropdownMenuSubTrigger>
       <DropdownMenuSubContent>
-        <DropdownMenuRadioGroup value={current} onValueChange={setTheme}>
+        <DropdownMenuRadioGroup
+          value={theme}
+          onValueChange={(value) => isTheme(value) && setTheme(value)}
+        >
           {themes.map((value) => (
             <DropdownMenuRadioItem key={value} value={value}>
               {t(value)}

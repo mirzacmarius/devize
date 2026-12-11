@@ -1,13 +1,7 @@
-import { api } from "@devize/backend/convex/_generated/api";
 import type { Id } from "@devize/backend/convex/_generated/dataModel";
 import { toast } from "@devize/ui/sonner";
 import { useConvex } from "convex/react";
 import { useCallback } from "react";
-import {
-  fontFile,
-  saveFile,
-  savePdf,
-} from "@/components/documents/use-download-documents";
 import { useErrorMessage } from "@/components/use-error-message";
 import { appErrorOf } from "@/lib/errors";
 import { reportError } from "@/lib/report-error";
@@ -16,7 +10,8 @@ import type { Invoice } from "./types";
 
 /**
  * Makes an invoice's PDF in the browser, or fetches its e-Factura XML, and
- * downloads it. The PDF library and fonts load on the first download.
+ * downloads it. What makes them (download-invoice.ts), the PDF library and
+ * the fonts load on the first download (byte budgets, ADR 0063).
  */
 export function useDownloadInvoice() {
   const convex = useConvex();
@@ -38,20 +33,8 @@ export function useDownloadInvoice() {
   const pdf = useCallback(
     async (invoice: Invoice, issuer?: string): Promise<boolean> => {
       try {
-        const [forms, pdfLib, regular, bold] = await Promise.all([
-          import("@devize/forms/invoice"),
-          import("@devize/forms/pdf"),
-          fontFile("/fonts/Geist-Regular.ttf"),
-          fontFile("/fonts/Geist-SemiBold.ttf"),
-        ]);
-        const document = forms.invoiceDocument({ ...invoice, issuer });
-        const name = invoice.code ?? "ciorna";
-        const bytes = await pdfLib.renderPdf([document], {
-          fonts: { regular, bold },
-          title: `Factura ${name}`,
-          author: invoice.seller.name,
-        });
-        savePdf(bytes, `Factura-${name}.pdf`);
+        const { downloadInvoicePdf } = await import("./download-invoice");
+        await downloadInvoicePdf(invoice, issuer);
         return true;
       } catch (error) {
         fail(error);
@@ -64,14 +47,8 @@ export function useDownloadInvoice() {
   const xml = useCallback(
     async (invoiceId: Id<"invoices">): Promise<boolean> => {
       try {
-        const file = await convex.query(api.invoices.xml.forInvoice, {
-          invoiceId,
-        });
-        saveFile(
-          new TextEncoder().encode(file.xml),
-          file.fileName,
-          "application/xml",
-        );
+        const { downloadInvoiceXml } = await import("./download-invoice");
+        await downloadInvoiceXml(convex, invoiceId);
         return true;
       } catch (error) {
         fail(error);

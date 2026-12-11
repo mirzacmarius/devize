@@ -3,24 +3,36 @@ import type { Id } from "@devize/backend/convex/_generated/dataModel";
 import { Breadcrumb, BreadcrumbLink } from "@devize/ui/breadcrumb";
 import { PageHeader } from "@devize/ui/page-header";
 import { useMutation, useQuery } from "convex/react";
-import { useEffect, useRef } from "react";
+import { Suspense, useEffect, useRef } from "react";
 import { useFirm } from "@/components/firm-provider";
-import { LinkCard } from "@/components/fold-card";
 import { InvoiceStatusPill } from "@/components/invoice-status";
 import { Link } from "@/components/link";
+import { onIntent } from "@/components/on-intent";
 import { Rail, RailList, RailSummary } from "@/components/rail-stat";
 import { TotalHero } from "@/components/total-hero";
 import { useRouteParam } from "@/components/use-route-param";
 import { formatMoney, todayInput } from "@/lib/format";
 import { useCurrentLocale, useScopedI18n } from "@/locales/client";
-import { BuyerCard } from "./buyer-card";
-import { ChecksCard } from "./checks-card";
-import { DetailsCard } from "./details-card";
-import { EfacturaCard, EfacturaDetails } from "./efactura-card";
-import { HistoryCard } from "./history-card";
 import { InvoiceActions } from "./invoice-actions";
 import { LinesCard } from "./lines-card";
-import { PaymentsCard } from "./payments-card";
+
+// What shows only at one stage of the invoice's life, and the rail's list,
+// load after the page shows (byte budgets, ADR 0063).
+const ChecksCard = onIntent(() =>
+  import("./checks-card").then((module) => module.ChecksCard),
+);
+const PaymentsCard = onIntent(() =>
+  import("./payments-card").then((module) => module.PaymentsCard),
+);
+const HistoryCard = onIntent(() =>
+  import("./history-card").then((module) => module.HistoryCard),
+);
+const EfacturaCard = onIntent(() =>
+  import("./efactura-card").then((module) => module.EfacturaCard),
+);
+const RailCards = onIntent(() =>
+  import("./rail-cards").then((module) => module.RailCards),
+);
 
 /**
  * A Factură: its lines and totals, the client it names, its dates and, while
@@ -88,24 +100,24 @@ export function InvoicePage() {
             })}
           />
           <LinesCard invoice={invoice} />
-          {invoice.status === "issued" && <PaymentsCard invoice={invoice} />}
-          {!draft && <HistoryCard invoice={invoice} />}
+          <Suspense fallback={null}>
+            {invoice.status === "issued" && (
+              <PaymentsCard.Component invoice={invoice} />
+            )}
+            {!draft && <HistoryCard.Component invoice={invoice} />}
+          </Suspense>
         </div>
         <Rail>
           <RailSummary>
-            {draft && <ChecksCard invoice={invoice} />}
-            {live && <EfacturaCard invoice={invoice} />}
+            <Suspense fallback={null}>
+              {draft && <ChecksCard.Component invoice={invoice} />}
+              {live && <EfacturaCard.Component invoice={invoice} />}
+            </Suspense>
           </RailSummary>
           <RailList>
-            {live && <EfacturaDetails invoice={invoice} />}
-            <BuyerCard invoice={invoice} />
-            <DetailsCard invoice={invoice} />
-            {live && (
-              <LinkCard
-                title={t("efactura.settings")}
-                href="/settings/billing"
-              />
-            )}
+            <Suspense fallback={null}>
+              <RailCards.Component invoice={invoice} />
+            </Suspense>
           </RailList>
         </Rail>
       </div>

@@ -1,5 +1,5 @@
 import { Toaster } from "@devize/ui/sonner";
-import { useTheme } from "next-themes";
+import { useTheme } from "@/components/theme-provider";
 
 /** The toasts, in the theme the page is showing. */
 export function AppToaster() {

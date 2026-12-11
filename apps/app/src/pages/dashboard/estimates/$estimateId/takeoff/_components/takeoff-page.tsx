@@ -5,22 +5,14 @@ import {
   BreadcrumbLink,
   BreadcrumbSeparator,
 } from "@devize/ui/breadcrumb";
-import { Button } from "@devize/ui/button";
-import { Icons } from "@devize/ui/icons";
 import { PageHeader } from "@devize/ui/page-header";
 import { useQuery } from "convex/react";
-import { Download } from "lucide-react";
-import { useState } from "react";
-import {
-  type DocumentsFormat,
-  useDownloadDocuments,
-} from "@/components/documents/use-download-documents";
+import { Suspense, useState } from "react";
 import { Link } from "@/components/link";
 import { OnceShown, onIntent, useIdlePreload } from "@/components/on-intent";
 import { useRouteParam } from "@/components/use-route-param";
 import { estimateCode } from "@/lib/format";
 import { useScopedI18n } from "@/locales/client";
-import { ItemsCard } from "./items-card";
 import { RoomsCard } from "./rooms-card";
 import { SummaryCard } from "./summary-card";
 import type { Room, Target } from "./types";
@@ -35,6 +27,14 @@ const TakeoffDialog = onIntent(() =>
 );
 const RoomsTakeoffDialog = onIntent(() =>
   import("./rooms-takeoff-dialog").then((module) => module.RoomsTakeoffDialog),
+);
+// The Articole under the Camere, and the appendix's buttons, which wait for
+// the Deviz the documents read, load after the page shows too.
+const ItemsCard = onIntent(() =>
+  import("./items-card").then((module) => module.ItemsCard),
+);
+const AppendixButtons = onIntent(() =>
+  import("./appendix-buttons").then((module) => module.AppendixButtons),
 );
 
 type Panel =
@@ -93,7 +93,12 @@ export function TakeoffPage() {
         }
         title={t("title")}
         actions={
-          estimate && measured && <AppendixButtons estimate={estimate} />
+          estimate &&
+          measured && (
+            <Suspense fallback={null}>
+              <AppendixButtons.Component estimate={estimate} />
+            </Suspense>
+          )
         }
       />
       <div className="grid min-w-0 gap-6">
@@ -105,15 +110,17 @@ export function TakeoffPage() {
           onAdd={() => setPanel({ kind: "room", room: "new" })}
           onEdit={(room) => setPanel({ kind: "room", room })}
         />
-        <ItemsCard
-          sections={data.sections}
-          items={data.items}
-          orphans={data.orphans}
-          rooms={data.rooms}
-          locked={locked}
-          onRows={(target) => setPanel({ kind: "rows", target })}
-          onFromRooms={(target) => setPanel({ kind: "fromRooms", target })}
-        />
+        <Suspense fallback={null}>
+          <ItemsCard.Component
+            sections={data.sections}
+            items={data.items}
+            orphans={data.orphans}
+            rooms={data.rooms}
+            locked={locked}
+            onRows={(target) => setPanel({ kind: "rows", target })}
+            onFromRooms={(target) => setPanel({ kind: "fromRooms", target })}
+          />
+        </Suspense>
       </div>
       <OnceShown when={panel?.kind === "room"}>
         <RoomDialog.Component
@@ -135,49 +142,6 @@ export function TakeoffPage() {
           onClose={close}
         />
       </OnceShown>
-    </>
-  );
-}
-
-/** Downloads the Anexă · Antemăsurătoare as a PDF or an Excel workbook. */
-function AppendixButtons({
-  estimate,
-}: {
-  estimate: NonNullable<
-    ReturnType<typeof useQuery<typeof api.estimates.estimates.get>>
-  >;
-}) {
-  const t = useScopedI18n("takeoff");
-  const tDocuments = useScopedI18n("documents");
-  const download = useDownloadDocuments(estimate);
-  const [downloading, setDownloading] = useState<DocumentsFormat>();
-  const save = async (format: DocumentsFormat) => {
-    setDownloading(format);
-    await download(
-      ["AM"],
-      { withValues: true },
-      tDocuments("appendix.title"),
-      format,
-    );
-    setDownloading(undefined);
-  };
-  return (
-    <>
-      {(["pdf", "xlsx"] as const).map((format) => (
-        <Button
-          key={format}
-          variant="outline"
-          disabled={downloading !== undefined}
-          onClick={() => void save(format)}
-        >
-          {downloading === format ? (
-            <Icons.Loader className="animate-spin" aria-hidden />
-          ) : (
-            <Download aria-hidden />
-          )}
-          {t(`download.${format}`)}
-        </Button>
-      ))}
     </>
   );
 }
