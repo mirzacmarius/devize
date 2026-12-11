@@ -140,6 +140,9 @@
         "@oven/bun-linux-x64": "1.4.5-canary.20261210.1",
       },
     },
+    "tooling/ci": {
+      "name": "@devize/ci",
+    },
     "tooling/typescript": {
       "name": "@devize/typescript",
     },
@@ -210,6 +213,8 @@
     "@devize/backend": ["@devize/backend@workspace:packages/backend"],
 
     "@devize/bun-canary": ["@devize/bun-canary@workspace:tooling/bun-canary"],
+
+    "@devize/ci": ["@devize/ci@workspace:tooling/ci"],
 
     "@devize/forms": ["@devize/forms@workspace:packages/forms"],
 

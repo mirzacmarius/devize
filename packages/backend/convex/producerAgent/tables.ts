@@ -171,4 +171,20 @@ export const producerAgentTables = {
     aiJobId: v.id("aiJobs"),
     loggedBy: v.id("users"),
   }).index("by_manufacturerId", ["manufacturerId"]),
+
+  // A page that presents Devize to one Producător that showed interest
+  // (ADR 0058): its own counts and the sample norm, at a private link the
+  // answer to its reply carries. Company facts only. Counts how often it was
+  // opened, so the relationship shows whether the firm looked.
+  producerPresentations: defineTable({
+    manufacturerId: v.id("manufacturers"),
+    token: v.string(),
+    expiresAt: v.number(),
+    createdBy: v.id("users"),
+    views: v.number(),
+    firstViewedAt: v.optional(v.number()),
+    lastViewedAt: v.optional(v.number()),
+  })
+    .index("by_token", ["token"])
+    .index("by_manufacturerId", ["manufacturerId"]),
 };

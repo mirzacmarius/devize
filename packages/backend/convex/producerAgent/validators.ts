@@ -23,6 +23,8 @@ export const agentEventKind = v.union(
   // The Producător, after claiming its profile, started a draft from the
   // sample norm in its dossier.
   v.literal("sample_used"),
+  // The Producător opened the page presenting Devize to it, the first time.
+  v.literal("presentation_viewed"),
 );
 
 // What a firm's reply says, as Claude sorts it (ADR 0062).

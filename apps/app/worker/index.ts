@@ -59,16 +59,21 @@ async function home(request: Request, env: Env, url: URL): Promise<Response> {
   return response;
 }
 
+// Pages whose address holds their only key: an Ofertă, and the page that
+// presents Devize to a Producător (ADR 0058).
+const tokenPages = ["/o/", "/prezentare/"];
+
 /**
  * The app, for any of its pages: the router in the browser shows the page.
- * An Ofertă's address keeps its token out of every Referer.
+ * A page whose address is its key keeps the token out of every Referer.
  */
 async function appShell(request: Request, env: Env): Promise<Response> {
   const shell = await env.ASSETS.fetch(
     new Request(new URL(appShellPath, request.url)),
   );
   const response = withHeaders(shell);
-  if (new URL(request.url).pathname.startsWith("/o/")) {
+  const { pathname } = new URL(request.url);
+  if (tokenPages.some((prefix) => pathname.startsWith(prefix))) {
     response.headers.set("Referrer-Policy", "no-referrer");
   }
   return response;

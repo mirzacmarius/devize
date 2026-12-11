@@ -84,7 +84,10 @@ export default defineConfig(({ mode, command }) => {
       }),
       dictionaryScopes(),
       viteReact(),
-      babel({ presets: [reactCompilerPreset()] }),
+      // The React Compiler is most of the build's time, so Babel runs in
+      // worker threads (up to 4): 18.2–18.9 s → 12.9–13.8 s on 4 cores, the
+      // same files byte for byte.
+      babel({ presets: [reactCompilerPreset()], parallel: true }),
       ...(redactRenderer ? [redact()] : []),
       cloudflareHeaders(),
       appFrameImport(),

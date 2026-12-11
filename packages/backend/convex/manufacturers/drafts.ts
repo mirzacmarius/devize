@@ -2,6 +2,7 @@ import { ConvexError } from "convex/values";
 import type { Doc, Id } from "../_generated/dataModel";
 import type { MutationCtx, QueryCtx } from "../_generated/server";
 import { getController, namesController, privacyPageUrl } from "../privacy";
+import { presentationFor } from "../producerAgent/presentations";
 import { createClaimLink } from "../producers/claimLinks";
 import { isSuppressed } from "./admin";
 import {
@@ -71,8 +72,15 @@ export async function checkEmail(
   const to =
     email.to && isEmail(email.to) ? normalizeEmail(email.to) : undefined;
   const manufacturer = await ctx.db.get("manufacturers", manufacturerId);
-  if (email.step === "thanks") {
-    const claimEmail = email.vars?.thanks?.claimEmail;
+  // A claim link works only for the address it was made for, so it must go
+  // to that address, and only while the profile is unclaimed.
+  const claimEmail =
+    email.step === "thanks"
+      ? email.vars?.thanks?.claimEmail
+      : email.step === "reply"
+        ? email.vars?.claim?.email
+        : undefined;
+  if (email.step === "thanks" || claimEmail) {
     if (claimEmail && claimEmail !== to) {
       issues.push({
         code: "claim_link_mismatch",
@@ -545,12 +553,18 @@ export async function draftFollowup(
 /**
  * Drafts the answer Claude wrote to a firm's reply, to the address the reply
  * came from, in the thread of the first email when there is one. An answer
- * still open for the firm is replaced.
+ * still open for the firm is replaced. With `present`, it links to the page
+ * presenting Devize to the firm, and with `present.claim`, to claiming its
+ * profile from that address, if it may (ADR 0058).
  */
 export async function draftAnswer(
   ctx: MutationCtx,
   manufacturer: Doc<"manufacturers">,
-  fields: { to?: string; answer: string },
+  fields: {
+    to?: string;
+    answer: string;
+    present?: { createdBy: Id<"users">; claim: boolean };
+  },
 ): Promise<Id<"outreachMessages">> {
   const messages = await ctx.db
     .query("outreachMessages")
@@ -564,10 +578,14 @@ export async function draftAnswer(
   );
   const to =
     fields.to && isEmail(fields.to) ? normalizeEmail(fields.to) : first?.to;
+  const links = fields.present
+    ? await presentationLinks(ctx, manufacturer, to, fields.present)
+    : {};
   const vars: TemplateVars = {
     firm: manufacturer.displayName ?? manufacturer.name,
     address: to,
     answer: fields.answer,
+    ...links,
     ...(first
       ? {
           followup: {
@@ -610,6 +628,40 @@ export async function draftAnswer(
     step: "reply",
     ...draft,
   });
+}
+
+/**
+ * The links an answer to an interested firm carries: its presentation, and a
+ * claim link for the address the answer goes to, when that address may get
+ * one.
+ */
+async function presentationLinks(
+  ctx: MutationCtx,
+  manufacturer: Doc<"manufacturers">,
+  to: string | undefined,
+  present: { createdBy: Id<"users">; claim: boolean },
+): Promise<Pick<TemplateVars, "presentation" | "claim">> {
+  const presentation = await presentationFor(
+    ctx,
+    manufacturer._id,
+    present.createdBy,
+  );
+  const vars: Pick<TemplateVars, "presentation" | "claim"> = {
+    presentation: presentation.url ? { url: presentation.url } : {},
+  };
+  if (present.claim && to && (await canGetClaimLink(ctx, manufacturer, to))) {
+    const link = await createClaimLink(ctx, {
+      manufacturerId: manufacturer._id,
+      email: to,
+      createdBy: present.createdBy,
+    });
+    vars.claim = {
+      email: to,
+      ...(link.url ? { url: link.url } : {}),
+      expiresAt: link.expiresAt,
+    };
+  }
+  return vars;
 }
 
 /**
