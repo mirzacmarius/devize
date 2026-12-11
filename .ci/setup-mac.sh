@@ -16,7 +16,7 @@ set -eu
 # pnkfluffy/heavy (docs/adr/0065), which gh's login fetches. Heavy is v0: move
 # this on purpose, in a PR, then run the script again.
 HEAVY_REPO=https://github.com/mirzacmarius/heavy.git
-HEAVY_REF=60246d4575e88960fec741954cc3fc8cbb97e86a
+HEAVY_REF=5e67758021fdfd7d03cd99a590761735e0b16cc6
 HEAVY_SRC=${HEAVY_SRC:-$HOME/.local/share/heavy}
 LABEL=heavy.pr-gate
 DASH_LABEL=heavy.dashboard
@@ -284,7 +284,7 @@ say ""
 say "The gate runs: open PRs into main get the ci-cd/gate status within a few minutes."
 say "Log: $log"
 [ "$ci_account" = yes ] || say "Checks run as you. To run them as their own account: sh .ci/setup-ci-user.sh (docs/adr/0064)"
-say "Dashboard: http://127.0.0.1:43002/ (Gate: /gate, logs: /logs), always on. Its log: $dash_log"
+say "Dashboard: http://127.0.0.1:43002/ (tabs 4 and 5 are the Gate and its logs), always on. Its log: $dash_log"
 if pmset -g 2>/dev/null | grep -Eq '^ +sleep +[1-9]'; then
   say "This Mac sleeps when idle, and PRs wait while it sleeps: turn on Prevent automatic sleeping (System Settings > Energy)."
 fi
