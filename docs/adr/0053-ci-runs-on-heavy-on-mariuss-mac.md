@@ -8,7 +8,7 @@ Until now every push ran `.github/workflows/check.yml` on GitHub Actions: instal
 
 Heavy runs jobs over SSH on machines you own. Its PR gate (`gh-tools/pr_gate.py`) runs on the Mac as a launchd agent:
 
-- Every minute it lists the open PRs into `main`. It runs a PR only when its author and the account that pushed its head are in heavy's `pushers` (Marius's login, which every agent pushes as), and only from branches of this repository, never from forks.
+- Every 20 seconds it lists the open PRs into `main`, and within seconds of a push it looks at the repository that was pushed to. It runs a PR only when its author and the account that pushed its head are in heavy's `pushers` (Marius's login, which every agent pushes as), and only from branches of this repository, never from forks.
 - It tests the merge of the PR into `main` with the checks of `.ci/factory.json` at the tip of `main`: lint, format, typecheck, test and build. Each check is its own job and starts with `bun install --frozen-lockfile`. The build gets a placeholder `NEXT_PUBLIC_CONVEX_URL`, as before.
 - It posts the result on the PR's head as the commit status `ci-cd/gate`, under Marius's login: `pending` while it runs, then `success`, or `failure` naming the checks that failed. It checks `main`'s tip too.
 
@@ -16,7 +16,7 @@ A check runs in a copy of the tree under `~/compute-router.noindex`, with the No
 
 `.ci/setup-mac.sh` sets a Mac up, and can run again: Homebrew's rsync, Git and gh; an SSH key that only the Mac itself may use to sign in (heavy reaches its own Mac over SSH); heavy at a pinned commit; the Bun of `package.json`, there and on heavy's other machines; the repository's enrollment; and the launchd agent. Remote Login has to be on first.
 
-Heavy can also send checks to other machines, which `heavy host add` gives it on the Mac. Since 10 December 2026 it has one, Marius's iMac. Each check goes to the machine with the most idle cores, so either can run it, and the Mac runs them all when the iMac doesn't answer. Such a machine needs SSH from the Mac without a password, Git, rsync 3.1 or later, `/usr/bin/python3` and the Bun of `package.json`. The script puts only the Bun there.
+Heavy can also send checks to other machines, which `heavy host add` gives it on the Mac. Since 10 December 2026 it has one, Marius's iMac. Each check goes to the machine that finishes it soonest: heavy learns from the check's own runs how fast each machine is at it (the Mac runs a check about three times faster than the iMac) and weighs that against the idle cores, so the iMac takes a check only when the Mac is full, and the Mac runs them all when the iMac doesn't answer. Such a machine needs SSH from the Mac without a password, Git, rsync 3.1 or later, `/usr/bin/python3` and the Bun of `package.json`. The script puts only the Bun there.
 
 ## Consequences
 
