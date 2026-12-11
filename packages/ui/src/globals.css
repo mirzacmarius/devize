@@ -8,7 +8,7 @@
  * Devize design tokens, from the Devize Design System
  * (https://claude.ai/artifact/3UD97oGp7kdDGMSYvQiGtV). Colors are HSL channel
  * triplets so Tailwind opacity modifiers keep working: hsl(var(--panel) / 0.5).
- * Light is the default theme; next-themes adds `.dark` to <html>.
+ * Light is the default theme; the theme provider adds `.dark` to <html>.
  * The tokens are plain CSS, outside @layer, so Tailwind never purges them.
  */
 /* One warm neutral runs through both themes; only state and AI carry a hue. */

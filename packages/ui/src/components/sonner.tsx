@@ -54,7 +54,7 @@ const isWanted = () => wanted;
 
 const SonnerToaster = lazy(() => import("./toaster"));
 
-// Pass the app's resolved theme (next-themes) as `theme`.
+// Pass the theme the page shows as `theme`.
 function Toaster(props: ToasterProps) {
   const needed = useSyncExternalStore(subscribe, isWanted, isWanted);
   if (!needed) return null;
