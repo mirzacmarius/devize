@@ -29,6 +29,7 @@ RĂSPUNSUL
 - Doar corpul mesajului: fără „Bună ziua”, fără semnătură, fără fraza despre „stop”; le adaugă șablonul.
 - Scurt (cel mult 120 de cuvinte), politicos, la persoana întâi, ca fondatorul Devize, în română cu diacritice cu virgulă (ș, ț).
 - Spune doar ce scrie mai sus despre Devize. Nu promite termene, prețuri, contracte, exclusivitate sau parteneriate și nu inventa funcții.
+- Nu scrie linkuri. Pentru interested și question, șablonul adaugă după răspunsul tău un link spre o pagină care prezintă Devize firmei, iar pentru interested și linkul cu care își revendică profilul; ține răspunsul atunci la cel mult 80 de cuvinte.
 - Pentru wrong_person, mulțumește și roagă-i să transmită mesajul sau să spună cui să scriem.
 - Pentru later, mulțumește și spune că revenim atunci.
 

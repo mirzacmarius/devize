@@ -5,7 +5,7 @@ import { isPublicPath } from "./public-paths";
 // A page wrongly listed here opens without sign-in; one missing from here
 // sends a firm's client to a sign-in page they have no account for.
 describe("pages open without signing in", () => {
-  test("the sign-in page, the legal documents and an Ofertă's link", () => {
+  test("the sign-in page, the legal documents, an Ofertă's link and a presentation", () => {
     for (const path of [
       "/login",
       "/login/",
@@ -14,6 +14,7 @@ describe("pages open without signing in", () => {
       "/confidentialitate",
       "/o/abc123",
       "/o/abc123/",
+      "/prezentare/abc123",
     ]) {
       expect(isPublicPath(path)).toBe(true);
     }
@@ -33,6 +34,8 @@ describe("pages open without signing in", () => {
       "/login-help",
       "/termeni/x",
       "/oferte/abc",
+      "/prezentare",
+      "/prezentare/abc/x",
     ]) {
       expect(isPublicPath(path)).toBe(false);
     }

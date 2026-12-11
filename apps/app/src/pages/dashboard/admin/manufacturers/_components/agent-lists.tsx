@@ -215,11 +215,14 @@ export function JournalSection() {
                     <span className="font-medium text-ink-2">{event.firm}</span>
                   )
                 )}
-                <span className="text-meta text-ink-3">
-                  {event.byAgent
-                    ? t("byAgent")
-                    : t("byPerson", { name: event.userName ?? "" })}
-                </span>
+                {/* The firm opened its presentation: nobody here acted. */}
+                {event.kind !== "presentation_viewed" && (
+                  <span className="text-meta text-ink-3">
+                    {event.byAgent
+                      ? t("byAgent")
+                      : t("byPerson", { name: event.userName ?? "" })}
+                  </span>
+                )}
               </span>
               {event.detail && (
                 <span className="line-clamp-2 text-meta text-ink-3">

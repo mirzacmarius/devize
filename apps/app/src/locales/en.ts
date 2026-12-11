@@ -2901,6 +2901,7 @@ export default {
             followup_drafted: "Wrote a follow-up for",
             reply_logged: "Sorted the reply from",
             sample_used: "Used the prepared norm:",
+            presentation_viewed: "The presentation was opened by",
           },
         },
         discovery: {
@@ -3189,6 +3190,18 @@ export default {
         },
         pasteToggle: "Paste the firm's reply",
         history: "History",
+        presentation: {
+          title: "The firm's presentation",
+          none: "No presentation yet. The answer to an interested firm makes one itself, or make one to send by hand.",
+          create: "Make the presentation link",
+          copy: "Copy the link",
+          copied: "The link is copied.",
+          notOpened: "Not opened yet.",
+          opened: "Opened: {count}, last on {date}.",
+          expires: "The link lasts until {date}.",
+          expired: "The link expired on {date}; make another to send it again.",
+          noSite: "The link has no address: SITE_URL isn't set on Convex.",
+        },
       },
       replies: {
         form: {
@@ -3826,6 +3839,60 @@ export default {
     otherEmailNoAddress:
       "It's for {email}. Sign in with that address to claim the profile.",
     switchAccount: "Sign in with another address",
+  },
+  presentation: {
+    title: "Devize for producers",
+    loading: "Loading the page…",
+    heading: "Devize for {firm}",
+    lead: "Devize is a web app where contractors and designers build their estimates with norms that producers provide and prices kept current from Dedeman, Leroy Merlin, Hornbach and BRICO.",
+    demandTitle: "What contractors look for",
+    demandNote: "In the last three months. Only counts of 3 or more are shown.",
+    "firms#one": "firm put your products in its estimates",
+    "firms#few": "firms put your products in their estimates",
+    "firms#other": "firms put your products in their estimates",
+    "searchers#one": "firm looked for norms for your products and found none",
+    "searchers#few": "firms looked for norms for your products and found none",
+    "searchers#other":
+      "firms looked for norms for your products and found none",
+    sampleTitle: "What we have prepared",
+    sample: "From the public data sheet, we wrote a sample norm for {product}.",
+    "sampleResources#one":
+      "It has one resource, with its use per unit of work.",
+    "sampleResources#few":
+      "It has {count} resources, with their use per unit of work.",
+    "sampleResources#other":
+      "It has {count} resources, with their use per unit of work.",
+    sampleNext:
+      "You find it in {firm}'s profile once you claim it, as a draft: your team checks it and publishes it only if it wants to.",
+    stepsTitle: "How it works",
+    steps: {
+      claim: "Claim {firm}'s profile. It's free.",
+      norms:
+        "Send us the deviz norms you have (PDF, Word or Excel), or we write them from the public data sheets and your team only validates them.",
+      review:
+        "Check the norms before they appear in Devize. We publish nothing without your written consent.",
+      stats: "See in how many estimates your norms are used.",
+    },
+    getsTitle: "What {firm} gets, free",
+    gets: {
+      profile:
+        "A producer profile, run by your team, with the colleagues you invite.",
+      norms:
+        "Your norms in contractors' estimates, with {firm} named as the source.",
+      stats: "Statistics: in how many estimates your norms are used.",
+    },
+    claim: "Claim the profile",
+    claimHint:
+      "Sign in to Devize with the firm's email address. If we sent you a claim link, it takes you straight there.",
+    openProfile: "Open {firm}'s profile",
+    claimedHint:
+      "{firm}'s profile is already claimed. If you work at {firm} and have no access, ask a colleague for an invitation.",
+    questions: "Questions? Reply to our email.",
+    expiredTitle: "This page has expired",
+    expiredDescription:
+      "The page for {firm} was available for 60 days. Reply to our email and we'll send you a new one.",
+    missingTitle: "This page doesn't exist",
+    missingDescription: "Check the link in our email.",
   },
   invite: {
     title: "Invitation",
