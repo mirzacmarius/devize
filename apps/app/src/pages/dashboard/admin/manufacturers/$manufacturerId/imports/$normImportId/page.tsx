@@ -10,11 +10,11 @@ import { useState } from "react";
 import { Link } from "@/components/link";
 import { useRouteParam } from "@/components/use-route-param";
 import { useScopedI18n } from "@/locales/client";
+import { IssueList } from "../../../../_components/issue-list";
 import {
   ErrorText,
   ExternalLink,
   Field,
-  IssueList,
   importTone,
   Pill,
   type Tone,

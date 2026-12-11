@@ -1,21 +1,12 @@
-import { api } from "@devize/backend/convex/_generated/api";
-import { withdrawalDeadline } from "@devize/backend/convex/offers/consumer";
-import type {
-  DocumentKind,
-  ExportOptions,
-  FormDocument,
-  OfferTermsInput,
-} from "@devize/forms";
+import type { DocumentKind, ExportOptions, FormDocument } from "@devize/forms";
 import { toast } from "@devize/ui/sonner";
 import { useConvex } from "convex/react";
-import type { FunctionReturnType } from "convex/server";
 import { useCallback } from "react";
 import { useErrorMessage } from "@/components/use-error-message";
 import { appErrorOf } from "@/lib/errors";
-import { estimateCode, todayInput } from "@/lib/format";
 import { reportError } from "@/lib/report-error";
 import { useScopedI18n } from "@/locales/client";
-import { type Estimate, exportData, fileName } from "./export-data";
+import type { Estimate } from "./export-data";
 
 /** A font for the PDF, from the app's public files. */
 export async function fontFile(path: string) {
@@ -75,42 +66,11 @@ export async function xlsxWriter(): Promise<Writer> {
     renderXlsx(documents, { title, author });
 }
 
-type FirmOffer = NonNullable<
-  FunctionReturnType<typeof api.offers.offers.forEstimate>
->;
-
-/**
- * The terms of the Ofertă the client has, or accepted, for the client's
- * Deviz: none once the link was declined, withdrawn or expired.
- */
-function offerTerms(offer: FirmOffer | null): OfferTermsInput | null {
-  if (
-    !offer ||
-    (offer.status !== "sent" &&
-      offer.status !== "viewed" &&
-      offer.status !== "accepted")
-  ) {
-    return null;
-  }
-  return {
-    paymentSchedule: offer.paymentSchedule,
-    consumer: offer.consumer,
-    signature: offer.signature
-      ? {
-          ...offer.signature,
-          withdrawalUntil: offer.consumer
-            ? withdrawalDeadline(offer.signature.signedAt)
-            : undefined,
-        }
-      : null,
-    confirmation: offer.confirmation,
-  };
-}
-
 /**
  * Makes a Deviz's documents into one PDF, or one Excel workbook with a
- * sheet for each, in the browser and downloads it. The writer, and the
- * PDF's fonts, load on the first export, not with the page.
+ * sheet for each, in the browser and downloads it. What makes them
+ * (download-documents.ts), the writer and the PDF's fonts load on the first
+ * export, not with the page.
  */
 export function useDownloadDocuments(estimate: Estimate) {
   const convex = useConvex();
@@ -125,42 +85,15 @@ export function useDownloadDocuments(estimate: Estimate) {
       format: DocumentsFormat = "pdf",
     ): Promise<boolean> => {
       try {
-        const [firm, client, forms, write] = await Promise.all([
-          convex.query(api.accounts.organizations.get, {
-            organizationId: estimate.organizationId,
-          }),
-          estimate.client
-            ? convex.query(api.accounts.clients.get, {
-                clientId: estimate.client._id,
-              })
-            : null,
-          import("@devize/forms"),
-          format === "xlsx" ? xlsxWriter() : pdfWriter(),
-        ]);
-        // The rooms and takeoffs, only for the Anexă · Antemăsurătoare.
-        const takeoff = kinds.includes("AM")
-          ? await convex.query(api.takeoffs.page.forExport, {
-              estimateId: estimate._id,
-            })
-          : null;
-        // The Ofertă's terms, only for the client's Deviz.
-        const offer = kinds.includes("DEVIZ")
-          ? await convex.query(api.offers.offers.forEstimate, {
-              estimateId: estimate._id,
-            })
-          : null;
-        const data = {
-          ...exportData(estimate, firm, client),
-          takeoff,
-          offer: offerTerms(offer),
-        };
-        const documents = forms.buildDocuments(data, kinds, {
-          ...options,
-          date: todayInput(),
-        });
-        const code = estimateCode(estimate.number, estimate.revision);
-        const bytes = await write(documents, `${code} · ${title}`, firm.name);
-        saveFile(bytes, fileName(code, title, format), fileTypes[format]);
+        const { downloadDocuments } = await import("./download-documents");
+        await downloadDocuments(
+          convex,
+          estimate,
+          kinds,
+          options,
+          title,
+          format,
+        );
         return true;
       } catch (error) {
         if (appErrorOf(error)) {

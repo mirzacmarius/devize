@@ -9,16 +9,21 @@ import { EmptyState } from "@devize/ui/empty-state";
 import { Icons } from "@devize/ui/icons";
 import { PageHeader } from "@devize/ui/page-header";
 import { useQuery } from "convex/react";
-import { useState } from "react";
+import { Suspense, useState } from "react";
 import { Link } from "@/components/link";
+import { onIntent } from "@/components/on-intent";
 import { useRouteParam } from "@/components/use-route-param";
 import { estimateCode } from "@/lib/format";
 import { useScopedI18n } from "@/locales/client";
-import { GuaranteeCard } from "./guarantee-card";
-import { ReceptionsCard } from "./receptions-card";
 import { StatementCard } from "./statement-card";
 import { NewStatementButton, StatementPicker } from "./statement-picker";
 import { SummaryCard } from "./summary-card";
+
+// Below the open Situație, so they load after the page shows (byte budgets,
+// ADR 0063).
+const ClosingCards = onIntent(() =>
+  import("./closing-cards").then((module) => module.ClosingCards),
+);
 
 /**
  * A Deviz under execution: where the works stand, its Situații de lucrări,
@@ -95,10 +100,9 @@ export function ProgressPage() {
             }
           />
         )}
-        <div className="grid min-w-0 items-start gap-6 lg:grid-cols-2">
-          <GuaranteeCard estimateId={estimateId} />
-          <ReceptionsCard works={estimate} />
-        </div>
+        <Suspense fallback={null}>
+          <ClosingCards.Component estimateId={estimateId} works={estimate} />
+        </Suspense>
       </div>
     );
   }

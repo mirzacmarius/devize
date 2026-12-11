@@ -4,8 +4,9 @@ import { Button } from "@devize/ui/button";
 import { useDoubleCheck } from "@devize/ui/utils";
 import { useMutation, useQuery } from "convex/react";
 import { ArrowLeft, Loader2 } from "lucide-react";
-import { lazy, Suspense } from "react";
+import { Suspense } from "react";
 import { Link } from "@/components/link";
+import { onIntent } from "@/components/on-intent";
 import { useRouteParam } from "@/components/use-route-param";
 import { useRouter } from "@/lib/navigation";
 import { useScopedI18n } from "@/locales/client";
@@ -16,23 +17,17 @@ import {
   Pill,
   useRun,
 } from "../../_components/ui";
-import { ClaimPanel } from "./_components/claim-panel";
 import { ContactsPanel } from "./_components/contacts-panel";
-import { DetailsPanel } from "./_components/details-panel";
 import { EmailPanel } from "./_components/email-panel";
-import { ErasuresPanel } from "./_components/erasures-panel";
-import { ExcludePanel } from "./_components/exclude-panel";
 import { FindingsPanel } from "./_components/findings-panel";
-import { ImportsPanel } from "./_components/imports-panel";
-import { JobsPanel } from "./_components/jobs-panel";
-import { ThanksPanel } from "./_components/thanks-panel";
 
-// A secondary panel: it loads after the page's first view (byte budgets,
-// ADR 0056).
-const RelationshipPanel = lazy(() =>
-  import("./_components/relationship-panel").then((panel) => ({
-    default: panel.RelationshipPanel,
-  })),
+// The panels under the first view load after it shows (byte budgets, ADR
+// 0063), from one file.
+const LaterPanels = onIntent(() =>
+  import("./_components/lower-panels").then((module) => module.LaterPanels),
+);
+const BottomPanels = onIntent(() =>
+  import("./_components/lower-panels").then((module) => module.BottomPanels),
 );
 
 export default function ManufacturerPage() {
@@ -62,18 +57,6 @@ export default function ManufacturerPage() {
   const [message, ...history] = data.messages.filter(
     (candidate) => candidate.step === "initial",
   );
-  const thanks = data.messages.filter(
-    (candidate) => candidate.step === "thanks",
-  );
-  const relationship = data.messages.filter(
-    (candidate) =>
-      candidate.step === "followup_1" ||
-      candidate.step === "followup_2" ||
-      candidate.step === "reply",
-  );
-  const sentTo = data.messages.find(
-    (candidate) => candidate.step === "initial" && candidate.status === "sent",
-  )?.to;
 
   return (
     <div className="flex w-full flex-col gap-6">
@@ -154,31 +137,17 @@ export default function ManufacturerPage() {
             contacts={data.contacts}
           />
           <Suspense fallback={null}>
-            <RelationshipPanel
+            <LaterPanels.Component
               manufacturerId={manufacturerId}
-              messages={relationship}
-              contacts={data.contacts}
+              data={data}
             />
           </Suspense>
-          <ImportsPanel
-            manufacturerId={manufacturerId}
-            normImports={data.normImports}
-            keptConsents={manufacturer.keptConsents ?? []}
-          />
-          <ThanksPanel
-            manufacturer={manufacturer}
-            messages={thanks}
-            contacts={data.contacts}
-            suggestedTo={sentTo}
-          />
-          <ClaimPanel manufacturerId={manufacturerId} />
         </div>
       </div>
 
-      <ErasuresPanel erasures={data.erasures} />
-      <DetailsPanel manufacturer={manufacturer} />
-      <JobsPanel jobs={data.jobs} />
-      <ExcludePanel manufacturer={manufacturer} contacts={data.contacts} />
+      <Suspense fallback={null}>
+        <BottomPanels.Component data={data} />
+      </Suspense>
     </div>
   );
 }
