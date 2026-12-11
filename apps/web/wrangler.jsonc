@@ -9,7 +9,7 @@
     // An address with no page gets 404.html with a 404 status.
     "not_found_handling": "404-page",
     // constructori.html answers /constructori; /constructori/ redirects there.
-    "html_handling": "auto-trailing-slash"
+    "html_handling": "auto-trailing-slash",
   },
   "workers_dev": true,
   // Each branch gets its own preview address on workers.dev.
@@ -17,5 +17,5 @@
   // Workers Builds makes those previews with `wrangler preview`, which stops
   // without this block. The site has no bindings or variables to swap for a
   // preview, so it stays empty.
-  "previews": {}
+  "previews": {},
 }

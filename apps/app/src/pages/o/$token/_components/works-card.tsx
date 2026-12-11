@@ -46,12 +46,10 @@ export function WorksCard({
   const locale = useCurrentLocale();
   const groups = groupLines(
     offer.sections,
-    offer.items.map(
-      (item): Row => ({
-        ...item,
-        totals: { total: excluded.has(item._id) ? 0 : item.total },
-      }),
-    ),
+    offer.items.map((item): Row => ({
+      ...item,
+      totals: { total: excluded.has(item._id) ? 0 : item.total },
+    })),
   );
   const list = (items: NumberedItem<Row>[]) => (
     <ul className="m-0 grid list-none p-0">

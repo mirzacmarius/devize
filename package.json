@@ -1,7 +1,11 @@
 {
   "name": "devize",
   "private": true,
-  "workspaces": ["packages/*", "apps/*", "tooling/*"],
+  "workspaces": [
+    "packages/*",
+    "apps/*",
+    "tooling/*"
+  ],
   "scripts": {
     "build": "turbo build",
     "clean": "git clean -xdf node_modules",
@@ -13,8 +17,8 @@
     "start:web": "turbo start --filter=@devize/web",
     "start:app": "turbo start --filter=@devize/app",
     "setup": "bun --filter @devize/backend setup",
-    "format": "biome format --write .",
-    "format:check": "biome format .",
+    "format": "bun fmt",
+    "format:check": "bun fmt --check",
     "lint": "turbo lint && bun lint:repo",
     "lint:repo": "sherif --fail-on-warnings",
     "lint:repo:fix": "sherif --fix --fail-on-warnings",

@@ -17,7 +17,7 @@
 
 :root {
   --font-geist-sans: "Geist Variable", "Geist Fallback";
-  --font-geist-mono: "Geist Mono Variable", ui-monospace, SFMono-Regular,
-    "Roboto Mono", Menlo, Monaco, "Liberation Mono", "DejaVu Sans Mono",
-    "Courier New", monospace;
+  --font-geist-mono:
+    "Geist Mono Variable", ui-monospace, SFMono-Regular, "Roboto Mono", Menlo,
+    Monaco, "Liberation Mono", "DejaVu Sans Mono", "Courier New", monospace;
 }

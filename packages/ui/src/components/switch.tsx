@@ -4,11 +4,10 @@ import * as React from "react";
 
 import { cn } from "../utils";
 
-interface SwitchProps
-  extends Omit<
-    React.ComponentProps<"button">,
-    "onChange" | "value" | "defaultValue"
-  > {
+interface SwitchProps extends Omit<
+  React.ComponentProps<"button">,
+  "onChange" | "value" | "defaultValue"
+> {
   checked?: boolean;
   defaultChecked?: boolean;
   onCheckedChange?: (checked: boolean) => void;

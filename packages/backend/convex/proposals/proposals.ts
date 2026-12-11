@@ -1067,8 +1067,7 @@ export const dismiss = mutation({
 export async function deleteProposals(
   ctx: MutationCtx,
   owner:
-    | { estimateId: Id<"estimates"> }
-    | { organizationId: Id<"organizations"> },
+    { estimateId: Id<"estimates"> } | { organizationId: Id<"organizations"> },
   limit: number,
 ): Promise<number> {
   const proposals =

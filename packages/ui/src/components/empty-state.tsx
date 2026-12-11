@@ -2,8 +2,10 @@ import type * as React from "react";
 
 import { cn } from "../utils";
 
-export interface EmptyStateProps
-  extends Omit<React.HTMLAttributes<HTMLDivElement>, "title"> {
+export interface EmptyStateProps extends Omit<
+  React.HTMLAttributes<HTMLDivElement>,
+  "title"
+> {
   // The area's icon from Icons.
   icon?: React.ReactNode;
   title: React.ReactNode;

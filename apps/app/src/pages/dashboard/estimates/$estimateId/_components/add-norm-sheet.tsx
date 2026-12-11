@@ -119,9 +119,7 @@ export function AddNormSheet({
 // What the sheet shows: the search, one norm found, or the norm Devize AI
 // writes (its form, then the request as it goes).
 type View =
-  | { kind: "search" }
-  | { kind: "norm"; normId: Id<"norms"> }
-  | { kind: "ai" };
+  { kind: "search" } | { kind: "norm"; normId: Id<"norms"> } | { kind: "ai" };
 
 function AddNorm({
   estimate,

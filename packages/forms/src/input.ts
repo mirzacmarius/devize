@@ -145,11 +145,7 @@ export type TakeoffData = {
 
 /** When a part of the price is due (convex/offers/payments.ts). */
 export type PaymentTriggerInput =
-  | "signing"
-  | "start"
-  | "statement"
-  | "completion"
-  | "final";
+  "signing" | "start" | "statement" | "completion" | "final";
 
 /** One stage of payment: a share of the total with VAT, or a sum in lei. */
 export type PaymentStageInput = {

@@ -36,13 +36,13 @@ Workers Builds builds the app from GitHub (README, "Deployment"): `convex deploy
 
 The same commit built both ways (`RENDERER=redact`), each served the way Cloudflare serves it, with Brotli, against a local Convex backend, on a phone profile (150 ms latency, 1.6 Mbps, CPU slowed 4×). Eight interleaved runs each, medians:
 
-| | React DOM | Redact |
-|---|---|---|
-| Entry script (Brotli) | 149.0 kB | 111.6 kB |
-| Sign-in page shown, cold | 1884 ms | 1630 ms |
-| A Deviz shown, cold, signed in | 5060 ms | 4754 ms |
-| Sidebar link to Catalog, pointer resting first, to its heading | 256 ms | 311 ms |
-| Typing in the catalog's search, slowest key event | 24 ms | 108 ms |
+|                                                                | React DOM | Redact   |
+| -------------------------------------------------------------- | --------- | -------- |
+| Entry script (Brotli)                                          | 149.0 kB  | 111.6 kB |
+| Sign-in page shown, cold                                       | 1884 ms   | 1630 ms  |
+| A Deviz shown, cold, signed in                                 | 5060 ms   | 4754 ms  |
+| Sidebar link to Catalog, pointer resting first, to its heading | 256 ms    | 311 ms   |
+| Typing in the catalog's search, slowest key event              | 24 ms     | 108 ms   |
 
 Redact opens the app 250 to 300 ms sooner, but every key typed into a filter takes four times as long to handle, and a link 55 ms longer. The spec ships Redact only if interactions hold. The app is forms and filters, opened once and used for hours, so it ships with React DOM. The marketing site, which lives on its cold entry, stays on Redact (ADR 0054).
 

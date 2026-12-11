@@ -19,8 +19,7 @@ const Breadcrumb = React.forwardRef<
 ));
 Breadcrumb.displayName = "Breadcrumb";
 
-export interface BreadcrumbLinkProps
-  extends React.AnchorHTMLAttributes<HTMLAnchorElement> {
+export interface BreadcrumbLinkProps extends React.AnchorHTMLAttributes<HTMLAnchorElement> {
   // Render the router's link.
   asChild?: boolean;
 }

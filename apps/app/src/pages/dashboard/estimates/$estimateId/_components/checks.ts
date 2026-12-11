@@ -73,12 +73,7 @@ export type CheckInput = {
   omissions:
     | {
         status:
-          | "working"
-          | "ready"
-          | "applying"
-          | "applied"
-          | "dismissed"
-          | "failed";
+          "working" | "ready" | "applying" | "applied" | "dismissed" | "failed";
         found: number;
         questions: readonly string[];
         remarks: readonly string[];
