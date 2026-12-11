@@ -7,6 +7,7 @@ import { appFrameImport } from "./scripts/app-frame-import.ts";
 import { cloudflareHeaders } from "./scripts/cloudflare-headers.ts";
 import { dictionaryScopes } from "./scripts/dictionary-scopes.ts";
 import { entryShared } from "./scripts/entry-shared.ts";
+import { preloadDeps } from "./scripts/preload-deps.ts";
 
 // React DOM renders the app. TanStack Redact loads 37 kB less and shows the
 // first page about 250 ms sooner on a slow phone, but typing in a filter took
@@ -43,6 +44,7 @@ function deployment(): "production" | "preview" | "development" {
 export default defineConfig(({ mode, command }) => {
   const env = loadEnv(mode, import.meta.dirname, "VITE_");
   const url = command === "build" ? convexUrl(env) : env.VITE_CONVEX_URL;
+  const preload = preloadDeps();
   return {
     server: { port: 3000 },
     preview: { port: 3000 },
@@ -57,6 +59,21 @@ export default defineConfig(({ mode, command }) => {
       // Browsers from the last two years, so modern CSS and JS ship as written.
       target: ["chrome120", "edge120", "firefox121", "safari17"],
       cssTarget: ["chrome120", "edge120", "firefox121", "safari17"],
+      // What an `import()` downloads with the file it asks for, less what the
+      // asking file loaded already (scripts/preload-deps.ts).
+      modulePreload: { resolveDependencies: preload.resolveDependencies },
+      rolldownOptions: {
+        // A file is named by its hash alone. Files name each other wherever
+        // one imports another, and in what an `import()` downloads with its
+        // file: readable names there cost every page about 1.3 kB of Brotli
+        // (byte budgets, ADR 0063). The build's .vite/manifest.json says
+        // which source each file holds.
+        output: {
+          entryFileNames: "assets/[hash].js",
+          chunkFileNames: "assets/[hash].js",
+          assetFileNames: "assets/[hash][extname]",
+        },
+      },
     },
     plugins: [
       tanstackRouter({
@@ -72,6 +89,7 @@ export default defineConfig(({ mode, command }) => {
       cloudflareHeaders(),
       appFrameImport(),
       entryShared(),
+      preload.plugin,
       {
         // The Worker reads which Convex deployment to ask about an Ofertă
         // from the page it serves (worker/index.ts).
