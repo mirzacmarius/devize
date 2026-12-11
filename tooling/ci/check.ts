@@ -23,6 +23,7 @@
 import { mkdirSync, readdirSync, rmSync, statSync } from "node:fs";
 import { availableParallelism, homedir, hostname, loadavg } from "node:os";
 import { join } from "node:path";
+import { nodeModulesFolders, pinNativeFiles } from "./native.js";
 
 /** CPU seconds a script may spend, and the plan's wall-clock target. */
 export interface Budget {
@@ -219,11 +220,41 @@ export function useTurboCache(env: Record<string, string | undefined>): void {
   env.TURBO_CACHE_DIR = cache;
 }
 
+/**
+ * On a Mac, links the platform packages' native files to copies at fixed
+ * paths (tooling/ci/native.ts), so macOS checks each once, not in every
+ * check. CI_NATIVE_CACHE moves the copies, and CI_NATIVE_CACHE=off turns it
+ * off for one run.
+ */
+function useNativeCache(env: Record<string, string | undefined>): void {
+  const cache =
+    env.CI_NATIVE_CACHE || join(homedir(), ".cache/devize-ci/native");
+  if (process.platform !== "darwin" || cache === "off") {
+    return;
+  }
+  const start = performance.now();
+  const { files, copied } = pinNativeFiles(
+    nodeModulesFolders(process.cwd()),
+    cache,
+    "darwin",
+  );
+  const took = ((performance.now() - start) / 1000).toFixed(2);
+  console.log(
+    `[ci] ${files} native files run from ${cache} (${copied} copied there now), in ${took} s`,
+  );
+}
+
 if (import.meta.main) {
   useTurboCache(process.env);
   const rows = check(
     process.argv.slice(2),
-    (command) => spawn(command),
+    (command) => {
+      const outcome = spawn(command);
+      if (command[1] === "install" && outcome.exitCode === 0) {
+        useNativeCache(process.env);
+      }
+      return outcome;
+    },
     (line) => console.log(line),
   );
   const [one, five, fifteen] = loadavg().map((load) => load.toFixed(2));
