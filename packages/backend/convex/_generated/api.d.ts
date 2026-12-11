@@ -206,6 +206,7 @@ import type * as producerAgent_lib_schemas from "../producerAgent/lib/schemas.js
 import type * as producerAgent_lib_score from "../producerAgent/lib/score.js";
 import type * as producerAgent_lib_time from "../producerAgent/lib/time.js";
 import type * as producerAgent_loop from "../producerAgent/loop.js";
+import type * as producerAgent_onboarding from "../producerAgent/onboarding.js";
 import type * as producerAgent_priority from "../producerAgent/priority.js";
 import type * as producerAgent_relationship from "../producerAgent/relationship.js";
 import type * as producerAgent_replies from "../producerAgent/replies.js";
@@ -486,6 +487,7 @@ declare const fullApi: ApiFromModules<{
   "producerAgent/lib/score": typeof producerAgent_lib_score;
   "producerAgent/lib/time": typeof producerAgent_lib_time;
   "producerAgent/loop": typeof producerAgent_loop;
+  "producerAgent/onboarding": typeof producerAgent_onboarding;
   "producerAgent/priority": typeof producerAgent_priority;
   "producerAgent/relationship": typeof producerAgent_relationship;
   "producerAgent/replies": typeof producerAgent_replies;

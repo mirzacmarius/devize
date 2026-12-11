@@ -24,7 +24,7 @@ import {
 import { cn } from "@devize/ui/utils";
 import { useMutation, useQuery } from "convex/react";
 import { FileText, Pencil, Plus } from "lucide-react";
-import { type ReactNode, useState } from "react";
+import { lazy, type ReactNode, Suspense, useState } from "react";
 import { useFirm } from "@/components/firm-provider";
 import { Link } from "@/components/link";
 import { NormStatusPill } from "@/components/norm-status";
@@ -39,6 +39,11 @@ import { DetailsDialog } from "./details-dialog";
 import { ProducerHeader } from "./producer-header";
 import { RemovalDialog } from "./removal-dialog";
 import type { Profile, Reading } from "./types";
+
+// The producer's first steps, for its own firm only, after the page shows.
+const FirstSteps = lazy(() =>
+  import("./first-steps").then((module) => ({ default: module.FirstSteps })),
+);
 
 /**
  * A Producător's profile: what it says about itself, and the norms and
@@ -136,6 +141,17 @@ export function ProfilePage() {
             {t("profile.claimDescription")}
           </p>
         </Notice>
+      )}
+      {writesNorms && (
+        <Suspense fallback={null}>
+          <FirstSteps
+            profile={profile}
+            onDetails={
+              viewer.canEditDetails ? () => setDialog("details") : undefined
+            }
+            onDatasheet={() => setDialog("datasheet")}
+          />
+        </Suspense>
       )}
       {(details || viewer.canEditDetails) && (
         <DetailsCard

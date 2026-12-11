@@ -2900,6 +2900,7 @@ export default {
             candidate_rejected: "Respins definitiv:",
             followup_drafted: "A scris o revenire pentru",
             reply_logged: "A sortat răspunsul de la",
+            sample_used: "A folosit norma pregătită:",
           },
         },
         discovery: {
@@ -3574,6 +3575,42 @@ export default {
       removal: "Solicită eliminarea profilului",
       removalPending:
         "Ai cerut eliminarea profilului. Echipa Devize îți răspunde în curând.",
+    },
+    firstSteps: {
+      title: "Primii pași în Devize",
+      description:
+        "Până când constructorii vă găsesc normele în catalog și le pun în devizele lor.",
+      done: "făcut",
+      details: {
+        title: "Spuneți cine sunteți",
+        hint: "O prezentare scurtă, site-ul și pe cine pot întreba constructorii despre produsele voastre.",
+        action: "Completează profilul",
+      },
+      firstNorm: {
+        title: "Adăugați prima normă",
+        hint: "Scrieți-o de la zero sau lăsați Devize AI să o citească din fișa tehnică a unui produs.",
+        fromDatasheet: "Normă din fișa tehnică",
+        newNorm: "Normă nouă",
+      },
+      sample: {
+        title: "V-am pregătit deja una: {title}",
+        fromSheet: "Devize AI a scris-o din fișa tehnică publică",
+        fromAnySheet:
+          "Devize AI a scris-o dintr-o fișă tehnică publică a voastră.",
+        check:
+          "Nu e publicată: o verificați, o corectați unde trebuie și o trimiteți la verificare.",
+        action: "Pornește de la ea",
+      },
+      review: {
+        title: "Trimiteți-o la verificare",
+        hint: "Din pagina normei. Echipa Devize o verifică și o publică în catalog.",
+        openSample: "Deschide norma pregătită",
+      },
+      published: {
+        title: "Normele apar în catalog",
+        hint: "Constructorii le găsesc când caută lucrarea și le pun în devize. Statisticile arată cât sunt folosite, lună de lună.",
+        stats: "Vezi statisticile",
+      },
     },
     claimDialog: {
       title: "Revendică profilul {name}",

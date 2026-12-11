@@ -117,6 +117,9 @@ export const producerAgentTables = {
     aiJobId: v.optional(v.id("aiJobs")),
     datasheet: v.optional(v.object({ title: v.string(), url: v.string() })),
     norm: v.optional(sampleNorm),
+    // The draft the Producător started from the sample, once it claimed its
+    // profile (ADR 0058).
+    normId: v.optional(v.id("norms")),
     demand: demand,
     error: v.optional(v.string()),
     updatedAt: v.number(),
