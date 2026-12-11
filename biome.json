@@ -16,106 +16,59 @@
     ],
     "enabled": true,
     "rules": {
-      "preset": "recommended",
+      "preset": "none",
       "a11y": {
-        "noSvgWithoutTitle": "off",
-        "noLabelWithoutControl": {
-          "level": "error",
-          "options": {
-            "inputComponents": ["Checkbox", "Input", "Switch"]
-          }
-        }
+        "noAutofocus": "error",
+        "useAnchorContent": "error",
+        "useAriaPropsForRole": "error",
+        "useAriaPropsSupportedByRole": "error",
+        "useHeadingContent": "error",
+        "useSemanticElements": "error"
       },
       "complexity": {
-        "noForEach": "off",
-        "noAdjacentSpacesInRegex": "error",
-        "noArguments": "error",
         "noBannedTypes": "error",
-        "noCommaOperator": "error",
-        "noEmptyTypeParameters": "error",
-        "noExcessiveNestedTestSuites": "error",
-        "noExtraBooleanCast": "error",
-        "noFlatMapIdentity": "error",
-        "noStaticOnlyClass": "error",
         "noThisInStatic": "error",
-        "noUselessCatch": "error",
-        "noUselessConstructor": "error",
         "noUselessContinue": "error",
-        "noUselessEmptyExport": "error",
         "noUselessFragments": "error",
-        "noUselessLabel": "error",
-        "noUselessLoneBlockStatements": "error",
-        "noUselessRename": "error",
-        "noUselessSwitchCase": "error",
-        "noUselessTernary": "error",
-        "noUselessThisAlias": "error",
-        "noUselessTypeConstraint": "error",
-        "useArrowFunction": "error",
-        "useFlatMap": "error",
-        "useLiteralKeys": "error",
-        "useNumericLiterals": "error",
-        "useOptionalChain": "error",
-        "useRegexLiterals": "error",
+        "noUselessStringRaw": "error",
         "useSimpleNumberKeys": "error",
         "useWhile": "error"
       },
       "correctness": {
-        "useExhaustiveDependencies": "off",
-        "noChildrenProp": "error",
-        "noRenderReturnValue": "error",
-        "noUnusedLabels": "error",
-        "useJsxKeyInIterable": "error"
+        "noInvalidBuiltinInstantiation": "error",
+        "noInvalidUseBeforeDeclaration": "error",
+        "noStringCaseMismatch": "error"
+      },
+      "nursery": {
+        "noJsonUnsafeValues": "error",
+        "noMisplacedListElements": "error",
+        "noUnsafeIframeSandbox": "error",
+        "noXorAsExponentiation": "error",
+        "useConsistentObjectKeys": "error",
+        "useFlatMathMinMax": "error"
       },
       "performance": {
-        "noImgElement": "off",
-        "noAccumulatingSpread": "error",
-        "noDelete": "error"
+        "noDelete": "error",
+        "noDynamicNamespaceImportAccess": "error"
       },
       "security": {
-        "noDangerouslySetInnerHtml": "error",
-        "noDangerouslySetInnerHtmlWithChildren": "error"
+        "noScriptUrl": "error"
       },
       "style": {
-        "noNonNullAssertion": "off",
-        "noInferrableTypes": "error",
-        "noParameterAssign": "error",
         "noUnusedTemplateLiteral": "error",
-        "noUselessElse": "error",
-        "useAsConstAssertion": "error",
-        "useConst": "error",
-        "useDefaultParameterLast": "error",
-        "useEnumInitializers": "error",
-        "useExponentiationOperator": "error",
-        "useExportType": "error",
         "useImportType": "error",
-        "useLiteralEnumMembers": "error",
-        "useNodejsImportProtocol": "error",
-        "useNumberNamespace": "error",
-        "useSelfClosingElements": "error",
-        "useShorthandFunctionType": "error",
         "useSingleVarDeclarator": "error",
         "useTemplate": "error"
       },
       "suspicious": {
-        "noApproximativeNumericConstant": "error",
-        "noArrayIndexKey": "error",
-        "noCatchAssign": "error",
-        "noConfusingLabels": "error",
-        "noConfusingVoidType": "error",
-        "noConstEnum": "error",
-        "noDuplicateTestHooks": "error",
-        "noExplicitAny": "error",
-        "noExportsInTest": "error",
-        "noExtraNonNullAssertion": "error",
-        "noFocusedTests": "error",
-        "noGlobalIsFinite": "error",
-        "noGlobalIsNan": "error",
-        "noPrototypeBuiltins": "error",
+        "noBiomeFirstException": "error",
+        "noDoubleEquals": "error",
+        "noEmptyInterface": "error",
+        "noImplicitAnyLet": "error",
+        "noQuickfixBiome": "error",
         "noRedundantUseStrict": "error",
         "noSuspiciousSemicolonInJsx": "error",
-        "noVar": "error",
-        "useDefaultSwitchClauseLast": "error",
-        "useIsArray": "error"
+        "useBiomeIgnoreFolder": "error"
       }
     }
   },

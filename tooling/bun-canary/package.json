@@ -1,0 +1,11 @@
+{
+  "name": "@devize/bun-canary",
+  "private": true,
+  "type": "module",
+  "optionalDependencies": {
+    "@oven/bun-darwin-aarch64": "1.4.5-canary.20261210.1",
+    "@oven/bun-darwin-x64": "1.4.5-canary.20261210.1",
+    "@oven/bun-linux-aarch64": "1.4.5-canary.20261210.1",
+    "@oven/bun-linux-x64": "1.4.5-canary.20261210.1"
+  }
+}

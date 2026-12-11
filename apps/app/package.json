@@ -8,7 +8,6 @@
     "build": "vite build && bun scripts/budgets.ts && bun scripts/with-site.ts",
     "start": "vite preview",
     "clean": "git clean -xdf dist .turbo node_modules",
-    "lint": "biome lint",
     "e2e": "bun e2e/run.ts"
   },
   "dependencies": {

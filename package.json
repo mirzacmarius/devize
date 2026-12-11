@@ -19,7 +19,7 @@
     "setup": "bun --filter @devize/backend setup",
     "format": "bun fmt",
     "format:check": "bun fmt --check",
-    "lint": "turbo lint && bun lint:repo",
+    "lint": "bun tooling/bun-canary/run.ts lint --no-script && biome check . && bun lint:repo",
     "lint:repo": "sherif --fail-on-warnings",
     "lint:repo:fix": "sherif --fix --fail-on-warnings",
     "check": "bun check --no-script -b -p tsconfig.check.json",

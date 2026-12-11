@@ -10,8 +10,7 @@
     "globals.css"
   ],
   "scripts": {
-    "clean": "rm -rf .turbo node_modules",
-    "lint": "biome check ."
+    "clean": "rm -rf .turbo node_modules"
   },
   "devDependencies": {
     "@types/react": "19.3.0",
