@@ -125,9 +125,11 @@ describe("a command the check runs", () => {
 
   test("counts the CPU time of the processes under it", () => {
     // `bun run test` spends its time in workers. The innermost process spends
-    // 0.3 s of CPU time, however long the host takes to give it that.
+    // 0.3 s of CPU time, however long the host takes to give it that. It reads
+    // its CPU time every 100,000 turns: reading it every turn cost another
+    // 0.85 s of system time, and four times the wall time on a busy Mac.
     const busy =
-      "const t = process.cpuUsage(); while (process.cpuUsage(t).user < 300000) {}";
+      "const t = process.cpuUsage(); let i = 0; while (++i % 100000 !== 0 || process.cpuUsage(t).user < 300000) {}";
     const outcome = spawn(
       [
         process.execPath,
