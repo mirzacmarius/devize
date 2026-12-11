@@ -7,7 +7,7 @@
  *
  * The website reads the same name (apps/web/src/lib/session-hint.ts).
  */
-export const sessionHintCookie = "devize-session";
+export const sessionHintCookie = "devize-sesiune";
 
 /** As long as Convex Auth keeps a session without use. */
 const maxAgeSeconds = 30 * 24 * 60 * 60;

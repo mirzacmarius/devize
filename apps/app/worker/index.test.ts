@@ -55,7 +55,7 @@ describe("the address /", () => {
   test("opens the app for someone signed in in this browser", async () => {
     const response = await open("/", {
       ...navigate,
-      Cookie: "theme=dark; devize-session=1",
+      Cookie: "theme=dark; devize-sesiune=1",
     });
     expect(await response.text()).toContain('<div id="root">');
     expect(response.headers.get("X-Robots-Tag")).toBe("noindex, nofollow");
@@ -71,7 +71,7 @@ describe("the address /", () => {
   test("is never kept by a cache for the other kind of visitor", async () => {
     for (const headers of [
       navigate,
-      { ...navigate, Cookie: "devize-session=1" },
+      { ...navigate, Cookie: "devize-sesiune=1" },
     ]) {
       const response = await open("/", headers);
       expect(response.headers.get("Cache-Control")).toBe("no-cache");
