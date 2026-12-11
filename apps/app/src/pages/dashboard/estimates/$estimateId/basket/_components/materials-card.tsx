@@ -16,7 +16,7 @@ import { useState } from "react";
 import { useRun } from "@/components/use-run";
 import { formatMoney, formatQuantity, formatUnit } from "@/lib/format";
 import { useCurrentLocale, useScopedI18n } from "@/locales/client";
-import { useRefreshedMessage } from "../../_components/estimate-actions";
+import { useRefreshedMessage } from "../../_components/refreshed-message";
 import { offerAt } from "./basket-view";
 import type { Basket, BasketMaterial, OpenBasketPanel } from "./types";
 

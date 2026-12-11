@@ -3,13 +3,13 @@ import { Button, buttonVariants } from "@devize/ui/button";
 import { Input } from "@devize/ui/input";
 import { toast } from "@devize/ui/sonner";
 import { useMutation, useQuery } from "convex/react";
-import { useId, useState } from "react";
+import { Suspense, useId, useState } from "react";
+import { onIntent } from "@/components/on-intent";
 import { useScopedI18n } from "@/locales/client";
 import { gmailComposeUrl, mailtoUrl } from "../../../_components/email-links";
 import {
   ErrorText,
   Field,
-  IssueList,
   messageTone,
   Panel,
   Pill,
@@ -18,6 +18,11 @@ import {
   useRun,
 } from "../../../_components/ui";
 import type { Contact, Message } from "./types";
+
+// Under the fields, only for a draft that breaks a rule: it loads then.
+const IssueList = onIntent(() =>
+  import("../../../_components/issue-list").then((module) => module.IssueList),
+);
 
 export function EmailPanel({
   message,
@@ -181,7 +186,9 @@ export function EmailEditor({
       </Field>
 
       {message.issues.length > 0 ? (
-        <IssueList issues={message.issues} />
+        <Suspense fallback={null}>
+          <IssueList.Component issues={message.issues} />
+        </Suspense>
       ) : (
         <p className="text-body text-emerald-700 dark:text-emerald-300">
           {t("rules")}

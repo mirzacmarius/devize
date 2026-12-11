@@ -28,6 +28,7 @@ import { useRouter } from "@/lib/navigation";
 import { useScopedI18n } from "@/locales/client";
 import { useInvoiceActions } from "../_invoices/use-invoice-actions";
 import { panelIntent } from "./panels";
+import { useRefreshedMessage } from "./refreshed-message";
 import type { Estimate, OpenPanel } from "./types";
 
 // Saving the Deviz as a Șablon loads as it's about to be chosen.
@@ -404,13 +405,4 @@ export function EstimateActions({
       </Dialog>
     </>
   );
-}
-
-/** Says how many line items got new prices, or that none changed. */
-export function useRefreshedMessage() {
-  const t = useScopedI18n("estimate");
-  return (changed: number) =>
-    changed > 0
-      ? t("actions.pricesRefreshed", { count: changed })
-      : t("actions.pricesUnchanged");
 }

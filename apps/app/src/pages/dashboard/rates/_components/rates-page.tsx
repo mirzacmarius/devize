@@ -23,12 +23,17 @@ import { useMutation, useQuery } from "convex/react";
 import { Pencil, Plus, Trash2 } from "lucide-react";
 import { Fragment, useState } from "react";
 import { useFirm } from "@/components/firm-provider";
+import { onIntentDialog, useIdlePreload } from "@/components/on-intent";
 import { useRun } from "@/components/use-run";
 import { WarningNote } from "@/components/warning-note";
 import { formatAmount, formatMoney, formatUnit } from "@/lib/format";
 import { useCurrentLocale, useScopedI18n } from "@/locales/client";
 import { MarkupsCard } from "./markups-card";
-import { RateDialog } from "./rate-dialog";
+
+// Opens from the page's button and from each rate's pencil.
+const RateDialog = onIntentDialog(() =>
+  import("./rate-dialog").then((module) => module.RateDialog),
+);
 
 export type Rate = Doc<"companyRates">;
 const kinds = ["labor", "equipment", "transport"] as const;
@@ -46,6 +51,7 @@ export function RatesPage() {
     open: false,
     rate: null,
   });
+  useIdlePreload(RateDialog.preload);
 
   return (
     <>
@@ -53,7 +59,10 @@ export function RatesPage() {
         title={t("title")}
         actions={
           canEdit && (
-            <Button onClick={() => setDialog({ open: true, rate: null })}>
+            <Button
+              {...RateDialog.intent}
+              onClick={() => setDialog({ open: true, rate: null })}
+            >
               <Plus aria-hidden />
               {t("new")}
             </Button>
@@ -182,6 +191,7 @@ export function RatesPage() {
                                   variant="ghost"
                                   size="icon"
                                   aria-label={t("edit", { name: rate.name })}
+                                  {...RateDialog.intent}
                                   onClick={() =>
                                     setDialog({ open: true, rate })
                                   }
@@ -215,7 +225,7 @@ export function RatesPage() {
         </Card>
         <MarkupsCard canEdit={canEdit} />
       </div>
-      <RateDialog
+      <RateDialog.Component
         open={dialog.open}
         rate={dialog.rate}
         onOpenChange={(open) => setDialog((current) => ({ ...current, open }))}

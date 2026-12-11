@@ -1,5 +1,4 @@
 import { api } from "@devize/backend/convex/_generated/api";
-import type { Id } from "@devize/backend/convex/_generated/dataModel";
 import { Count } from "@devize/ui/badge";
 import { Button } from "@devize/ui/button";
 import {
@@ -11,18 +10,12 @@ import {
 } from "@devize/ui/card";
 import { EmptyState } from "@devize/ui/empty-state";
 import { Icons } from "@devize/ui/icons";
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from "@devize/ui/select";
 import { StatusPill } from "@devize/ui/status-pill";
 import { cn } from "@devize/ui/utils";
 import { useMutation } from "convex/react";
 import { Pencil, Plus, Trash2 } from "lucide-react";
-import { Fragment } from "react";
+import { Fragment, Suspense } from "react";
+import { onIntent } from "@/components/on-intent";
 import { useRun } from "@/components/use-run";
 import { formatQuantity, formatUnit } from "@/lib/format";
 import { useCurrentLocale, useScopedI18n } from "@/locales/client";
@@ -30,6 +23,12 @@ import { groupLines } from "../../_components/groups";
 import type { Item, Room, Section, Takeoff, Target } from "./types";
 
 type Grouped = Item & { totals: { total: number } };
+
+// Left over when an Articol goes, which is rare: they load when there are
+// some (byte budgets, ADR 0063).
+const Orphans = onIntent(() =>
+  import("./orphans").then((module) => module.Orphans),
+);
 
 // A group's heading, as on the Deviz: a band over the titles, and what it comes
 // to, here how many of its Articole are measured, at the end. Square, with the
@@ -145,7 +144,13 @@ export function ItemsCard({
           </ul>
         )}
         {orphans.length > 0 && (
-          <Orphans orphans={orphans} items={items} locked={locked} />
+          <Suspense fallback={null}>
+            <Orphans.Component
+              orphans={orphans}
+              items={items}
+              locked={locked}
+            />
+          </Suspense>
         )}
       </CardContent>
     </Card>
@@ -299,7 +304,7 @@ function ItemRow({
 }
 
 /** What a takeoff is called: its title, else how it was made. */
-function TakeoffName({ takeoff }: { takeoff: Takeoff }) {
+export function TakeoffName({ takeoff }: { takeoff: Takeoff }) {
   const t = useScopedI18n("takeoff");
   if (takeoff.title) {
     return <>{takeoff.title}</>;
@@ -394,88 +399,5 @@ function TakeoffLine({
         )}
       </span>
     </li>
-  );
-}
-
-/** Takeoffs without an Articol: to hang on one, or to remove. */
-function Orphans({
-  orphans,
-  items,
-  locked,
-}: {
-  orphans: readonly Takeoff[];
-  items: readonly Item[];
-  locked: boolean;
-}) {
-  const t = useScopedI18n("takeoff.items");
-  const locale = useCurrentLocale();
-  const link = useMutation(api.takeoffs.takeoffs.link);
-  const remove = useMutation(api.takeoffs.takeoffs.remove);
-  const run = useRun();
-  return (
-    <div className="mt-6 grid gap-2">
-      <h3 className="m-0 text-title-card text-ink">{t("orphansTitle")}</h3>
-      <p className="m-0 text-meta text-ink-3">{t("orphansDescription")}</p>
-      <ul className="m-0 grid list-none gap-2 p-0">
-        {orphans.map((takeoff) => (
-          <li
-            key={takeoff._id}
-            className="flex flex-wrap items-center justify-between gap-3 rounded-md border border-border px-3 py-2 text-body"
-          >
-            <span className="min-w-0 flex-1 basis-56">
-              <span className="text-ink">
-                <TakeoffName takeoff={takeoff} />
-              </span>
-              <span className="text-ink-3">
-                {" · "}
-                {formatQuantity(takeoff.total, locale)}{" "}
-                {formatUnit(takeoff.unit, locale)}
-              </span>
-            </span>
-            {!locked && (
-              <span className="flex items-center gap-2">
-                <Select
-                  onValueChange={(lineItemId) =>
-                    void run(
-                      () =>
-                        link({
-                          takeoffId: takeoff._id,
-                          lineItemId: lineItemId as Id<"lineItems">,
-                        }),
-                      t("linked"),
-                    )
-                  }
-                >
-                  <SelectTrigger className="h-8 w-56" aria-label={t("linkTo")}>
-                    <SelectValue placeholder={t("linkTo")} />
-                  </SelectTrigger>
-                  <SelectContent>
-                    {items.map((item) => (
-                      <SelectItem key={item._id} value={item._id}>
-                        {item.title}
-                      </SelectItem>
-                    ))}
-                  </SelectContent>
-                </Select>
-                <Button
-                  variant="ghost"
-                  size="icon"
-                  className="size-8 text-ink-3"
-                  aria-label={t("remove")}
-                  onClick={() =>
-                    void run(
-                      () => remove({ takeoffId: takeoff._id }),
-                      t("removed"),
-                    )
-                  }
-                >
-                  <Trash2 aria-hidden />
-                </Button>
-              </span>
-            )}
-          </li>
-        ))}
-      </ul>
-    </div>
   );
 }

@@ -82,7 +82,10 @@
         },
         "seconds": 60,
         "env": {
-          "VITE_CONVEX_URL": "http://127.0.0.1:3210"
+          "VITE_CONVEX_URL": "https://happy-animal-123.convex.cloud",
+          "VITE_TURNSTILE_SITE_KEY": "1x00000000000000000000AA",
+          "WORKERS_CI": "1",
+          "WORKERS_CI_BRANCH": "main"
         }
       },
       {

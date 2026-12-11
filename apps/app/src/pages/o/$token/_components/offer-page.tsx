@@ -6,24 +6,38 @@ import { Icons } from "@devize/ui/icons";
 import { StatusPill } from "@devize/ui/status-pill";
 import { useMutation, useQuery } from "convex/react";
 import { Download } from "lucide-react";
-import { type RefObject, useEffect, useRef, useState } from "react";
+import { type RefObject, Suspense, useEffect, useRef, useState } from "react";
 import { Link } from "@/components/link";
+import {
+  onIntent,
+  onIntentDialog,
+  useIdlePreload,
+} from "@/components/on-intent";
 import { useRouteParam } from "@/components/use-route-param";
 import { useScrolledPast } from "@/components/use-scrolled-past";
 import { estimateCode, formatCalendarDate, formatDay } from "@/lib/format";
 import { useCurrentLocale, useScopedI18n } from "@/locales/client";
-import { AcceptDialog } from "./accept-dialog";
 import { AnswerCard, MobileAnswerBar, TotalBlock } from "./answer-card";
 import { ClosedOffer, MissingOffer, OfferFrame } from "./closed-offer";
-import { DeclineDialog } from "./decline-dialog";
 import { OfferHeader } from "./offer-header";
 import { PriceCard } from "./price-card";
-import { QuestionsCard } from "./questions-card";
-import { RightsCard } from "./rights-card";
 import type { Choice, OpenOfferView } from "./types";
 import { useOfferPdf } from "./use-offer-pdf";
 import { VariantPicker } from "./variant-picker";
 import { WorksCard } from "./works-card";
+
+// What the client doesn't see at first loads after the page shows: the
+// answer's dialogs once the browser is idle, the cards under the price as
+// soon as the page is there (byte budgets, ADR 0063).
+const AcceptDialog = onIntentDialog(() =>
+  import("./accept-dialog").then((module) => module.AcceptDialog),
+);
+const DeclineDialog = onIntentDialog(() =>
+  import("./decline-dialog").then((module) => module.DeclineDialog),
+);
+const RightsAndQuestions = onIntent(() =>
+  import("./rights-and-questions").then((module) => module.RightsAndQuestions),
+);
 
 // How long the client's choice rests before it is saved for the firm to see.
 const SAVE_DELAY_MS = 800;
@@ -139,6 +153,7 @@ export function OpenOffer({
 }) {
   const t = useScopedI18n("offerPage");
   const [dialog, setDialog] = useState<"accept" | "decline" | null>(null);
+  useIdlePreload(AcceptDialog.preload, DeclineDialog.preload);
   const [downloading, setDownloading] = useState(false);
   const downloadPdf = useOfferPdf(token);
   const open = offer.state === "open";
@@ -192,8 +207,13 @@ export function OpenOffer({
                 onToggle={toggle}
               />
               <PriceCard offer={offer} updating={updating} />
-              {offer.consumer && <RightsCard token={token} offer={offer} />}
-              <QuestionsCard token={token} offer={offer} choice={choice} />
+              <Suspense fallback={null}>
+                <RightsAndQuestions.Component
+                  token={token}
+                  offer={offer}
+                  choice={choice}
+                />
+              </Suspense>
             </div>
             <aside className="grid min-w-0 gap-6 lg:sticky lg:top-6">
               <AnswerCard
@@ -227,14 +247,14 @@ export function OpenOffer({
             onAccept={() => setDialog("accept")}
             onDecline={() => setDialog("decline")}
           />
-          <AcceptDialog
+          <AcceptDialog.Component
             token={token}
             offer={offer}
             choice={choice}
             open={dialog === "accept"}
             onClose={() => setDialog(null)}
           />
-          <DeclineDialog
+          <DeclineDialog.Component
             token={token}
             open={dialog === "decline"}
             onClose={() => setDialog(null)}

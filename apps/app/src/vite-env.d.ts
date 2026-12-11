@@ -25,3 +25,6 @@ declare module "virtual:dictionary-scopes" {
 
 /** One scope of a language's dictionary, which registers it as it loads. */
 declare module "virtual:dictionary/*" {}
+
+/** Small modules nearly every page uses, for the entry file (scripts/entry-shared.ts). */
+declare module "virtual:entry-shared" {}
