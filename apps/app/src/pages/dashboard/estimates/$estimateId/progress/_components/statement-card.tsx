@@ -12,7 +12,6 @@ import {
 import { Icons } from "@devize/ui/icons";
 import { toast } from "@devize/ui/sonner";
 import { StatusPill } from "@devize/ui/status-pill";
-import { Switch } from "@devize/ui/switch";
 import {
   Table,
   TableBody,
@@ -22,16 +21,15 @@ import {
   TableHeader,
   TableRow,
 } from "@devize/ui/table";
-import { Textarea } from "@devize/ui/textarea";
 import { cn } from "@devize/ui/utils";
 import { useMutation, useQuery } from "convex/react";
 import { Download, Paperclip } from "lucide-react";
-import { Fragment, type ReactNode, useState } from "react";
+import { Fragment, type ReactNode, Suspense, useState } from "react";
 import { ConfirmDialog } from "@/components/confirm-dialog";
 import type { DocumentsFormat } from "@/components/documents/use-download-documents";
 import { InlineNumber } from "@/components/inline-number";
 import { Nil } from "@/components/nil";
-import { OnceShown } from "@/components/on-intent";
+import { OnceShown, onIntent } from "@/components/on-intent";
 import { useRun } from "@/components/use-run";
 import {
   formatCalendarDate,
@@ -47,10 +45,18 @@ import {
   AttachmentDialog,
   StatementDialog,
 } from "./lazy-dialogs";
-import { StatementInvoice } from "./statement-invoice";
 import { statementTone } from "./statement-status";
 import type { Statement, StatementRow, Works } from "./types";
 import { useDownloadProgress } from "./use-download-progress";
+
+// What shows only once a statement is confirmed, and what sits under its
+// table, load after the page shows (byte budgets, ADR 0063).
+const StatementInvoice = onIntent(() =>
+  import("./statement-invoice").then((module) => module.StatementInvoice),
+);
+const StatementFooter = onIntent(() =>
+  import("./statement-footer").then((module) => module.StatementFooter),
+);
 
 // Where there's room the table has all its columns. Where there isn't, an
 // Articol says them on a line of its own, and the quantity to fill in stays.
@@ -237,7 +243,9 @@ export function StatementCard({
               </Button>
             )}
             {statement.status === "approved" && (
-              <StatementInvoice statementId={statementId} />
+              <Suspense fallback={null}>
+                <StatementInvoice.Component statementId={statementId} />
+              </Suspense>
             )}
             <DropdownMenu>
               <DropdownMenuTrigger asChild>
@@ -310,41 +318,17 @@ export function StatementCard({
           onAttachment={setAttachmentRow}
           busy={busy}
         />
-        <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)]">
-          <Notes statement={statement} />
-          <Recap statement={statement} />
-        </div>
-        <div className="flex flex-wrap items-center gap-3">
-          {(["pdf", "xlsx"] as const).map((format) => (
-            <Button
-              key={format}
-              type="button"
-              variant="outline"
-              size="sm"
-              aria-label={t(`downloadLabel.${format}`)}
-              disabled={downloading !== undefined}
-              onClick={() => download(format)}
-            >
-              {downloading === format && (
-                <Icons.Loader className="animate-spin" aria-hidden />
-              )}
-              {t(`download.${format}`)}
-            </Button>
-          ))}
-          <div className="flex items-center gap-2">
-            <Switch
-              id="statement-attachment"
-              checked={withAttachment}
-              onCheckedChange={setWithAttachment}
-            />
-            <label
-              htmlFor="statement-attachment"
-              className="text-meta text-ink-2"
-            >
-              {t("withAttachment")}
-            </label>
-          </div>
-        </div>
+        {/* Under the table, so it loads after the page shows (byte budgets,
+            ADR 0063). */}
+        <Suspense fallback={null}>
+          <StatementFooter.Component
+            statement={statement}
+            downloading={downloading}
+            onDownload={download}
+            withAttachment={withAttachment}
+            onWithAttachment={setWithAttachment}
+          />
+        </Suspense>
       </CardContent>
       <OnceShown when={attachmentRow !== null}>
         <AttachmentDialog.Component
@@ -678,133 +662,5 @@ function RowsTable({
         </TableRow>
       </TableBody>
     </Table>
-  );
-}
-
-/** The period's totals with the Deviz's Cote, and what is kept back. */
-function Recap({ statement }: { statement: Statement }) {
-  const t = useScopedI18n("progress.statement.recap");
-  const locale = useCurrentLocale();
-  const { period, markups, retention } = statement;
-  const lines = [
-    { label: t("subtotal"), value: period.subtotal, strong: true },
-    {
-      label: t("vat", { percent: formatPercent(markups.vat, locale) }),
-      value: period.vat,
-    },
-    { label: t("total"), value: period.total, strong: true },
-    ...(retention > 0
-      ? [
-          {
-            label: t("retention", {
-              percent: formatPercent(statement.guarantee?.percent ?? 0, locale),
-            }),
-            value: -retention,
-          },
-          {
-            label: t("net"),
-            value: Math.round((period.total - retention) * 100) / 100,
-            strong: true,
-          },
-        ]
-      : []),
-  ];
-  return (
-    <div className="grid content-start gap-2">
-      <span className="text-caption text-ink-3">{t("title")}</span>
-      <dl className="m-0 grid gap-1.5">
-        {lines.map((line) => (
-          <div
-            key={line.label}
-            className="flex items-baseline justify-between gap-3"
-          >
-            <dt
-              className={cn(
-                "text-body",
-                line.strong ? "text-ink" : "text-ink-2",
-              )}
-            >
-              {line.label}
-            </dt>
-            <dd
-              className={cn(
-                "m-0 text-body tabular-nums",
-                line.strong ? "font-medium text-ink" : "text-ink-2",
-              )}
-            >
-              {formatMoney(line.value, locale)} lei
-            </dd>
-          </div>
-        ))}
-      </dl>
-      <p className="m-0 text-meta text-ink-3">
-        {t("cumulative", {
-          amount: formatMoney(statement.cumulative.subtotal, locale),
-          percent: formatPercent(statement.percent, locale),
-        })}
-      </p>
-    </div>
-  );
-}
-
-/** The notes printed under the statement, changed in place while a draft. */
-function Notes({ statement }: { statement: Statement }) {
-  const t = useScopedI18n("progress.statement");
-  const run = useRun();
-  const update = useMutation(api.progress.statements.update);
-  const [draft, setDraft] = useState<string | null>(null);
-  const [saving, setSaving] = useState(false);
-  const notes = statement.notes ?? "";
-
-  if (!statement.editable) {
-    return (
-      <div className="grid content-start gap-2">
-        <span className="text-caption text-ink-3">{t("notes")}</span>
-        <p className="m-0 whitespace-pre-line text-body text-ink-2">
-          {notes || "–"}
-        </p>
-      </div>
-    );
-  }
-
-  const save = async () => {
-    if (draft === null) {
-      return;
-    }
-    setSaving(true);
-    const result = await run(
-      () => update({ statementId: statement._id, notes: draft.trim() }),
-      t("notesSaved"),
-    );
-    setSaving(false);
-    if (result.ok) {
-      setDraft(null);
-    }
-  };
-
-  return (
-    <div className="grid content-start gap-2">
-      <label
-        htmlFor="statement-notes-inline"
-        className="text-caption text-ink-3"
-      >
-        {t("notes")}
-      </label>
-      <Textarea
-        id="statement-notes-inline"
-        value={draft ?? notes}
-        onChange={(event) => setDraft(event.target.value)}
-        rows={3}
-        maxLength={2000}
-      />
-      <div className="flex items-center justify-between gap-3">
-        <span className="text-meta text-ink-3">{t("notesHint")}</span>
-        {draft !== null && draft.trim() !== notes && (
-          <Button type="button" size="sm" disabled={saving} onClick={save}>
-            {t("notesSave")}
-          </Button>
-        )}
-      </div>
-    </div>
   );
 }

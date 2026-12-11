@@ -46,12 +46,7 @@ if (!root) {
 }
 createRoot(root).render(
   <StrictMode>
-    <ThemeProvider
-      attribute="class"
-      defaultTheme="system"
-      enableSystem
-      disableTransitionOnChange
-    >
+    <ThemeProvider>
       <TooltipProvider delayDuration={0}>
         <LocaleProvider initial={storedLocale()}>
           <ConvexAuthProvider

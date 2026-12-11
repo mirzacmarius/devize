@@ -18,7 +18,6 @@ import {
   Search,
   Sun,
 } from "lucide-react";
-import { useTheme } from "next-themes";
 import {
   type KeyboardEvent,
   type ReactNode,
@@ -31,6 +30,7 @@ import {
 } from "react";
 import { Lei } from "@/components/amount";
 import { useFirm } from "@/components/firm-provider";
+import { useTheme } from "@/components/theme-provider";
 import { estimateCode, formatMoney } from "@/lib/format";
 import { useRouter } from "@/lib/navigation";
 import { useCurrentLocale, useScopedI18n } from "@/locales/client";

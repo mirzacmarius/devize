@@ -27,7 +27,6 @@
         "convex": "^1.46.0",
         "international-types": "0.8.1",
         "lucide-react": "^1.53.0",
-        "next-themes": "^0.4.6",
         "react": "19.3.0",
         "react-dom": "19.3.0",
       },
@@ -118,7 +117,6 @@
         "class-variance-authority": "^0.7.0",
         "clsx": "^2.1.1",
         "lucide-react": "^1.53.0",
-        "next-themes": "^0.4.6",
         "sonner": "^1.7.4",
         "tailwind-merge": "^2.5.2",
         "tailwindcss-animate": "^1.0.7",
@@ -141,6 +139,9 @@
         "@oven/bun-linux-aarch64": "1.4.5-canary.20261210.1",
         "@oven/bun-linux-x64": "1.4.5-canary.20261210.1",
       },
+    },
+    "tooling/ci": {
+      "name": "@devize/ci",
     },
     "tooling/typescript": {
       "name": "@devize/typescript",
@@ -212,6 +213,8 @@
     "@devize/backend": ["@devize/backend@workspace:packages/backend"],
 
     "@devize/bun-canary": ["@devize/bun-canary@workspace:tooling/bun-canary"],
+
+    "@devize/ci": ["@devize/ci@workspace:tooling/ci"],
 
     "@devize/forms": ["@devize/forms@workspace:packages/forms"],
 
