@@ -3,17 +3,7 @@ import type { Id } from "@devize/backend/convex/_generated/dataModel";
 import { Count } from "@devize/ui/badge";
 import { Button } from "@devize/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@devize/ui/card";
-import {
-  DropdownMenu,
-  DropdownMenuContent,
-  DropdownMenuItem,
-  DropdownMenuSeparator,
-  DropdownMenuSub,
-  DropdownMenuSubContent,
-  DropdownMenuSubTrigger,
-  DropdownMenuTrigger,
-} from "@devize/ui/dropdown-menu";
-import { EmptyState } from "@devize/ui/empty-state";
+import { DropdownMenu, DropdownMenuTrigger } from "@devize/ui/dropdown-menu";
 import { Icons } from "@devize/ui/icons";
 import { StatusPill } from "@devize/ui/status-pill";
 import {
@@ -28,9 +18,14 @@ import {
 import { cn } from "@devize/ui/utils";
 import { useMutation } from "convex/react";
 import { ChevronDown, ChevronRight, Plus } from "lucide-react";
-import { Fragment, type ReactNode, useRef, useState } from "react";
-import { InlineNumber } from "@/components/inline-number";
+import { Fragment, type ReactNode, Suspense, useRef, useState } from "react";
 import { useNormSource } from "@/components/norm-source";
+import {
+  intentProps,
+  OnceShown,
+  onIntent,
+  useIdlePreload,
+} from "@/components/on-intent";
 import { useRun } from "@/components/use-run";
 import { useScrolledPast } from "@/components/use-scrolled-past";
 import {
@@ -41,11 +36,41 @@ import {
 } from "@/lib/format";
 import { useCurrentLocale, useScopedI18n } from "@/locales/client";
 import { groupLines, type NumberedItem, type SectionGroup } from "./groups";
-import { LockedNote } from "./locked-note";
 import { panelIntent } from "./panels";
-import { ResourceTable } from "./resource-table";
-import { orderedSections } from "./section-select";
 import type { Estimate, LineItem, OpenPanel, Section, Updates } from "./types";
+
+// The rows' menus and what an opened row shows load as they're reached for,
+// or once the browser is idle (byte budgets, ADR 0063).
+const InlineNumber = onIntent(() =>
+  import("@/components/inline-number").then((module) => module.InlineNumber),
+);
+const EmptyItems = onIntent(() =>
+  import("./empty-items").then((module) => module.EmptyItems),
+);
+const LockedNote = onIntent(() =>
+  import("./locked-note").then((module) => module.LockedNote),
+);
+const ItemDetails = onIntent(() =>
+  import("./item-details").then((module) => module.ItemDetails),
+);
+const detailsIntent = intentProps(ItemDetails.preload);
+const menus = () => import("./line-item-menus");
+const SectionMenuContent = onIntent(() =>
+  menus().then((module) => module.SectionMenuContent),
+);
+const ItemMenuContent = onIntent(() =>
+  menus().then((module) => module.ItemMenuContent),
+);
+const AddMenuContent = onIntent(() =>
+  menus().then((module) => module.AddMenuContent),
+);
+const preloadMenus = () =>
+  Promise.all([
+    SectionMenuContent.preload(),
+    ItemMenuContent.preload(),
+    AddMenuContent.preload(),
+  ]);
+const menuIntent = intentProps(preloadMenus);
 
 type Group = SectionGroup<Section, LineItem>;
 
@@ -116,6 +141,8 @@ export function LineItemsCard({
 }) {
   const t = useScopedI18n("estimate");
   const tProposal = useScopedI18n("proposal");
+  useIdlePreload(preloadMenus);
+  const addMenu = useMenu();
   const [expanded, setExpanded] = useState<ReadonlySet<string>>(new Set());
   const groups = groupLines(estimate.sections, estimate.lineItems);
   const count = estimate.lineItems.length;
@@ -233,10 +260,13 @@ export function LineItemsCard({
                 </Button>
               </>
             )}
-            <DropdownMenu>
+            <DropdownMenu
+              open={addMenu.open}
+              onOpenChange={addMenu.onOpenChange}
+            >
               <DropdownMenuTrigger asChild>
                 {isEmpty ? (
-                  <Button variant="outline" size="sm">
+                  <Button variant="outline" size="sm" {...menuIntent}>
                     {t("items.addSection")}
                   </Button>
                 ) : (
@@ -245,90 +275,37 @@ export function LineItemsCard({
                     size="sm"
                     className="-ml-[9px] w-8 rounded-l-none px-0"
                     aria-label={t("items.addMore")}
+                    {...menuIntent}
                   >
                     <ChevronDown aria-hidden />
                   </Button>
                 )}
               </DropdownMenuTrigger>
-              <DropdownMenuContent align="end">
-                {!isEmpty && (
-                  <>
-                    <DropdownMenuItem
-                      {...panelIntent("custom")}
-                      onSelect={() => open({ kind: "custom" })}
-                    >
-                      {t("items.addCustom")}
-                    </DropdownMenuItem>
-                    <DropdownMenuSeparator />
-                  </>
-                )}
-                <DropdownMenuItem
-                  {...panelIntent("newSection")}
-                  onSelect={() =>
-                    open({ kind: "newSection", sectionKind: "chapter" })
-                  }
-                >
-                  {t("sections.newChapter")}
-                </DropdownMenuItem>
-                <DropdownMenuItem
-                  {...panelIntent("newSection")}
-                  onSelect={() =>
-                    open({ kind: "newSection", sectionKind: "object" })
-                  }
-                >
-                  {t("sections.newObject")}
-                </DropdownMenuItem>
-              </DropdownMenuContent>
+              <OnceShown when={addMenu.open}>
+                <AddMenuContent.Component isEmpty={isEmpty} open={open} />
+              </OnceShown>
             </DropdownMenu>
           </div>
         )}
         {!editable && (
-          <LockedNote
-            estimateId={estimate._id}
-            label={t("items.locked")}
-            className="max-sm:hidden"
-          />
+          <Suspense fallback={null}>
+            <LockedNote.Component
+              estimateId={estimate._id}
+              label={t("items.locked")}
+              className="max-sm:hidden"
+            />
+          </Suspense>
         )}
       </CardHeader>
       <CardContent className="[container-type:inline-size]">
         {isEmpty ? (
-          <EmptyState
-            icon={<Icons.Articles />}
-            title={t("items.emptyTitle")}
-            description={
-              editable ? t("items.emptyDescription") : t("items.emptyLocked")
-            }
-            action={
-              editable && (
-                <div className="flex flex-wrap justify-center gap-2">
-                  <Button
-                    variant="ai"
-                    {...panelIntent("proposal")}
-                    onClick={() => open({ kind: "proposal" })}
-                  >
-                    <Icons.AI aria-hidden />
-                    {estimate.kind === "tender"
-                      ? tProposal("emptyTenderAction")
-                      : tProposal("emptyAction")}
-                  </Button>
-                  <Button
-                    {...panelIntent("addNorm")}
-                    onClick={() => open({ kind: "addNorm" })}
-                  >
-                    <Plus aria-hidden />
-                    {t("items.addNorm")}
-                  </Button>
-                  <Button
-                    variant="outline"
-                    {...panelIntent("custom")}
-                    onClick={() => open({ kind: "custom" })}
-                  >
-                    {t("items.addCustom")}
-                  </Button>
-                </div>
-              )
-            }
-          />
+          <Suspense fallback={null}>
+            <EmptyItems.Component
+              estimate={estimate}
+              editable={editable}
+              open={open}
+            />
+          </Suspense>
         ) : (
           <Table bleed className="items-table" data-stuck={stuck || undefined}>
             <TableHeader>
@@ -439,102 +416,29 @@ function SectionMenu({
   open: OpenPanel;
 }) {
   const t = useScopedI18n("estimate");
-  const move = useMutation(api.estimates.sections.move);
-  const remove = useMutation(api.estimates.sections.remove);
-  const run = useRun();
-  const [confirming, setConfirming] = useState(false);
-  const { section } = group;
-  const place = siblings.findIndex((sibling) => sibling._id === section._id);
-  const isEmpty = group.items.length === 0 && group.chapters.length === 0;
-
-  // Sections move among their siblings: right after the one two places up to
-  // go up, after the next one to go down.
-  const moveTo = (afterId: Id<"sections"> | undefined) =>
-    run(() => move({ sectionId: section._id, afterId }));
-
+  const menu = useMenu();
   return (
-    <DropdownMenu onOpenChange={(next) => !next && setConfirming(false)}>
+    <DropdownMenu open={menu.open} onOpenChange={menu.onOpenChange}>
       <DropdownMenuTrigger asChild>
         <Button
           variant="ghost"
           size="icon"
           // With a pointer it shows on the band it belongs to.
           className="size-8 focus-visible:opacity-100 data-[state=open]:opacity-100 group-hover/band:opacity-100 [@media(hover:hover)]:opacity-0"
-          aria-label={t("sections.menu", { name: section.name })}
+          aria-label={t("sections.menu", { name: group.section.name })}
+          {...menuIntent}
         >
           <Icons.More aria-hidden />
         </Button>
       </DropdownMenuTrigger>
-      <DropdownMenuContent align="end" className="min-w-52">
-        <DropdownMenuItem
-          {...panelIntent("addNorm")}
-          onSelect={() => open({ kind: "addNorm", sectionId: section._id })}
-        >
-          {t("sections.addNormHere")}
-        </DropdownMenuItem>
-        <DropdownMenuItem
-          {...panelIntent("custom")}
-          onSelect={() => open({ kind: "custom", sectionId: section._id })}
-        >
-          {t("sections.addCustomHere")}
-        </DropdownMenuItem>
-        {section.kind === "object" && (
-          <DropdownMenuItem
-            {...panelIntent("newSection")}
-            onSelect={() =>
-              open({
-                kind: "newSection",
-                sectionKind: "chapter",
-                parentId: section._id,
-              })
-            }
-          >
-            {t("sections.addChapterHere")}
-          </DropdownMenuItem>
-        )}
-        <DropdownMenuSeparator />
-        <DropdownMenuItem
-          {...panelIntent("section")}
-          onSelect={() => open({ kind: "section", section })}
-        >
-          {t("sections.rename")}
-        </DropdownMenuItem>
-        {place > 0 && (
-          <DropdownMenuItem onSelect={() => moveTo(siblings[place - 2]?._id)}>
-            {t("moveUp")}
-          </DropdownMenuItem>
-        )}
-        {place < siblings.length - 1 && (
-          <DropdownMenuItem onSelect={() => moveTo(siblings[place + 1]?._id)}>
-            {t("moveDown")}
-          </DropdownMenuItem>
-        )}
-        <DropdownMenuSeparator />
-        <DropdownMenuItem
-          className="text-danger focus:text-danger"
-          onSelect={(event) => {
-            if (!confirming) {
-              event.preventDefault();
-              setConfirming(true);
-              return;
-            }
-            void run(
-              () =>
-                remove({
-                  sectionId: section._id,
-                  withContents: !isEmpty,
-                }),
-              t("sections.deleted", { name: section.name }),
-            );
-          }}
-        >
-          {confirming
-            ? isEmpty
-              ? t("confirmDelete")
-              : t("sections.confirmDeleteAll")
-            : t("sections.delete")}
-        </DropdownMenuItem>
-      </DropdownMenuContent>
+      <OnceShown when={menu.open}>
+        <SectionMenuContent.Component
+          key={menu.opened}
+          group={group}
+          siblings={siblings}
+          open={open}
+        />
+      </OnceShown>
     </DropdownMenu>
   );
 }
@@ -595,6 +499,13 @@ function ItemRows({
     .filter(Boolean)
     .slice(0, 2);
   const detailsId = `item-${item._id}`;
+  // The quantity as text, where the field shows it: on a locked Deviz, and
+  // while the field loads, after the page shows (byte budgets, ADR 0063).
+  const quantity = (
+    <span className="-my-1.5 tabular-nums">
+      {formatQuantity(item.quantity, locale)}
+    </span>
+  );
   const unit = formatUnit(item.unit, locale);
   const price = formatMoney(unitPrice(item), locale);
   // A price the shops have changed since, while it can still be updated: a dot
@@ -637,6 +548,7 @@ function ItemRows({
         >
           <button
             type="button"
+            {...detailsIntent}
             onClick={onToggle}
             aria-expanded={expanded}
             aria-controls={detailsId}
@@ -745,17 +657,22 @@ function ItemRows({
           {/* Held to the cell's end, so a long number grows to the left and
               stays in line with the others. */}
           <div className="flex items-baseline justify-end">
-            <InlineNumber
-              value={item.quantity}
-              format={(value) => formatQuantity(value, locale)}
-              label={t("quantityOf", { title: item.title })}
-              disabled={!editable}
-              // Up by the field's padding, level with the item's first line.
-              className="-my-1.5 group-hover/row:border-input group-hover/row:border-b-edge"
-              onCommit={(quantity) =>
-                run(() => update({ lineItemId: item._id, quantity }))
-              }
-            />
+            {editable ? (
+              <Suspense fallback={quantity}>
+                <InlineNumber.Component
+                  value={item.quantity}
+                  format={(value) => formatQuantity(value, locale)}
+                  label={t("quantityOf", { title: item.title })}
+                  // Up by the field's padding, level with the item's first line.
+                  className="-my-1.5 group-hover/row:border-input group-hover/row:border-b-edge"
+                  onCommit={(value) =>
+                    run(() => update({ lineItemId: item._id, quantity: value }))
+                  }
+                />
+              </Suspense>
+            ) : (
+              quantity
+            )}
             <span className="ml-2 min-w-7 text-left text-ink-3">{unit}</span>
           </div>
         </TableCell>
@@ -790,51 +707,14 @@ function ItemRows({
             {/* No width of its own, so the wide resource table scrolls
                 inside the row instead of widening the whole table. */}
             <div className="grid w-0 min-w-full gap-2 pl-7 [@container(min-width:38rem)]:pl-0">
-              {item.tenderRef && <TenderRef item={item} />}
-              {item.notes && (
-                <p className="m-0 whitespace-pre-line text-body text-ink-2">
-                  {item.notes}
-                </p>
-              )}
-              <ResourceTable item={item} editable={editable} />
+              <Suspense fallback={null}>
+                <ItemDetails.Component item={item} editable={editable} />
+              </Suspense>
             </div>
           </TableCell>
         </TableRow>
       )}
     </>
-  );
-}
-
-/**
- * The tender's own position for a line item imported from its lists: the
- * number, code and text, and the authority's unit and quantity, which the
- * forms print whatever the Deviz counts in.
- */
-function TenderRef({ item }: { item: LineItem }) {
-  const t = useScopedI18n("estimate");
-  const locale = useCurrentLocale();
-  const ref = item.tenderRef;
-  if (!ref) {
-    return null;
-  }
-  return (
-    <div className="grid gap-0.5 rounded-md bg-sunken px-3 py-2 text-meta">
-      <p className="m-0 text-caption text-ink-3">{t("tenderRef.title")}</p>
-      <p className="m-0 text-ink-2">
-        {[
-          t("tenderRef.position", { position: ref.position }),
-          ref.code,
-          ref.quantity !== undefined && ref.unit
-            ? `${formatQuantity(ref.quantity, locale)} ${formatUnit(ref.unit, locale)}`
-            : undefined,
-        ]
-          .filter(Boolean)
-          .join(" · ")}
-      </p>
-      {ref.text && (
-        <p className="m-0 whitespace-pre-line text-ink-2">{ref.text}</p>
-      )}
-    </div>
   );
 }
 
@@ -862,15 +742,7 @@ function useItemSource() {
   };
 }
 
-function ItemMenu({
-  item,
-  siblings,
-  position,
-  sections,
-  lastItems,
-  newNorm,
-  open,
-}: {
+function ItemMenu(props: {
   item: LineItem;
   siblings: LineItem[];
   position: number;
@@ -880,123 +752,40 @@ function ItemMenu({
   open: OpenPanel;
 }) {
   const t = useScopedI18n("estimate");
-  const update = useMutation(api.estimates.lineItems.update);
-  const move = useMutation(api.estimates.lineItems.move);
-  const upgrade = useMutation(api.estimates.lineItems.upgradeNorm);
-  const remove = useMutation(api.estimates.lineItems.remove);
-  const run = useRun();
-  const [confirming, setConfirming] = useState(false);
-  const sectionId = item.sectionId ?? null;
-
-  // Items move within their section: after the one two places up, or after
-  // the next one. With no item before, it goes first.
-  const moveAfter = (afterId: Id<"lineItems"> | undefined) =>
-    run(() => move({ lineItemId: item._id, sectionId, afterId }));
-  // Into another section, at its end.
-  const moveTo = (target: Id<"sections"> | null) =>
-    run(() =>
-      move({
-        lineItemId: item._id,
-        sectionId: target,
-        afterId: lastItems.get(target ?? ""),
-      }),
-    );
-
+  const menu = useMenu();
   return (
-    <DropdownMenu onOpenChange={(next) => !next && setConfirming(false)}>
+    <DropdownMenu open={menu.open} onOpenChange={menu.onOpenChange}>
       <DropdownMenuTrigger asChild>
         <Button
           variant="ghost"
           size="icon"
           // With a pointer it shows on the row it belongs to.
           className="size-8 bg-card focus-visible:opacity-100 data-[state=open]:opacity-100 group-hover/row:opacity-100 [@media(hover:hover)]:opacity-0"
-          aria-label={t("items.menu", { title: item.title })}
+          aria-label={t("items.menu", { title: props.item.title })}
+          {...menuIntent}
         >
           <Icons.More aria-hidden />
         </Button>
       </DropdownMenuTrigger>
-      <DropdownMenuContent align="end" className="min-w-56">
-        {item.confidence !== undefined && (
-          <DropdownMenuItem
-            onSelect={() =>
-              run(
-                () => update({ lineItemId: item._id, confirm: true }),
-                t("items.confirmed"),
-              )
-            }
-          >
-            {t("items.confirmAi")}
-          </DropdownMenuItem>
-        )}
-        {newNorm && (
-          <DropdownMenuItem
-            onSelect={() =>
-              run(() => upgrade({ lineItemId: item._id }), t("items.upgraded"))
-            }
-          >
-            {t("items.upgradeNorm")}
-          </DropdownMenuItem>
-        )}
-        <DropdownMenuItem
-          {...panelIntent("item")}
-          onSelect={() => open({ kind: "item", item })}
-        >
-          {t("items.edit")}
-        </DropdownMenuItem>
-        {position > 0 && (
-          <DropdownMenuItem
-            onSelect={() => moveAfter(siblings[position - 2]?._id)}
-          >
-            {t("moveUp")}
-          </DropdownMenuItem>
-        )}
-        {position < siblings.length - 1 && (
-          <DropdownMenuItem
-            onSelect={() => moveAfter(siblings[position + 1]?._id)}
-          >
-            {t("moveDown")}
-          </DropdownMenuItem>
-        )}
-        {sections.length > 0 && (
-          <DropdownMenuSub>
-            <DropdownMenuSubTrigger>{t("items.moveTo")}</DropdownMenuSubTrigger>
-            <DropdownMenuSubContent className="max-h-80 overflow-y-auto">
-              {item.sectionId && (
-                <DropdownMenuItem onSelect={() => moveTo(null)}>
-                  {t("sections.none")}
-                </DropdownMenuItem>
-              )}
-              {orderedSections(sections)
-                .filter(({ section }) => section._id !== item.sectionId)
-                .map(({ section, nested }) => (
-                  <DropdownMenuItem
-                    key={section._id}
-                    onSelect={() => moveTo(section._id)}
-                  >
-                    {nested ? `— ${section.name}` : section.name}
-                  </DropdownMenuItem>
-                ))}
-            </DropdownMenuSubContent>
-          </DropdownMenuSub>
-        )}
-        <DropdownMenuSeparator />
-        <DropdownMenuItem
-          className="text-danger focus:text-danger"
-          onSelect={(event) => {
-            if (!confirming) {
-              event.preventDefault();
-              setConfirming(true);
-              return;
-            }
-            void run(
-              () => remove({ lineItemId: item._id }),
-              t("items.deleted"),
-            );
-          }}
-        >
-          {confirming ? t("confirmDelete") : t("items.delete")}
-        </DropdownMenuItem>
-      </DropdownMenuContent>
+      <OnceShown when={menu.open}>
+        <ItemMenuContent.Component key={menu.opened} {...props} />
+      </OnceShown>
     </DropdownMenu>
   );
+}
+
+/** A row's menu: whether it's open, and how many times it has been. */
+function useMenu() {
+  const [open, setOpen] = useState(false);
+  const [opened, setOpened] = useState(0);
+  return {
+    open,
+    opened,
+    onOpenChange: (next: boolean) => {
+      setOpen(next);
+      if (next) {
+        setOpened((count) => count + 1);
+      }
+    },
+  };
 }

@@ -25,14 +25,20 @@ import {
 import { cn } from "@devize/ui/utils";
 import { useMutation } from "convex/react";
 import { Plus } from "lucide-react";
-import { Fragment, useState } from "react";
+import { Fragment, Suspense, useState } from "react";
 import { ConfirmDialog } from "@/components/confirm-dialog";
 import { Nil } from "@/components/nil";
+import { onIntent } from "@/components/on-intent";
 import { useRun } from "@/components/use-run";
 import { formatQuantity } from "@/lib/format";
 import { useCurrentLocale, useScopedI18n } from "@/locales/client";
-import { LockedNote } from "../../_components/locked-note";
 import type { Room } from "./types";
+
+// Only a locked Deviz says it, so the note loads after the page shows
+// (byte budgets, ADR 0063).
+const LockedNote = onIntent(() =>
+  import("../../_components/locked-note").then((module) => module.LockedNote),
+);
 
 const numberClass = "whitespace-nowrap text-right tabular-nums";
 // What a room measures keeps its columns down to the tablet; its sides don't.
@@ -102,7 +108,12 @@ export function RoomsCard({
           </Button>
         )}
         {locked && (
-          <LockedNote estimateId={estimateId} label={tTakeoff("locked")} />
+          <Suspense fallback={null}>
+            <LockedNote.Component
+              estimateId={estimateId}
+              label={tTakeoff("locked")}
+            />
+          </Suspense>
         )}
       </CardHeader>
       <CardContent>

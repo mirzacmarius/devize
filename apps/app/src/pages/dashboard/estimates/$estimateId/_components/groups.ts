@@ -107,3 +107,27 @@ export function groupLines<Section extends SectionLike, Item extends ItemLike>(
   }
   return result;
 }
+
+/** Sections in the order they print, each chapter right after its object. */
+export function orderedSections<Section extends SectionLike>(
+  sections: readonly Section[],
+) {
+  const objects = new Set(
+    sections
+      .filter((section) => section.kind === "object")
+      .map((section) => section._id),
+  );
+  const result: { section: Section; nested: boolean }[] = [];
+  for (const section of sections) {
+    if (section.parentId && objects.has(section.parentId)) {
+      continue;
+    }
+    result.push({ section, nested: false });
+    for (const child of sections) {
+      if (child.parentId === section._id) {
+        result.push({ section: child, nested: true });
+      }
+    }
+  }
+  return result;
+}
