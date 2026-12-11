@@ -20,6 +20,9 @@ export const agentEventKind = v.union(
   v.literal("followup_drafted"),
   // A firm's reply, pasted by a super admin and sorted by Claude.
   v.literal("reply_logged"),
+  // The Producător, after claiming its profile, started a draft from the
+  // sample norm in its dossier.
+  v.literal("sample_used"),
 );
 
 // What a firm's reply says, as Claude sorts it (ADR 0062).
