@@ -98,7 +98,15 @@ ssh -o BatchMode=yes -o ConnectTimeout=10 "$CI_USER@localhost" true 2>/dev/null 
 
 # Heavy's host "local" becomes this account. The gate keeps running as you.
 heavy host add local "$CI_USER@localhost" --replace
+# So does "local-browser", where the e2e checks run, when this Mac offers one.
+# Playwright downloads its own Chromium into the account on the first run.
+browser_host=no
+if grep -qs '"local-browser"' "$HOME/.config/compute/system.json"; then
+  heavy host add local-browser "$CI_USER@localhost" --offers browser --replace
+  browser_host=yes
+fi
 
 say ""
 say "CI checks now run as $CI_USER. heavy where true names the host they go to."
 say "To go back: heavy host add local localhost --replace"
+[ "$browser_host" = no ] || say "             heavy host add local-browser localhost --offers browser --replace"
