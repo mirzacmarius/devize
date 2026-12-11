@@ -61,6 +61,8 @@ cpu() {
 
 rows=
 failed=
+# above A B: whether the number A is greater than B.
+above() { awk -v a="$1" -v b="$2" 'BEGIN { exit !(a + 0 > b + 0) }'; }
 # timed NAME COMMAND...: runs the command, adds its row to the table, and
 # adds it to the failures when it fails or passes its CPU budget.
 timed() {
@@ -75,19 +77,27 @@ timed() {
   w1=$(now)
   times >"$clock"
   c1=$(cpu)
+  # shellcheck disable=SC2046 # two words on purpose
   set -- $(budget "$name")
   limit=$1
   target=$2
-  row=$(awk -v n="$name" -v w0="$w0" -v w1="$w1" -v c0="$c0" -v c1="$c1" -v l="$limit" -v t="$target" -v code="$code" 'BEGIN {
-    wall = w1 - w0; used = c1 - c0
-    note = code != 0 ? "exit " code : (l != "-" && used > l + 0 ? "over its CPU budget" : (t != "-" && wall > t + 0 ? "slower than the target" : "ok"))
-    printf "%-14s %7.1f s %7.1f s %7s %7s   %s", n, wall, used, l == "-" ? "-" : l " s", t == "-" ? "-" : t " s", note
-  }')
+  wall=$(awk -v a="$w0" -v b="$w1" 'BEGIN { printf "%.1f", b - a }')
+  used=$(awk -v a="$c0" -v b="$c1" 'BEGIN { printf "%.1f", b - a }')
+  if [ "$code" -ne 0 ]; then
+    note="exit $code"
+    failed="$failed $name"
+  elif [ "$limit" != - ] && above "$used" "$limit"; then
+    note="over its CPU budget"
+    failed="$failed $name"
+  elif [ "$target" != - ] && above "$wall" "$target"; then
+    note="slower than the target"
+  else
+    note=ok
+  fi
+  [ "$limit" = - ] || limit="$limit s"
+  [ "$target" = - ] || target="$target s"
   rows="$rows
-$row"
-  case $row in
-  *"exit "* | *"over its CPU budget"*) failed="$failed $name" ;;
-  esac
+$(printf '%-14s %7s s %7s s %7s %7s   %s' "$name" "$wall" "$used" "$limit" "$target" "$note")"
 }
 
 timed install bun install --frozen-lockfile
