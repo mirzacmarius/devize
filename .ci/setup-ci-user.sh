@@ -73,18 +73,25 @@ case ":\$PATH:" in *":$brew_bin:"*) ;; *) PATH="$brew_bin:\$PATH" ;; esac
 EOF
 fi
 
-# The exact Bun of package.json, where heavy's runner looks for it: a copy of
-# the one .ci/setup-mac.sh downloaded and checked.
+# Every Bun heavy's runner has for you, where it looks for it in this account:
+# copies of the ones .ci/setup-mac.sh (or another project's run) downloaded and
+# checked. Each served repository pins its own, so copy them all, with the
+# bunx link that the release zip leaves out. Devize's own must be among them.
 bun_version=$(sed -n 's/.*"packageManager": *"bun@\([0-9][0-9.]*\)".*/\1/p' package.json)
 [ -n "$bun_version" ] || fail "package.json names no Bun version in packageManager"
-own_bun=$HOME/compute-router.noindex/bun/v$bun_version/bin/bun
-[ -x "$own_bun" ] || fail "no Bun $bun_version at $own_bun: run sh .ci/setup-mac.sh first"
-ci_bun=$CI_HOME/compute-router.noindex/bun/v$bun_version/bin/bun
-if ! sudo test -x "$ci_bun"; then
-  as_ci "mkdir -p ~/compute-router.noindex/bun/v$bun_version/bin"
-  sudo install -o "$CI_USER" -m 0755 "$own_bun" "$ci_bun"
-fi
-say "Bun for $CI_USER: $(sudo -u "$CI_USER" -H "$ci_bun" --version)"
+own_store=$HOME/compute-router.noindex/bun
+[ -x "$own_store/v$bun_version/bin/bun" ] || fail "no Bun $bun_version at $own_store/v$bun_version/bin/bun: run sh .ci/setup-mac.sh first"
+for own_bun in "$own_store"/v*/bin/bun; do
+  [ -x "$own_bun" ] || continue
+  version_dir=$(basename "$(dirname "$(dirname "$own_bun")")")
+  ci_bin=$CI_HOME/compute-router.noindex/bun/$version_dir/bin
+  if ! sudo test -x "$ci_bin/bun"; then
+    as_ci "mkdir -p ~/compute-router.noindex/bun/$version_dir/bin"
+    sudo install -o "$CI_USER" -m 0755 "$own_bun" "$ci_bin/bun"
+  fi
+  as_ci "ln -sf bun ~/compute-router.noindex/bun/$version_dir/bin/bunx"
+  say "Bun for $CI_USER: $(sudo -u "$CI_USER" -H "$ci_bin/bun" --version)"
+done
 
 ssh -o BatchMode=yes -o ConnectTimeout=10 "$CI_USER@localhost" true 2>/dev/null ||
   fail "ssh $CI_USER@localhost does not answer: in System Settings > General > Sharing > Remote Login, allow $CI_USER (or All users), then run this again"
