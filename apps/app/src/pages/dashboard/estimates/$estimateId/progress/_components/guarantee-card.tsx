@@ -180,7 +180,7 @@ export function GuaranteeCard({ estimateId }: { estimateId: Id<"estimates"> }) {
                 <ul className="m-0 grid list-none gap-1 p-0">
                   {current.releases.map((release, index) => (
                     <li
-                      // biome-ignore lint/suspicious/noArrayIndexKey: releases are removed by their place in the list
+                      // eslint-disable-next-line react/no-array-index-key -- releases are removed by their place in the list
                       key={index}
                       className="flex items-center justify-between gap-2 text-meta text-ink-2"
                     >

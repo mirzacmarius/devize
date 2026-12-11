@@ -16,8 +16,7 @@
     "./zip": "./src/zip.ts"
   },
   "scripts": {
-    "clean": "rm -rf .turbo node_modules",
-    "lint": "biome lint"
+    "clean": "rm -rf .turbo node_modules"
   },
   "dependencies": {
     "@devize/backend": "workspace:*",

@@ -133,6 +133,15 @@
         "typescript": "7.0.2",
       },
     },
+    "tooling/bun-canary": {
+      "name": "@devize/bun-canary",
+      "optionalDependencies": {
+        "@oven/bun-darwin-aarch64": "1.4.5-canary.20261210.1",
+        "@oven/bun-darwin-x64": "1.4.5-canary.20261210.1",
+        "@oven/bun-linux-aarch64": "1.4.5-canary.20261210.1",
+        "@oven/bun-linux-x64": "1.4.5-canary.20261210.1",
+      },
+    },
     "tooling/typescript": {
       "name": "@devize/typescript",
     },
@@ -201,6 +210,8 @@
     "@devize/app": ["@devize/app@workspace:apps/app"],
 
     "@devize/backend": ["@devize/backend@workspace:packages/backend"],
+
+    "@devize/bun-canary": ["@devize/bun-canary@workspace:tooling/bun-canary"],
 
     "@devize/forms": ["@devize/forms@workspace:packages/forms"],
 
@@ -397,6 +408,14 @@
     "@oslojs/crypto": ["@oslojs/crypto@1.0.1", "", { "dependencies": { "@oslojs/asn1": "1.0.0", "@oslojs/binary": "1.0.0" } }, "sha512-7n08G8nWjAr/Yu3vu9zzrd0L9XnrJfpMioQcvCMxBIiF5orECHe5/3J0jmXRVvgfqMm/+4oxlQ+Sq39COYLcNQ=="],
 
     "@oslojs/encoding": ["@oslojs/encoding@1.1.0", "", {}, "sha512-70wQhgYmndg4GCPxPPxPGevRKqTIJ2Nh4OkiMWmDAVYsTQ+Ta7Sq+rPevXyXGdzr30/qZBnyOalCszoMxlyldQ=="],
+
+    "@oven/bun-darwin-aarch64": ["@oven/bun-darwin-aarch64@1.4.5-canary.20261210.1", "", { "os": "darwin", "cpu": "arm64" }, "sha512-6tatQeC09LkZpbvT+6ULEXVUilE8NU63aP3muwAVS/PHSAfyTePBRwqpM/G22GSYAq1r7Rjtw0cw7L6PWL03FA=="],
+
+    "@oven/bun-darwin-x64": ["@oven/bun-darwin-x64@1.4.5-canary.20261210.1", "", { "os": "darwin", "cpu": "x64" }, "sha512-2bPg+UuA4JonU6GxjeWd2AxbrECNuDdx4iYFEvCrtRRKJj6K9Yn+M9Nq1lAFTmvMBRyw/skLJfQSRZUspmYfQA=="],
+
+    "@oven/bun-linux-aarch64": ["@oven/bun-linux-aarch64@1.4.5-canary.20261210.1", "", { "os": "linux", "cpu": "arm64", "libc": "glibc" }, "sha512-7bu6uB3694/ctaiwo2jUZulE49pOk9PtHqpILZJelUH/6744j+/n9FNoFAhp9CS8DYND81sBMCuR+9EsYWO+2Q=="],
+
+    "@oven/bun-linux-x64": ["@oven/bun-linux-x64@1.4.5-canary.20261210.1", "", { "os": "linux", "cpu": "x64", "libc": "glibc" }, "sha512-58gaf073JA61CMz8ffcbZKn0ijrOYVi4H2LhZgYCE9lO9bArZZgAH0d1v4LLNB89teaUIe4Tpl0T2pUvoO21UQ=="],
 
     "@oxc-project/types": ["@oxc-project/types@0.161.0", "", {}, "sha512-9vJdwWhmlmA/bqykS4fdREI7aDvCjoYucXAB8ARsIZWFLx/1NeNXhTPgQab6ZuDp99exJXBlY1mY/oJf7rXYqg=="],
 

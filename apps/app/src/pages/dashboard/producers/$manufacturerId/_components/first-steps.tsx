@@ -14,10 +14,14 @@ import type { FunctionReturnType } from "convex/server";
 import { Plus } from "lucide-react";
 import { type ReactNode, useState } from "react";
 import { Link } from "@/components/link";
+import type { intentProps } from "@/components/on-intent";
 import { useRun } from "@/components/use-run";
 import { useRouter } from "@/lib/navigation";
 import { useScopedI18n } from "@/locales/client";
 import type { Profile } from "./types";
+
+// What starts loading a dialog as someone is about to open it.
+type Intent = ReturnType<typeof intentProps>;
 
 type Sample = NonNullable<
   FunctionReturnType<typeof api.producerAgent.onboarding.sample>
@@ -36,11 +40,15 @@ export function FirstSteps({
   profile,
   onDetails,
   onDatasheet,
+  detailsIntent,
+  datasheetIntent,
 }: {
   profile: Profile;
   // None when the viewer can't edit the profile's details.
   onDetails?: () => void;
   onDatasheet: () => void;
+  detailsIntent: Intent;
+  datasheetIntent: Intent;
 }) {
   const t = useScopedI18n("producers.firstSteps");
   const sample = useQuery(api.producerAgent.onboarding.sample, {
@@ -76,7 +84,12 @@ export function FirstSteps({
             hint={t("details.hint")}
           >
             {onDetails && !done.details && (
-              <Button size="sm" variant="outline" onClick={onDetails}>
+              <Button
+                size="sm"
+                variant="outline"
+                onClick={onDetails}
+                {...detailsIntent}
+              >
                 {t("details.action")}
               </Button>
             )}
@@ -92,7 +105,12 @@ export function FirstSteps({
             )}
             {!done.firstNorm && (
               <div className="flex flex-wrap gap-2">
-                <Button size="sm" variant="outline" onClick={onDatasheet}>
+                <Button
+                  size="sm"
+                  variant="outline"
+                  onClick={onDatasheet}
+                  {...datasheetIntent}
+                >
                   <Icons.AI aria-hidden />
                   {t("firstNorm.fromDatasheet")}
                 </Button>

@@ -6,6 +6,7 @@ import { defineConfig, loadEnv } from "vite";
 import { appFrameImport } from "./scripts/app-frame-import.ts";
 import { cloudflareHeaders } from "./scripts/cloudflare-headers.ts";
 import { dictionaryScopes } from "./scripts/dictionary-scopes.ts";
+import { entryShared } from "./scripts/entry-shared.ts";
 
 // React DOM renders the app. TanStack Redact loads 37 kB less and shows the
 // first page about 250 ms sooner on a slow phone, but typing in a filter took
@@ -70,6 +71,7 @@ export default defineConfig(({ mode, command }) => {
       ...(redactRenderer ? [redact()] : []),
       cloudflareHeaders(),
       appFrameImport(),
+      entryShared(),
       {
         // The Worker reads which Convex deployment to ask about an Ofertă
         // from the page it serves (worker/index.ts).

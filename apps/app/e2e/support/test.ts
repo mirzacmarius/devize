@@ -20,7 +20,7 @@ type WorkerFixtures = { backend: Backend };
 export const test = base.extend<Options & Fixtures, WorkerFixtures>({
   account: ["firm", { option: true }],
   backend: [
-    // biome-ignore lint/correctness/noEmptyPattern: Playwright reads the fixtures a fixture needs from its first parameter.
+    // eslint-disable-next-line no-empty-pattern -- Playwright reads the fixtures a fixture needs from its first parameter.
     async ({}, use) => {
       await use(new Backend());
     },

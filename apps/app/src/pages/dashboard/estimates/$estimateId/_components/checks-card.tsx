@@ -15,8 +15,8 @@ import { formatAmount, formatMoney, formatPercent } from "@/lib/format";
 import { useCurrentLocale, useScopedI18n } from "@/locales/client";
 import { useStartOmissions } from "../_proposal/use-start-omissions";
 import type { Check as CheckResult, CheckState } from "./checks";
-import { useRefreshedMessage } from "./estimate-actions";
 import { panelIntent } from "./panels";
+import { useRefreshedMessage } from "./refreshed-message";
 import type { Estimate, OpenPanel, Updates } from "./types";
 
 // The dots of every status in the app; the row's words say what it means.

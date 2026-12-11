@@ -1,55 +1,18 @@
-import { Button } from "@devize/ui/button";
-import {
-  Dialog,
-  DialogContent,
-  DialogDescription,
-  DialogFooter,
-  DialogHeader,
-  DialogTitle,
-} from "@devize/ui/dialog";
-import { useScopedI18n } from "@/locales/client";
+import { onIntentDialog, useIdlePreload } from "@/components/on-intent";
+import type { ConfirmDialogProps } from "./confirm-dialog-content";
 
-/** Asks before a step that's hard to undo: publish, archive, delete, leave. */
-export function ConfirmDialog({
-  open,
-  onClose,
-  title,
-  description,
-  confirm,
-  destructive = false,
-  busy,
-  onConfirm,
-}: {
-  open: boolean;
-  onClose: () => void;
-  title: string;
-  description: string;
-  confirm: string;
-  destructive?: boolean;
-  busy: boolean;
-  onConfirm: () => void;
-}) {
-  const tc = useScopedI18n("common");
-  return (
-    <Dialog open={open} onOpenChange={(next) => !next && onClose()}>
-      <DialogContent closeLabel={tc("close")}>
-        <DialogHeader>
-          <DialogTitle>{title}</DialogTitle>
-          <DialogDescription>{description}</DialogDescription>
-        </DialogHeader>
-        <DialogFooter>
-          <Button variant="ghost" onClick={onClose}>
-            {tc("cancel")}
-          </Button>
-          <Button
-            variant={destructive ? "destructive" : "default"}
-            disabled={busy}
-            onClick={onConfirm}
-          >
-            {confirm}
-          </Button>
-        </DialogFooter>
-      </DialogContent>
-    </Dialog>
-  );
+const Dialog = onIntentDialog(() =>
+  import("./confirm-dialog-content").then(
+    (module) => module.ConfirmDialogContent,
+  ),
+);
+
+/**
+ * Asks before a step that's hard to undo: publish, archive, delete, leave.
+ * The dialog isn't part of the page's first download: it loads once the
+ * browser is idle, or when it first opens (byte budgets, ADR 0063).
+ */
+export function ConfirmDialog(props: ConfirmDialogProps) {
+  useIdlePreload(Dialog.preload);
+  return <Dialog.Component {...props} />;
 }

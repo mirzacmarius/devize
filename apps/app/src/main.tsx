@@ -1,11 +1,7 @@
 import "./styles.css";
-// Small modules nearly every page uses travel in the entry file: one file
-// compresses them better than one file each (byte budgets, ADR 0063).
-import "@/components/on-intent";
-import "@/components/use-error-message";
-import "@/components/use-run";
-import "@/components/wordmark";
-import "@/lib/format";
+// Small modules nearly every page uses travel in the entry file
+// (scripts/entry-shared.ts).
+import "virtual:entry-shared";
 import { ConvexAuthProvider } from "@convex-dev/auth/react";
 import { TooltipProvider } from "@devize/ui/tooltip";
 import { RouterProvider } from "@tanstack/react-router";

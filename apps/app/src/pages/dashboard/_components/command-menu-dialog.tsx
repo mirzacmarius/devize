@@ -487,7 +487,7 @@ function CommandSearch({
               const selected = entry === active;
               const Icon = entry.icon;
               return (
-                // biome-ignore lint/a11y/useKeyWithClickEvents: the input above handles the keys, as a combobox does
+                // eslint-disable-next-line jsx-a11y/click-events-have-key-events -- the input above handles the keys, as a combobox does
                 <div
                   key={entry.id}
                   id={optionId(entry)}

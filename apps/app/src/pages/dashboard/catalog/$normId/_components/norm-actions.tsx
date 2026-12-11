@@ -13,11 +13,16 @@ import { type ReactNode, useState } from "react";
 import { ConfirmDialog } from "@/components/confirm-dialog";
 import { useFirm } from "@/components/firm-provider";
 import { Link } from "@/components/link";
+import { onIntentDialog } from "@/components/on-intent";
 import { useRun } from "@/components/use-run";
 import { useRouter } from "@/lib/navigation";
 import { useScopedI18n } from "@/locales/client";
-import { RejectDialog } from "./reject-dialog";
 import type { Norm } from "./types";
+
+// Devize staff only, from one button.
+const RejectDialog = onIntentDialog(() =>
+  import("./reject-dialog").then((module) => module.RejectDialog),
+);
 
 type Confirm = "publish" | "archive" | "delete";
 
@@ -132,6 +137,7 @@ export function NormActions({ norm }: { norm: Norm }) {
       <Button
         variant="outline"
         disabled={busy}
+        {...RejectDialog.intent}
         onClick={() => setRejecting(true)}
       >
         {t("actions.reject")}
@@ -222,7 +228,7 @@ export function NormActions({ norm }: { norm: Norm }) {
           }
         }}
       />
-      <RejectDialog
+      <RejectDialog.Component
         norm={norm}
         open={rejecting}
         onClose={() => setRejecting(false)}

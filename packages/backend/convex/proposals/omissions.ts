@@ -4,7 +4,7 @@ import type { Doc, Id } from "../_generated/dataModel";
 import type { MutationCtx } from "../_generated/server";
 import { internalMutation, mutation, query } from "../_generated/server";
 import { createJob, failJob, startJob } from "../ai/jobs";
-import { defaultModel, aiModel } from "../ai/models";
+import { aiModel, defaultModel } from "../ai/models";
 import { aiConfidence } from "../ai/validators";
 import {
   readLineItems,
