@@ -27,7 +27,7 @@ test("a Producător opens the page presenting Devize without an account, and Adm
   await page.getByRole("button", { name: "Fă linkul prezentării" }).click();
   const link = page.getByText(/\/prezentare\/[0-9a-f]{48}$/);
   await expect(link).toBeVisible();
-  const address = await link.innerText();
+  const address = (await link.textContent()) ?? "";
   await expect(page.getByText(/^Nedeschisă încă\./)).toBeVisible();
 
   // Someone at the firm opens it, signed in nowhere.
