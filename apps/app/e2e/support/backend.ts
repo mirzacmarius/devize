@@ -8,6 +8,10 @@ import { sessionHintCookie } from "../../src/lib/session-hint.ts";
 
 /** Convex Auth's own mutation, which only an admin may call from outside. */
 const authStore = makeFunctionReference<"mutation">("auth:store");
+/** Internal, like auth:store: nobody can call it from the app. */
+const grantSuperAdmin = makeFunctionReference<"mutation">(
+  "admin:grantSuperAdmin",
+);
 
 /** The addresses run.ts passes on. */
 export function environment() {
@@ -97,6 +101,14 @@ export class Backend {
       },
     });
     return code;
+  }
+
+  /**
+   * Makes the person a Devize super admin, as `convex run
+   * admin:grantSuperAdmin` does. Only for tests about Admin's pages.
+   */
+  async grantSuperAdmin(email: string): Promise<void> {
+    await this.admin.mutation(grantSuperAdmin, { email });
   }
 
   /** A new session for `userId`. A browser needs a pair of its own. */

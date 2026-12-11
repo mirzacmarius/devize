@@ -49,7 +49,7 @@ export function PresentationPage() {
         <h1 className="m-0 text-title-page text-ink [text-wrap:balance]">
           {t("heading", { firm })}
         </h1>
-        <p className="m-0 text-lead text-ink-2">{t("lead")}</p>
+        <p className="m-0 text-body text-ink-2 sm:text-lead">{t("lead")}</p>
       </header>
 
       {(view.firms !== undefined || view.searchers !== undefined) && (
