@@ -1,0 +1,44 @@
+// Git hooks, run by hk (ADR 0071). `bun install` installs hk and turns them on.
+//
+// pre-commit formats and lints the staged files, fixing what can be fixed,
+// with unstaged work set aside. pre-push runs the gate's checks on what the
+// push changes. `git commit --no-verify` and `git push --no-verify` skip them.
+amends "hk:/Config.pkl"
+
+// A new branch's push is compared with main.
+default_branch = "origin/main"
+
+local code = List("**/*.ts", "**/*.tsx", "**/*.js", "**/*.jsx", "**/*.mjs", "**/*.cjs", "**/*.mts", "**/*.cts")
+
+hooks {
+  ["pre-commit"] {
+    fix = true
+    stash = "git"
+    steps {
+      ["format"] {
+        glob = List("**/*")
+        check = "bun fmt --check --ignore-unknown --no-error-on-unmatched-pattern {{files}}"
+        fix = "bun fmt --ignore-unknown --no-error-on-unmatched-pattern {{files}}"
+      }
+      ["lint"] {
+        glob = code
+        depends = List("format")
+        check = "bun tooling/bun-canary/run.ts lint --no-script {{files}}"
+        fix = "bun tooling/bun-canary/run.ts lint --no-script --fix {{files}}"
+      }
+      ["biome"] {
+        glob = List("**/*.ts", "**/*.tsx", "**/*.js", "**/*.jsx", "**/*.mjs", "**/*.cjs", "**/*.json", "**/*.jsonc")
+        depends = List("format")
+        check = "node_modules/.bin/biome check --no-errors-on-unmatched --files-ignore-unknown=true {{files}}"
+        fix = "node_modules/.bin/biome check --write --no-errors-on-unmatched --files-ignore-unknown=true {{files}}"
+      }
+    }
+  }
+  ["pre-push"] {
+    steps {
+      ["gate"] {
+        check = "bun run verify:push"
+      }
+    }
+  }
+}
