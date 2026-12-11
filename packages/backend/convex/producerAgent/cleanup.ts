@@ -3,8 +3,8 @@ import type { MutationCtx } from "../_generated/server";
 
 /**
  * Deletes what the agent kept about a Producător that is being deleted: its
- * discovery, score, brands, dossier, replies and search counts. The journal
- * stays: it names only the firm, and says what was done.
+ * discovery, score, brands, dossier, replies, presentation and search
+ * counts. The journal stays: it names only the firm, and says what was done.
  */
 export async function deleteAgentRows(
   ctx: MutationCtx,
@@ -16,6 +16,7 @@ export async function deleteAgentRows(
     "agentBrands",
     "agentDossiers",
     "producerReplies",
+    "producerPresentations",
   ] as const) {
     const rows = ctx.db
       .query(table)

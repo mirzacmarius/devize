@@ -1,7 +1,10 @@
 import { api } from "@devize/backend/convex/_generated/api";
 import type { Id } from "@devize/backend/convex/_generated/dataModel";
-import { useQuery } from "convex/react";
+import { Button } from "@devize/ui/button";
+import { toast } from "@devize/ui/sonner";
+import { useMutation, useQuery } from "convex/react";
 import { useState } from "react";
+import { useRun } from "@/components/use-run";
 import { useScopedI18n } from "@/locales/client";
 import { messageTone, Panel, Pill, useFormat } from "../../../_components/ui";
 import { EmailEditor, MessageHistory } from "./email-panel";
@@ -79,6 +82,8 @@ export function RelationshipPanel({
         </div>
       ))}
 
+      <Presentation manufacturerId={manufacturerId} />
+
       <button
         type="button"
         className={toggleClass}
@@ -106,5 +111,95 @@ export function RelationshipPanel({
       )}
       <MessageHistory history={done} />
     </Panel>
+  );
+}
+
+/**
+ * The page presenting Devize to the firm (ADR 0058): whether it was opened,
+ * the link to copy, and a button to make one to send by hand.
+ */
+function Presentation({
+  manufacturerId,
+}: {
+  manufacturerId: Id<"manufacturers">;
+}) {
+  const t = useScopedI18n("admin.manufacturer.relationship.presentation");
+  const format = useFormat();
+  const presentation = useQuery(
+    api.producerAgent.presentations.forManufacturer,
+    { manufacturerId },
+  );
+  const create = useMutation(api.producerAgent.presentations.create);
+  const run = useRun();
+  const [busy, setBusy] = useState(false);
+  // Read once: a link that expires while the page is open still shows valid.
+  const [now] = useState(() => Date.now());
+
+  const copy = async (url: string) => {
+    try {
+      await navigator.clipboard.writeText(url);
+      toast.success(t("copied"));
+    } catch {
+      // The link stays on screen to copy by hand.
+    }
+  };
+  const make = async () => {
+    setBusy(true);
+    const result = await run(() => create({ manufacturerId }));
+    setBusy(false);
+    if (result.ok && result.value.url) {
+      await copy(result.value.url);
+    }
+  };
+
+  if (presentation === undefined) {
+    return null;
+  }
+  const expired = presentation !== null && presentation.expiresAt <= now;
+  return (
+    <div className="grid gap-2">
+      <span className="font-medium text-body text-ink-2">{t("title")}</span>
+      {presentation === null ? (
+        <p className="m-0 text-body text-ink-3">{t("none")}</p>
+      ) : (
+        <>
+          <p className="m-0 text-body text-ink">
+            {presentation.lastViewedAt === undefined
+              ? t("notOpened")
+              : t("opened", {
+                  count: presentation.views,
+                  date: format.date(presentation.lastViewedAt),
+                })}{" "}
+            {expired
+              ? t("expired", { date: format.date(presentation.expiresAt) })
+              : t("expires", { date: format.date(presentation.expiresAt) })}
+          </p>
+          {presentation.url === null ? (
+            <p className="m-0 text-body text-ink-3">{t("noSite")}</p>
+          ) : (
+            !expired && (
+              <p className="m-0 break-all font-mono text-meta text-ink-2">
+                {presentation.url}
+              </p>
+            )
+          )}
+        </>
+      )}
+      <div className="flex flex-wrap gap-2">
+        {presentation?.url && !expired ? (
+          <Button
+            size="sm"
+            variant="outline"
+            onClick={() => copy(presentation.url ?? "")}
+          >
+            {t("copy")}
+          </Button>
+        ) : (
+          <Button size="sm" variant="outline" disabled={busy} onClick={make}>
+            {t("create")}
+          </Button>
+        )}
+      </div>
+    </div>
   );
 }

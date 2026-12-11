@@ -2901,6 +2901,7 @@ export default {
             followup_drafted: "A scris o revenire pentru",
             reply_logged: "A sortat răspunsul de la",
             sample_used: "A folosit norma pregătită:",
+            presentation_viewed: "Prezentarea a fost deschisă de",
           },
         },
         discovery: {
@@ -3188,6 +3189,19 @@ export default {
         },
         pasteToggle: "Lipește răspunsul firmei",
         history: "Istoric",
+        presentation: {
+          title: "Prezentarea pentru firmă",
+          none: "Nicio prezentare încă. Răspunsul la o firmă interesată o face singur, sau o faci tu ca s-o trimiți de mână.",
+          create: "Fă linkul prezentării",
+          copy: "Copiază linkul",
+          copied: "Linkul e copiat.",
+          notOpened: "Nedeschisă încă.",
+          opened: "Deschideri: {count}, ultima pe {date}.",
+          expires: "Linkul ține până pe {date}.",
+          expired:
+            "Linkul a expirat pe {date}; fă altul dacă îl trimiți din nou.",
+          noSite: "Linkul nu are adresă: SITE_URL nu e setat pe Convex.",
+        },
       },
       replies: {
         form: {
@@ -3825,6 +3839,62 @@ export default {
     otherEmailNoAddress:
       "E pentru {email}. Intră în cont cu adresa aceasta ca să revendici profilul.",
     switchAccount: "Intră cu altă adresă",
+  },
+  presentation: {
+    title: "Devize pentru producători",
+    loading: "Se încarcă pagina…",
+    heading: "Devize pentru {firm}",
+    lead: "Devize este o aplicație web în care constructorii și proiectanții își fac devizele cu norme puse la dispoziție de producători și cu prețuri actualizate din Dedeman, Leroy Merlin, Hornbach și BRICO.",
+    demandTitle: "Ce caută constructorii",
+    demandNote: "În ultimele trei luni. Arătăm doar cifre de la 3 în sus.",
+    "firms#one": "firmă a pus produsele voastre în devizele ei",
+    "firms#few": "firme au pus produsele voastre în devizele lor",
+    "firms#other": "de firme au pus produsele voastre în devizele lor",
+    "searchers#one":
+      "firmă a căutat norme pentru produsele voastre și nu le-a găsit",
+    "searchers#few":
+      "firme au căutat norme pentru produsele voastre și nu le-au găsit",
+    "searchers#other":
+      "de firme au căutat norme pentru produsele voastre și nu le-au găsit",
+    sampleTitle: "Ce am pregătit deja",
+    sample:
+      "Am scris, din fișa tehnică publică, o normă-exemplu pentru {product}.",
+    "sampleResources#one": "Are o resursă, cu consumul pe unitatea de lucrare.",
+    "sampleResources#few":
+      "Are {count} resurse, cu consumurile pe unitatea de lucrare.",
+    "sampleResources#other":
+      "Are {count} de resurse, cu consumurile pe unitatea de lucrare.",
+    sampleNext:
+      "O găsiți în profilul {firm} după ce îl revendicați, ca ciornă: echipa voastră o verifică și o publică doar dacă vrea.",
+    stepsTitle: "Cum funcționează",
+    steps: {
+      claim: "Revendicați profilul {firm}. E gratuit.",
+      norms:
+        "Ne trimiteți normele de deviz pe care le aveți (PDF, Word sau Excel), sau le scriem noi din fișele tehnice publice, iar echipa voastră doar le validează.",
+      review:
+        "Verificați normele înainte să apară în Devize. Nu publicăm nimic fără acordul vostru scris.",
+      stats: "Vedeți în câte devize sunt folosite normele voastre.",
+    },
+    getsTitle: "Ce primește {firm}, gratuit",
+    gets: {
+      profile:
+        "Un profil de producător, administrat de echipa voastră, cu colegii pe care îi invitați.",
+      norms:
+        "Normele voastre în devizele constructorilor, cu {firm} menționată ca sursă.",
+      stats: "Statistici: în câte devize sunt folosite normele voastre.",
+    },
+    claim: "Revendicați profilul",
+    claimHint:
+      "Intrați în Devize cu adresa de email a firmei. Dacă v-am trimis un link de revendicare, el vă duce direct.",
+    openProfile: "Deschideți profilul {firm}",
+    claimedHint:
+      "Profilul {firm} e deja revendicat. Dacă lucrați la {firm} și nu aveți acces, cereți unui coleg o invitație.",
+    questions: "Aveți întrebări? Răspundeți la emailul nostru.",
+    expiredTitle: "Pagina a expirat",
+    expiredDescription:
+      "Pagina pentru {firm} a fost disponibilă 60 de zile. Răspundeți la emailul nostru și vă trimitem una nouă.",
+    missingTitle: "Pagina nu există",
+    missingDescription: "Verificați linkul din emailul nostru.",
   },
   invite: {
     title: "Invitație",

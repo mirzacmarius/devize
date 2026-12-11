@@ -143,7 +143,9 @@ async function stopWriting(
  * Saves what Claude made of a reply and acts on it: any answer but an
  * automatic one withdraws the follow-ups; the firm counts as answered, or as
  * declined; "stop" suppresses the address; and an answer Claude drafted
- * waits for approval like every email.
+ * waits for approval like every email. The answer to a firm that is
+ * interested or asks links to its presentation, and an interested one's to
+ * claiming its profile.
  */
 export const save = internalMutation({
   args: {
@@ -208,6 +210,13 @@ export const save = internalMutation({
         ? await draftAnswer(ctx, manufacturer, {
             to: from,
             answer: args.reply.answer,
+            // Devize presents itself only to a firm that showed interest or
+            // asked (ADR 0058); an interested one can claim its profile.
+            ...(kind === "interested" || kind === "question"
+              ? {
+                  present: { createdBy: adminId, claim: kind === "interested" },
+                }
+              : {}),
           })
         : undefined;
     const replyId = await ctx.db.insert("producerReplies", {

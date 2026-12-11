@@ -80,6 +80,17 @@ describe("the address /", () => {
   });
 });
 
+describe("a Producător's presentation", () => {
+  test("opens the app and keeps its token out of a Referer", async () => {
+    const response = await open("/prezentare/abc123", {
+      "Sec-Fetch-Mode": "navigate",
+      Accept: "text/html",
+    });
+    expect(await response.text()).toContain('<div id="root">');
+    expect(response.headers.get("Referrer-Policy")).toBe("no-referrer");
+  });
+});
+
 describe("an Ofertă's link", () => {
   test("opens the app at once in a browser, without asking Convex", async () => {
     globalThis.fetch = mock(async () => {
