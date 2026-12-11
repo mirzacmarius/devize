@@ -21,3 +21,8 @@ Builds on ADR 0067. Marius's CI plan of 10 December 2026 asks the small checks t
 - The `e2e` check runs `sh .ci/run.sh e2e:browser e2e` like the others, so it has a budget and its table: `e2e:browser` (Playwright's browser in its cache) 30 s CPU, `e2e` 150 s CPU with a 30 s target. Before, it ran its own `sh -c` line, with no budget, the only check that could grow without failing.
 - Its CPU time covers the two Vite builds, Playwright and Chromium (75–79 s in the cloud sandbox), not the Convex backend or wrangler (another 22 s there): `e2e/run.ts` stops them without waiting, so `wait4` never reports them.
 - `tooling/ci/check.test.ts` fails when a check of `.ci/factory.json` does not go through `.ci/run.sh`, or names a script with no budget.
+
+## No retry after a failure (11 December 2026)
+
+- Heavy's gate ran every failed check once more and reported a pass as `HV-221`, which hides a check that needs a retry. Heavy 77db9b0 (mirzacmarius/heavy#9) reads `"failRetries": 0` from the `gate` object of `.ci/factory.json` and makes the first failure final for this repository only; a timeout and an infrastructure error keep their own retry.
+- The order matters. Heavy before 77db9b0 refuses a factory file with a key it doesn't know (E-SCHEMA), and the gate reads `main`'s file, so setting the key before both Macs run 77db9b0 would stop the gate for every Devize PR. First `HEAVY_REF` moves to 77db9b0 and `.ci/setup-mac.sh` runs again on both Macs; then a second PR sets `"failRetries": 0`.
