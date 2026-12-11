@@ -26,7 +26,9 @@
     "typecheck": "bun run check",
     "test": "bun test --parallel",
     "prepare": "sh .githooks/install.sh",
-    "verify:push": "sh .githooks/verify.sh"
+    "verify:push": "sh .githooks/verify.sh",
+    "e2e:browser": "cd apps/app && bun x playwright install chromium --only-shell",
+    "e2e": "cd apps/app && bun run e2e"
   },
   "devDependencies": {
     "@biomejs/biome": "2.5.15",

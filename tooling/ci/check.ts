@@ -44,6 +44,13 @@ export const budgets: Readonly<Record<string, Budget>> = {
   typecheck: { cpu: 100, wall: 5 },
   test: { cpu: 200, wall: 30 },
   build: { cpu: 150, wall: 35 },
+  // Checks the browser is in Playwright's cache; a new Playwright downloads
+  // and unpacks it once (6 s CPU in the cloud sandbox).
+  "e2e:browser": { cpu: 30, wall: 2 },
+  // Counts the two Vite builds, Playwright and Chromium: 75–79 s in the cloud
+  // sandbox (4 CPUs, 11 December 2026). Not the Convex backend or wrangler
+  // (another 22 s there), which e2e/run.ts stops without waiting for.
+  e2e: { cpu: 150, wall: 30 },
 };
 
 export interface Step {

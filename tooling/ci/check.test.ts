@@ -1,5 +1,15 @@
 import { describe, expect, test } from "bun:test";
-import { check, judge, type Outcome, report, spawn, steps } from "./check.js";
+import { readFileSync } from "node:fs";
+import { join } from "node:path";
+import {
+  budgets,
+  check,
+  judge,
+  type Outcome,
+  report,
+  spawn,
+  steps,
+} from "./check.js";
 
 // tooling/ci/check.ts decides whether the gate goes green, so a bug in it
 // passes every PR. These run its decisions on made-up outcomes, so no test
@@ -114,6 +124,27 @@ describe("a script's budget", () => {
     expect(row).toBe(
       "[ci] lint               0.8 s     5.6 s    10 s     1 s   ok",
     );
+  });
+
+  // A check outside .ci/run.sh, or a script without a budget, could grow
+  // slower or heavier with nothing to fail it.
+  test("covers every script of every check in .ci/factory.json", () => {
+    const factory = JSON.parse(
+      readFileSync(join(import.meta.dir, "../../.ci/factory.json"), "utf8"),
+    ) as { gate: { checks: { id: string; run: string[] }[] } };
+    for (const { id, run } of factory.gate.checks) {
+      expect({ id, runner: run.slice(0, 2) }).toEqual({
+        id,
+        runner: ["sh", ".ci/run.sh"],
+      });
+      for (const step of steps(run.slice(2))) {
+        expect({ id, script: step.name, budget: budgets[step.name] }).toEqual({
+          id,
+          script: step.name,
+          budget: expect.any(Object),
+        });
+      }
+    }
   });
 });
 

@@ -71,11 +71,7 @@
       },
       {
         "id": "e2e",
-        "run": [
-          "sh",
-          "-c",
-          "bun install --frozen-lockfile && cd apps/app && bun x playwright install chromium --only-shell && bun run e2e"
-        ],
+        "run": ["sh", ".ci/run.sh", "e2e:browser", "e2e"],
         "when": {
           "changed": [
             "apps/",

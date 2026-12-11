@@ -15,3 +15,9 @@ Builds on ADR 0067. Marius's CI plan of 10 December 2026 asks the small checks t
 - The check's log ends with where its time went, so a slow run can be read without a session on the Mac.
 - CPU time grows a little when a host is crowded (shared caches, hyper-threads), which the twofold margin absorbs.
 - Heavy's job slot (`HEAVY_CPUS`) is 2 for every Devize check, while the CPUs it reserves are learned from the check's past peaks (3–7). The tools keep their default of one worker per core rather than 2.
+
+## The end-to-end check too (11 December 2026)
+
+- The `e2e` check runs `sh .ci/run.sh e2e:browser e2e` like the others, so it has a budget and its table: `e2e:browser` (Playwright's browser in its cache) 30 s CPU, `e2e` 150 s CPU with a 30 s target. Before, it ran its own `sh -c` line, with no budget, the only check that could grow without failing.
+- Its CPU time covers the two Vite builds, Playwright and Chromium (75–79 s in the cloud sandbox), not the Convex backend or wrangler (another 22 s there): `e2e/run.ts` stops them without waiting, so `wait4` never reports them.
+- `tooling/ci/check.test.ts` fails when a check of `.ci/factory.json` does not go through `.ci/run.sh`, or names a script with no budget.
