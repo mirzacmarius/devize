@@ -12,9 +12,7 @@ function recapValue(page: Page, name: string) {
     .last();
 }
 
-test("a firm's norm goes from the catalog into a Deviz, and the Recapitulație follows every change", async ({
-  page,
-}) => {
+test("a firm's norm goes from the catalog into a Deviz", async ({ page }) => {
   // The firm writes a norm of its own and publishes it.
   await page.goto("/catalog/new");
   await page.getByRole("textbox", { name: "Cod" }).fill("FIR-FAI-01");
@@ -97,6 +95,40 @@ test("a firm's norm goes from the catalog into a Deviz, and the Recapitulație f
   await expect(recapValue(page, "CAM")).toHaveText("9,72");
   await expect(recapValue(page, "Total fără TVA")).toHaveText("731,94");
   await expect(recapValue(page, "Total cu TVA")).toHaveText("885,65");
+});
+
+// The same Deviz as the test above ends with, made through the backend: one
+// long test was the slowest thing the gate ran, and half its time-out.
+test("the Recapitulație follows every change to the Deviz", async ({
+  page,
+  person,
+}) => {
+  const normId = await publishedNorm(person, {
+    code: "FIR-FAI-01",
+    title: "Placare cu faianță pe pereți",
+    unit: "mp",
+    resources: [
+      {
+        kind: "material",
+        name: "Adeziv flexibil",
+        unit: "kg",
+        quantity: 5,
+        referencePrice: 3.2,
+      },
+      {
+        kind: "labor",
+        name: "Faianțar",
+        unit: "ore",
+        quantity: 0.8,
+        referencePrice: 45,
+      },
+    ],
+  });
+  const estimateId = await newEstimate(person, "Renovare baie");
+  await addNormItem(person, estimateId, normId, 12);
+  await page.goto(`/estimates/${estimateId}`);
+  await expect(recapValue(page, "Materiale")).toHaveText("192,00");
+  await expect(recapValue(page, "Manoperă")).toHaveText("432,00");
 
   // 15 mp instead.
   await page
