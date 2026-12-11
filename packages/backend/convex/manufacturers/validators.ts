@@ -129,6 +129,16 @@ export const templateVars = v.object({
   // The answer Claude drafted to a firm's reply, without greeting or
   // signature.
   answer: v.optional(v.string()),
+  // What the answer to an interested firm links to (ADR 0058): its
+  // presentation, and a claim link for the address the answer goes to.
+  presentation: v.optional(v.object({ url: v.optional(v.string()) })),
+  claim: v.optional(
+    v.object({
+      email: v.string(),
+      url: v.optional(v.string()),
+      expiresAt: v.number(),
+    }),
+  ),
 });
 
 // Problems found in a draft or an extracted norm. The interface translates

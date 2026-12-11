@@ -44,6 +44,14 @@ Once a Producător claims its profile, its own firm sees „Primii pași în Dev
 
 When the agent prepared a dossier with a sample norm, the first-norm step offers it: the producer's people, and only they, start a draft norm of their own from it (`producerAgent/onboarding.startFromSample`), under a code the producer has free, and check it against the data sheet before sending it for review like any other. Devize staff can't start it for them. The dossier keeps the draft's id, so the offer turns into a link to that draft, and the journal notes `sample_used`. Nothing reaches the catalog without the producer sending it for review and Devize publishing it.
 
+## The presentation
+
+Devize presents itself only to a Producător that showed interest. When Claude sorts a reply as `interested` or `question`, the answer it drafts ends, after Claude's own text, with a link to a page made for that firm (`/prezentare/<token>`, `producerAgent/presentations`); an `interested` firm's answer also carries a claim link for the address the answer goes to, made like the thank-you's (ADR 0018) and checked the same way: it must go to that address, and not to a profile already claimed. Claude is told not to write links itself. The answer still waits for a super admin's approval like every email.
+
+The page needs no account. It shows the firm's name, the counts from its dossier (firms that put its products in their devize, firms that searched for its norms and found none, only from 3), the product of its sample norm and how many resources that has, how taking part works, what the firm gets for free, and the way to claim its profile. Every fact on it is Devize's own count or the firm's public data sheet; the sample norm itself stays unpublished. The link lasts 60 days, is reused while it has two weeks left, and shows nothing once the firm declined or was excluded. Its token keeps out of every Referer, like an Ofertă's.
+
+The page counts visits, once per half hour and not a super admin's own, and the first visit goes in the journal as `presentation_viewed`. The firm's relationship panel in Admin shows the link, the visits and when it expires, and makes one to send by hand.
+
 ## Consequences
 
 - With the defaults, the agent spends at most 30 US dollars a month on Claude; a research job costs about one dollar.

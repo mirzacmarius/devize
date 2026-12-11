@@ -75,7 +75,18 @@ export type TemplateVars = {
   // The answer Claude drafted to a firm's reply, without greeting or
   // signature, which the template adds.
   answer?: string;
+  // For a firm that showed interest or asked something: the page presenting
+  // Devize to it, and for one that is interested, a claim link for the
+  // address the answer goes to (ADR 0058).
+  presentation?: PresentationVars;
+  claim?: ClaimVars;
 };
+
+// Missing urls mean the app's SITE_URL isn't set; the placeholder left in
+// the email then blocks approval.
+export type PresentationVars = { url?: string };
+
+export type ClaimVars = { email: string; url?: string; expiresAt: number };
 
 export type Sender = {
   firstName?: string;
@@ -249,32 +260,45 @@ const answerBodyTemplate = `Bună ziua,
 
 {Răspunsul}
 
-Mulțumesc,
+{Prezentarea}{Revendicarea}Mulțumesc,
 {Prenume} {Nume}
 Fondator, Devize · {telefon}
 
 Dacă nu doriți alte mesaje de la Devize, răspundeți „stop” și nu vă mai scriem. Cum folosim datele de contact: {link politica de confidențialitate}.`;
 
+const presentationParagraph =
+  "Am pregătit pentru {Firma} o pagină scurtă care arată cum funcționează Devize pentru producători: {link prezentare}\n\n";
+
+const claimParagraph =
+  "Când vreți să începeți, revendicați profilul {Firma} din Devize. Linkul de mai jos funcționează o singură dată, până pe {data linkului}, pentru cine intră în Devize cu adresa {adresa de revendicare}:\n{link de revendicare}\n\n";
+
 /**
  * Renders the answer to a firm's reply: the text Claude drafted, between the
- * fixed greeting and the signature with the opt-out. A person reads and
- * approves it like every other email.
+ * fixed greeting and the signature with the opt-out, and for a firm that
+ * showed interest, the links to its presentation and to claiming its
+ * profile. A person reads and approves it like every other email.
  */
 export function renderReplyEmail(
   vars: TemplateVars,
   sender: Sender,
 ): { subject: string; body: string } {
   const answer = vars.answer?.trim();
-  const values = templateValues(vars, sender);
+  const values = {
+    ...templateValues(vars, sender),
+    "link prezentare": vars.presentation?.url,
+    "adresa de revendicare": vars.claim?.email,
+    "link de revendicare": vars.claim?.url,
+    "data linkului": vars.claim ? letterDate(vars.claim.expiresAt) : undefined,
+  };
+  const body = answerBodyTemplate
+    .replace("{Prezentarea}", vars.presentation ? presentationParagraph : "")
+    .replace("{Revendicarea}", vars.claim ? claimParagraph : "");
   return {
     subject: vars.followup
       ? replySubject(vars.followup.subject)
       : fill(subjectTemplate, values),
     // The answer goes in after filling, so braces in it stay as written.
-    body: fill(answerBodyTemplate, values).replace(
-      "{Răspunsul}",
-      answer || "{Răspunsul}",
-    ),
+    body: fill(body, values).replace("{Răspunsul}", answer || "{Răspunsul}"),
   };
 }
 

@@ -35,6 +35,7 @@ import { Route as ClaimTokenIndexRouteImport } from './routes/claim/$token/index
 import { Route as InviteTokenIndexRouteImport } from './routes/invite/$token/index'
 import { Route as OTokenIndexRouteImport } from './routes/o/$token/index'
 import { Route as OnboardingFirmIndexRouteImport } from './routes/onboarding/firm/index'
+import { Route as PrezentareTokenIndexRouteImport } from './routes/prezentare/$token/index'
 import { Route as AppAdminCatalogIndexRouteImport } from './routes/_app/admin/catalog/index'
 import { Route as AppAdminClaimsIndexRouteImport } from './routes/_app/admin/claims/index'
 import { Route as AppAdminManufacturersIndexRouteImport } from './routes/_app/admin/manufacturers/index'
@@ -191,6 +192,11 @@ const OnboardingFirmIndexRoute = OnboardingFirmIndexRouteImport.update({
   id: '/firm/',
   path: '/firm/',
   getParentRoute: () => OnboardingRouteRoute,
+} as any)
+const PrezentareTokenIndexRoute = PrezentareTokenIndexRouteImport.update({
+  id: '/prezentare/$token/',
+  path: '/prezentare/$token/',
+  getParentRoute: () => rootRouteImport,
 } as any)
 const AppAdminCatalogIndexRoute = AppAdminCatalogIndexRouteImport.update({
   id: '/catalog/',
@@ -355,6 +361,7 @@ export interface FileRoutesByFullPath {
   '/invite/$token/': typeof InviteTokenIndexRoute
   '/o/$token/': typeof OTokenIndexRoute
   '/onboarding/firm/': typeof OnboardingFirmIndexRoute
+  '/prezentare/$token/': typeof PrezentareTokenIndexRoute
   '/admin/catalog/': typeof AppAdminCatalogIndexRoute
   '/admin/claims/': typeof AppAdminClaimsIndexRoute
   '/admin/manufacturers/': typeof AppAdminManufacturersIndexRoute
@@ -400,6 +407,7 @@ export interface FileRoutesByTo {
   '/invite/$token': typeof InviteTokenIndexRoute
   '/o/$token': typeof OTokenIndexRoute
   '/onboarding/firm': typeof OnboardingFirmIndexRoute
+  '/prezentare/$token': typeof PrezentareTokenIndexRoute
   '/admin/catalog': typeof AppAdminCatalogIndexRoute
   '/admin/claims': typeof AppAdminClaimsIndexRoute
   '/admin/manufacturers': typeof AppAdminManufacturersIndexRoute
@@ -453,6 +461,7 @@ export interface FileRoutesById {
   '/invite/$token/': typeof InviteTokenIndexRoute
   '/o/$token/': typeof OTokenIndexRoute
   '/onboarding/firm/': typeof OnboardingFirmIndexRoute
+  '/prezentare/$token/': typeof PrezentareTokenIndexRoute
   '/_app/admin/catalog/': typeof AppAdminCatalogIndexRoute
   '/_app/admin/claims/': typeof AppAdminClaimsIndexRoute
   '/_app/admin/manufacturers/': typeof AppAdminManufacturersIndexRoute
@@ -506,6 +515,7 @@ export interface FileRouteTypes {
     | '/invite/$token/'
     | '/o/$token/'
     | '/onboarding/firm/'
+    | '/prezentare/$token/'
     | '/admin/catalog/'
     | '/admin/claims/'
     | '/admin/manufacturers/'
@@ -551,6 +561,7 @@ export interface FileRouteTypes {
     | '/invite/$token'
     | '/o/$token'
     | '/onboarding/firm'
+    | '/prezentare/$token'
     | '/admin/catalog'
     | '/admin/claims'
     | '/admin/manufacturers'
@@ -603,6 +614,7 @@ export interface FileRouteTypes {
     | '/invite/$token/'
     | '/o/$token/'
     | '/onboarding/firm/'
+    | '/prezentare/$token/'
     | '/_app/admin/catalog/'
     | '/_app/admin/claims/'
     | '/_app/admin/manufacturers/'
@@ -639,6 +651,7 @@ export interface RootRouteChildren {
   TermeniIndexRoute: typeof TermeniIndexRoute
   ClaimTokenIndexRoute: typeof ClaimTokenIndexRoute
   InviteTokenIndexRoute: typeof InviteTokenIndexRoute
+  PrezentareTokenIndexRoute: typeof PrezentareTokenIndexRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -824,6 +837,13 @@ declare module '@tanstack/react-router' {
       fullPath: '/onboarding/firm/'
       preLoaderRoute: typeof OnboardingFirmIndexRouteImport
       parentRoute: typeof OnboardingRouteRoute
+    }
+    '/prezentare/$token/': {
+      id: '/prezentare/$token/'
+      path: '/prezentare/$token'
+      fullPath: '/prezentare/$token/'
+      preLoaderRoute: typeof PrezentareTokenIndexRouteImport
+      parentRoute: typeof rootRouteImport
     }
     '/_app/admin/catalog/': {
       id: '/_app/admin/catalog/'
@@ -1181,6 +1201,7 @@ const rootRouteChildren: RootRouteChildren = {
   TermeniIndexRoute: TermeniIndexRoute,
   ClaimTokenIndexRoute: ClaimTokenIndexRoute,
   InviteTokenIndexRoute: InviteTokenIndexRoute,
+  PrezentareTokenIndexRoute: PrezentareTokenIndexRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)
