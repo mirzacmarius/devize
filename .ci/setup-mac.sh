@@ -16,7 +16,7 @@ set -eu
 # pnkfluffy/heavy (docs/adr/0065), which gh's login fetches. Heavy is v0: move
 # this on purpose, in a PR, then run the script again.
 HEAVY_REPO=https://github.com/mirzacmarius/heavy.git
-HEAVY_REF=77db9b05102ec16973b4ed736cfc7156ff0e6be6
+HEAVY_REF=b139de683b49dbbd39a89da8438a9f2090353d4d
 HEAVY_SRC=${HEAVY_SRC:-$HOME/.local/share/heavy}
 LABEL=heavy.pr-gate
 DASH_LABEL=heavy.dashboard
@@ -193,7 +193,8 @@ restart_agent() {
   done
 }
 
-# The gate: a launchd agent that checks the open PRs every minute, and seconds after a push.
+# The gate: a launchd agent that checks the open PRs every 20 seconds, and the
+# repository that was pushed to seconds after the push.
 plist=$HOME/Library/LaunchAgents/$LABEL.plist
 log=$HOME/Library/Logs/heavy-pr-gate.log
 mkdir -p "$HOME/Library/LaunchAgents" "$HOME/Library/Logs"
@@ -211,7 +212,7 @@ cat >"$plist" <<EOF
     <string>$HEAVY_SRC/gh-tools/pr_gate.py</string>
     <string>run</string>
     <string>--interval</string>
-    <string>60</string>
+    <string>20</string>
   </array>
   <key>EnvironmentVariables</key>
   <dict>
