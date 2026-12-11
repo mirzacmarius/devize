@@ -472,6 +472,18 @@ describe("the hourly run", () => {
     const t = setup();
     const boss = await admin(t);
     process.env.ANTHROPIC_API_KEY = "test-key";
+    // The run schedules Claude jobs, which this test only counts. Claude
+    // turns the key down at once: against the offline fetch the client
+    // retried for 7 s, past the 5 s a test has, whenever the jobs started
+    // before afterEach took the key away (docs/test-failures.md).
+    globalThis.fetch = (async () =>
+      Response.json(
+        {
+          type: "error",
+          error: { type: "authentication_error", message: "invalid key" },
+        },
+        { status: 401 },
+      )) as unknown as typeof fetch;
     const best = await insertManufacturer(t, boss.userId, {
       name: "Izotest",
       nameKey: "izotest",
@@ -529,6 +541,8 @@ describe("the hourly run", () => {
     const journal = await boss.as.query(api.producerAgent.events.journal, {});
     expect(journal.every((event) => event.byAgent)).toBe(true);
     expect(journal.map((event) => event.manufacturerId)).not.toContain(second);
+    // The jobs end here, with the key and the fake fetch still in place.
+    await t.finishAllScheduledFunctions(() => {});
   });
 
   test("stops at the month's budget and says so once", async () => {
